@@ -9914,6 +9914,626 @@
       ],
       "data_hora_consulta": "16/10/2026, 15:31:22"
     }
+  ],
+{
+  "consultas": [
+    {
+      "tipo": "CONSULTA CPF",
+      "cpf": "034.625.261-03",
+      "titular": "ANDERSON DOMINGO DE SOUSA",
+      "informacoes_basicas": {
+        "cpf": "034.625.261-03",
+        "nome": "ANDERSON DOMINGO DE SOUSA",
+        "sexo": "M - MASCULINO",
+        "nascimento": "13/08/1990",
+        "mae": "MARIA DOMINGA ALMEIDA DE SOUSA",
+        "pai": "ANTONIO VENTURA DE SOUSA",
+        "cns": "705605432726513",
+        "rg": "20526822",
+        "orgao_emissor_rg": "SSP - SECRETARIA DE SEGURANCA PUBLICA - MT",
+        "emissao_rg": "22/07/2010",
+        "titulo_eleitor": "SEM INFORMAÇÃO",
+        "municipio_nascimento": "RONDONOPOLIS - MT",
+        "ocupacao": "SEM INFORMAÇÃO",
+        "cbo": "SEM INFORMAÇÃO",
+        "situacao_federal": "REGULAR",
+        "obito": "NÃO"
+      },
+      "score": {
+        "csb8": {
+          "valor": 258,
+          "classificacao": "ALTO"
+        },
+        "csba": {
+          "valor": 647,
+          "classificacao": "BAIXO"
+        }
+      },
+      "dados_economicos": {
+        "renda_presumida": "R$ 716,00",
+        "poder_aquisitivo": 716.7,
+        "faixa": "Renda derivada da FAIXA de poder aquisitivo (modelo Serasa, distinto da presumida)."
+      },
+      "enderecos": [
+        {
+          "id": 1,
+          "logradouro": "AVENIDA PAULO VI, SEM INFORMAÇÃO",
+          "bairro": "VILA OPERARIA",
+          "cidade": "RONDONOPOLIS",
+          "uf": "MATO GROSSO",
+          "cep": "78720650"
+        },
+        {
+          "id": 2,
+          "logradouro": "SEM INFORMAÇÃO PEDRO GUIMARAES 1/99999, 279",
+          "bairro": "CENTRO",
+          "cidade": "RONDONOPOLIS - MT / SEM INFORMAÇÃO",
+          "cep": "SEM INFORMAÇÃO"
+        },
+        {
+          "id": 3,
+          "logradouro": "R PEDRO GUIMARAES, 649",
+          "bairro": "CENTRO",
+          "cidade": "RONDONOPOLIS",
+          "uf": "MT",
+          "cep": "78700380"
+        },
+        {
+          "id": 4,
+          "logradouro": "PAULO VI AV, 0000141",
+          "bairro": "VILA OPERARIA",
+          "cidade": "RONDONOPOLIS",
+          "uf": "MT",
+          "cep": "78720650"
+        }
+      ],
+      "telefones": [
+        "66992174664",
+        "66992047199"
+      ],
+      "parentes": [
+        {
+          "nome": "MARIA DOMINGAS ALMEIDA DE SOUSA",
+          "cpf": "71885951353",
+          "vinculo": "MAE"
+        },
+        {
+          "nome": "MAYANE STEFFANE ALMEIDA DE SOUSA",
+          "cpf": "60678349363",
+          "vinculo": "IRMA(O)"
+        },
+        {
+          "nome": "FRANCISCO DAS CHAGAS ALMEIDA DE SOUSA",
+          "cpf": "60270058311",
+          "vinculo": "IRMA(O)"
+        }
+      ],
+      "vizinhos": [
+        {
+          "nome": "BRUNA CATIELI BOTELHO",
+          "cpf": "03771658160",
+          "endereco": "PEDRO GUIMARAES, 209 - CENTRO"
+        },
+        {
+          "nome": "ROSIVALDO ALMEIDA DE SOUZA",
+          "cpf": "86801228153",
+          "endereco": "PEDRO GUIMARAES, 1161 - CENTRO"
+        },
+        {
+          "nome": "WILSON MENDES MACIEL",
+          "cpf": "01316903109",
+          "endereco": "PEDRO GUIMARAES, 561 - CENTRO"
+        },
+        {
+          "nome": "ROSINEI SOARES DE MORAES HORI",
+          "cpf": "93428154134",
+          "endereco": "PEDRO GUIMARAES, 1080 - CENTRO"
+        },
+        {
+          "nome": "ROSEMIRO MARTINS DA SILVA",
+          "cpf": "83115854153",
+          "endereco": "PEDRO GUIMARAES, 287 - CENTRO"
+        },
+        {
+          "nome": "GILSON EDEMAR PIRES FAGUNDES",
+          "cpf": "38466970100",
+          "endereco": "PEDRO GUIMARAES, 237 - CENTRO"
+        },
+        {
+          "nome": "RAMISA BARBARA DA MATA CAJANGO",
+          "cpf": "02807089127",
+          "endereco": "PEDRO GUIMARAES, 240 - CENTRO"
+        },
+        {
+          "nome": "ROSALINO MARTINS DA SILVA",
+          "cpf": "62125869187",
+          "endereco": "PEDRO GUIMARAES, 64 - CENTRO"
+        },
+        {
+          "nome": "RICARDO GILBRAM BARBOSA",
+          "cpf": "03642758983",
+          "endereco": "PEDRO GUIMARAES, 905 - CENTRO"
+        },
+        {
+          "nome": "PAULO SERGIO DA SILVA",
+          "cpf": "21976571863",
+          "endereco": "PEDRO GUIMARAES, 780 - CENTRO"
+        },
+        {
+          "nome": "ALESSANDRO LUIZ DE FREITAS",
+          "cpf": "02045603148",
+          "endereco": "PEDRO GUIMARAES, 760 - CENTRO"
+        },
+        {
+          "nome": "RICARDO GUTIERRES GONCALVES",
+          "cpf": "88294390100",
+          "endereco": "PEDRO GUIMARAES, 770 - CENTRO"
+        },
+        {
+          "nome": "JOANA DARC DA SILVA",
+          "cpf": "45360111100",
+          "endereco": "PEDRO GUIMARAES, 400 - CENTRO"
+        },
+        {
+          "nome": "MARIA RODRIGUES VIEIRA",
+          "cpf": "08034557803",
+          "endereco": "PEDRO GUIMARAES, 531 - CENTRO"
+        },
+        {
+          "nome": "DAILTON MAGALHAES DA SILVA",
+          "cpf": "13808354100",
+          "endereco": "PEDRO GUIMARAES, 960 - CENTRO"
+        }
+      ],
+      "outros_dados": {
+        "first_name": "ANDERSON",
+        "last_name": "SOUSA",
+        "datasus_phones": [
+          "66:3421-3593",
+          "66:99680-9215"
+        ],
+        "telefones_assecc": [
+          {
+            "telefone": "66992047199",
+            "nome": "ANDERSON DOMINGO DE SOUSA",
+            "cidade": "RONDONOPOLIS",
+            "uf": "MT"
+          }
+        ]
+      },
+      "data_consulta": "05/11/2026, 20:11:06"
+    },
+    {
+      "tipo": "CONSULTA PLACA",
+      "placa": "HLG3126",
+      "modelo": "RENAULT SANDERO",
+      "dados_veiculo": {
+        "marca": "RENAULT SANDERO",
+        "modelo": "SANDERO",
+        "cor": "Prata",
+        "ano_fabricacao": 2010,
+        "ano_modelo": 2011,
+        "chassi": "93YBSR7UHBJ659740",
+        "renavam": "258096675",
+        "motor": "K7MJ714Q100997",
+        "combustivel": "Gasolina",
+        "categoria": "Auto",
+        "especie": "Passageiro",
+        "situacao": "EM CIRCULACAO",
+        "municipio": "CONGONHAS",
+        "uf": "MG"
+      },
+      "proprietario": {
+        "nome": "RENATO DE OLIVEIRA DUTRA",
+        "cpf_cnpj": "22217649604",
+        "nascimento": "1955-02-05 00:00:00",
+        "mae": "MARIA DA CONCEICAO DUTRA",
+        "renda": 1027,
+        "score": 825,
+        "telefones": [
+          "31986573306",
+          "31987306998",
+          "31988596573",
+          "31987414942",
+          "31987415223",
+          "31982326236",
+          "3137313587",
+          "3137315111"
+        ],
+        "emails": [
+          "natodutra@ig.com.br",
+          "cttg@netsite.com.br"
+        ]
+      },
+      "fipe": {
+        "codigo": "025143-7",
+        "modelo": "SANDERO Expression Hi-Flex 1.0 16V 5p",
+        "valor": "R$ 26.751,00",
+        "tabela": "6/2026"
+      },
+      "opiniao_do_dono": {
+        "nota_geral": 8.365079365079366,
+        "avaliacoes": 126,
+        "resumo": "De acordo com as opiniões dos usuários, o RENAULT Sandero EXPRESSION HI-FLEX 1.0 16V 5P apresenta como pontos fortes o espaço interno e do porta-malas, economia de combustível, baixo custo de manutenção, robustez e confiabilidade da mecânica. Em contrapartida, os pontos fracos mais citados são a perda de potência com o ar condicionado ligado, ruídos internos, suspensão e freios com problemas, além da fragilidade da caixa de marcha. Os defeitos mais recorrentes relatados foram problemas na caixa de direção hidráulica e de marcha, além de ruídos nos freios e no interior do veículo. No geral, muitos usuários consideram o veículo com bom custo-benefício, ideal para uso urbano, e o recomendariam."
+      },
+      "ipva_por_estado": {
+        "AC": "R$505,02 (Aliq: 2,00 %)",
+        "PE": "R$759,39 (Aliq: 3,00 %)",
+        "PI": "R$632,83 (Aliq: 2,50 %)",
+        "PR": "R$873,18 (Aliq: 3,50 %)",
+        "RS": "R$763,80 (Aliq: 3,00 %)",
+        "SC": "R$509,16 (Aliq: 2,00 %)",
+        "SP": "R$1.002,04 (Aliq: 4,00 %)",
+        "TO": "R$631,28 (Aliq: 2,50 %)"
+      },
+      "data_consulta": "05/11/2026, 14:08:48"
+    },
+    {
+      "tipo": "CONSULTA PLACA",
+      "placa": "DVS8216",
+      "modelo": "VOLKSWAGEN 31.320",
+      "dados_veiculo": {
+        "marca": "VOLKSWAGEN 31.320",
+        "modelo": "31.320",
+        "cor": "Branca",
+        "ano_fabricacao": 2010,
+        "ano_modelo": 2010,
+        "chassi": "9534J8269AR021842",
+        "renavam": "196391997",
+        "motor": "36162170",
+        "combustivel": "Diesel",
+        "categoria": "Caminhão",
+        "especie": "Carga",
+        "situacao": "EM CIRCULACAO",
+        "municipio": "MATARACA",
+        "uf": "PB"
+      },
+      "proprietario": {
+        "nome": "HEMANOEL CORDEIRO DA SILVA",
+        "cpf_cnpj": "07253587421",
+        "nascimento": "1986-12-25 00:00:00",
+        "mae": "MARIA JOSE BASTOS DA SILVA",
+        "renda": 1725,
+        "telefones": [
+          "86994231157",
+          "83988112648",
+          "86994578922",
+          "83986718173",
+          "83987882750",
+          "11957008070",
+          "8332971121",
+          "4130065545",
+          "2733886800",
+          "83987426769",
+          "83988666672"
+        ],
+        "emails": [
+          "hemanoel.silva@hotmail.com",
+          "cordeirohemanoel@gmail.com"
+        ]
+      },
+      "ipva_por_estado": {
+        "AC": "R$1.397,81 (Aliq: 1,00 %)",
+        "MG": "R$1.385,30 (Aliq: 1,00 %)",
+        "PE": "R$1.483,81 (Aliq: 1,00 %)",
+        "PI": "R$2.101,91 (Aliq: 1,50 %)",
+        "PR": "R$1.741,20 (Aliq: 1,00 %)",
+        "RS": "R$1.409,30 (Aliq: 1,00 %)",
+        "SC": "R$1.694,24 (Aliq: 1,00 %)",
+        "SP": "R$2.646,66 (Aliq: 1,50 %)",
+        "TO": "R$1.747,26 (Aliq: 1,25 %)"
+      },
+      "data_consulta": "05/11/2026, 14:04:28"
+    },
+    {
+      "tipo": "CONSULTA PLACA",
+      "placa": "KIK6H69",
+      "modelo": "FIAT PALIO",
+      "dados_veiculo": {
+        "marca": "FIAT PALIO",
+        "modelo": "PALIO",
+        "cor": "Prata",
+        "ano_fabricacao": 2013,
+        "ano_modelo": 2014,
+        "chassi": "9BD17164LE5886728",
+        "renavam": "548248133",
+        "motor": "310A10111559485",
+        "combustivel": "Gasolina",
+        "categoria": "Auto",
+        "especie": "Passageiro",
+        "situacao": "EM CIRCULACAO",
+        "municipio": "BREJO SANTO",
+        "uf": "CE"
+      },
+      "proprietario": {
+        "nome": "ISABEL GUIMARAES RODRIGUES",
+        "cpf_cnpj": "93091389391",
+        "nascimento": "1983-01-15 00:00:00",
+        "mae": "GECILDA GUIMARAES RODRIGUES",
+        "renda": 16179,
+        "score": 416,
+        "telefones": [
+          "6135326432",
+          "85999761893",
+          "85987410117",
+          "8530328708",
+          "8131273613",
+          "8532434483",
+          "81996365372",
+          "71983352619"
+        ],
+        "emails": [
+          "isagr83@yahoo.com.br"
+        ]
+      },
+      "restricoes": [
+        "ALIENACAO FIDUCIARIA"
+      ],
+      "fipe": {
+        "codigo": "001266-1",
+        "modelo": "Palio 1.0 ECONOMY Fire Flex 8V 2p",
+        "valor": "R$ 28.283,00",
+        "tabela": "6/2026"
+      },
+      "data_consulta": "05/11/2026, 03:33:02"
+    },
+    {
+      "tipo": "CONSULTA PLACA",
+      "placa": "HZI8608",
+      "modelo": "M BENZ L 1113",
+      "dados_veiculo": {
+        "marca": "M BENZ L 1113",
+        "modelo": "L 1113",
+        "cor": "Outros ou Desconhecido",
+        "ano_fabricacao": 1977,
+        "ano_modelo": 1977,
+        "chassi": "34403212366629",
+        "renavam": "211574104",
+        "motor": "SEM INFORMAÇÃO",
+        "combustivel": "Diesel",
+        "categoria": "Caminhão",
+        "especie": "Desconhecido",
+        "situacao": "EM CIRCULACAO",
+        "municipio": "ITABAIANA",
+        "uf": "SE"
+      },
+      "proprietario": {
+        "nome": "ARICLETO LOPES DE SIQUEIRA NOBRE",
+        "cpf_cnpj": "68121580463",
+        "nascimento": "1970-09-30 00:00:00",
+        "mae": "MARIA SIQUEIRA NOBRE E SILVA",
+        "renda": 4100,
+        "score": 144,
+        "telefones": [
+          "87996635034",
+          "87996835769",
+          "8738515152",
+          "87981076453",
+          "81986835765",
+          "81988702411",
+          "87999293270",
+          "8738515570"
+        ],
+        "emails": [
+          "aricletolopes@hotmail.com",
+          "aricletonobre@oi.com.br",
+          "palacio.curtz3marcos@yahoo.com.br",
+          "aricleto@globo.com"
+        ]
+      },
+      "data_consulta": "05/11/2026, 01:32:41"
+    },
+    {
+      "tipo": "CONSULTA PLACA",
+      "placa": "PCL3519",
+      "modelo": "GM ONIX 10MT JOYE",
+      "dados_veiculo": {
+        "marca": "GM ONIX 10MT JOYE",
+        "modelo": "ONIX 10MT JOYE",
+        "cor": "PRETA",
+        "ano_fabricacao": 2016,
+        "ano_modelo": 2017,
+        "chassi": "9BGKL48U0HB132839",
+        "renavam": "1098018556",
+        "motor": "GFG008004",
+        "combustivel": "Alcool / Gasolina",
+        "categoria": "Auto",
+        "especie": "-",
+        "situacao": "EM CIRCULACAO",
+        "municipio": "OLINDA",
+        "uf": "PE"
+      },
+      "proprietario": {
+        "nome": "CLEBSON DO CARMO",
+        "cpf_cnpj": "05670105460",
+        "nascimento": "1985-08-23 00:00:00",
+        "mae": "RITA MARIA FRANCISCA DO CARMO",
+        "renda": 400,
+        "score": 175,
+        "telefones": [
+          "81999460066",
+          "81986738379",
+          "81975040028",
+          "81983357402",
+          "81910114310",
+          "81910099292",
+          "81910110244",
+          "81994357842",
+          "81981858465",
+          "8130114404",
+          "8130114215",
+          "8130827010",
+          "81992145424"
+        ],
+        "emails": [
+          "clebsonedilma2017@outlook.com",
+          "clebsonedilma@hotmail.com"
+        ]
+      },
+      "restricoes": [
+        "ALIENACAO FIDUCIARIA"
+      ],
+      "fipe": {
+        "codigo": "004424-5",
+        "modelo": "ONIX HATCH LT 1.0 8V FlexPower 5p Mec.",
+        "valor": "R$ 50.019,00",
+        "tabela": "6/2026"
+      },
+      "data_consulta": "05/11/2026, 01:13:05"
+    },
+    {
+      "tipo": "CONSULTA CPF",
+      "cpf": "654.109.123-49",
+      "titular": "LOURIVAL MARQUES DA COSTA",
+      "informacoes_basicas": {
+        "cpf": "654.109.123-49",
+        "nome": "LOURIVAL MARQUES DA COSTA",
+        "sexo": "M - MASCULINO",
+        "nascimento": "12/08/1979",
+        "mae": "MARIA INACIA DA COSTA",
+        "pai": "SEM INFORMAÇÃO",
+        "cns": "898004611529373",
+        "rg": "852812981",
+        "orgao_emissor_rg": "SSP - SEM INFORMAÇÃO",
+        "emissao_rg": "SEM INFORMAÇÃO",
+        "titulo_eleitor": "040304081163",
+        "municipio_nascimento": "INVALIDO",
+        "ocupacao": "Assistente administrativo",
+        "cbo": "411010",
+        "situacao_federal": "REGULAR",
+        "obito": "NÃO"
+      },
+      "score": {
+        "csb8": {
+          "valor": 24,
+          "classificacao": "ALTISSIMO"
+        },
+        "csba": {
+          "valor": 105,
+          "classificacao": "ALTISSIMO"
+        }
+      },
+      "dados_economicos": {
+        "renda_presumida": "R$ 106,00",
+        "poder_aquisitivo": 1919.23,
+        "faixa": "Renda derivada da FAIXA de poder aquisitivo (modelo Serasa, distinto da presumida)."
+      },
+      "enderecos": [
+        {
+          "id": 1,
+          "logradouro": "RUA SESSENTA E QUATRO, SEM INFORMAÇÃO",
+          "bairro": "VINHAIS",
+          "cidade": "SAO LUIS",
+          "uf": "MARANHAO",
+          "cep": "65070820"
+        },
+        {
+          "id": 2,
+          "logradouro": "SEM INFORMAÇÃO RUA 138 QUADRA 130, 25",
+          "bairro": "MAIOBAO",
+          "cidade": "PACO DO LUMIAR - MA / SEM INFORMAÇÃO",
+          "cep": "SEM INFORMAÇÃO"
+        },
+        {
+          "id": 3,
+          "logradouro": "R CENTO E TRINTA E OITO, 25 - Q 130",
+          "bairro": "MAIOBAO",
+          "cidade": "PACO DO LUMIAR",
+          "uf": "MA",
+          "cep": "65130000"
+        },
+        {
+          "id": 4,
+          "logradouro": "R SESSENTA E QUATRO, 56",
+          "bairro": "VINHAIS",
+          "cidade": "SAO LUIS",
+          "uf": "MA",
+          "cep": "65070820"
+        },
+        {
+          "id": 5,
+          "logradouro": "AV PRINCIPAL PROMORAR, 8",
+          "bairro": "LIBERDADE",
+          "cidade": "SAO LUIS",
+          "uf": "MA",
+          "cep": "65037000"
+        },
+        {
+          "id": 6,
+          "logradouro": "R VITORINO ORTHIGES FERNANDES, 3012",
+          "bairro": "URUGUAI",
+          "cidade": "TERESINA",
+          "uf": "PI",
+          "cep": "64073505"
+        },
+        {
+          "id": 7,
+          "logradouro": "R ANTONIETA, 8 - Q 37 VL KIOLA 8",
+          "bairro": "SEM INFORMAÇÃO",
+          "cidade": "SAO JOSE DE RIBAMAR",
+          "uf": "MA",
+          "cep": "65110000"
+        }
+      ],
+      "telefones": [
+        "98984500881",
+        "98988805855",
+        "9832443775",
+        "98988014410",
+        "98988614340"
+      ],
+      "veiculos": [
+        {
+          "placa": "HOV4501",
+          "marca_modelo": "VW/FUSCA 1600 FUSCA 1600",
+          "ano": 2020,
+          "renavam": "655474269"
+        },
+        {
+          "placa": "NIM1224",
+          "marca_modelo": "RENAULT/LOGAN EXP 1016V RENAULT/LOGAN EXP 1016V",
+          "ano": 2020,
+          "renavam": "234527129"
+        }
+      ],
+      "parentes": [
+        {
+          "nome": "MARIA INACIA DA COSTA",
+          "cpf": "SEM INFORMAÇÃO",
+          "vinculo": "MAE"
+        }
+      ],
+      "data_consulta": "04/11/2026, 22:49:32"
+    },
+    {
+      "tipo": "CONSULTA POR TELEFONE",
+      "telefone": "4491822818",
+      "total_registros": 3,
+      "registros": [
+        {
+          "registro": 1,
+          "nome": "LOURIVAL MARQUES DA COSTA",
+          "documento": "654.109.123-49",
+          "operadora": "CLARO",
+          "endereco": "Nenhum endereço registrado"
+        },
+        {
+          "registro": 2,
+          "nome": "LOURIVAL MARQUES DA COSTA",
+          "documento": "654.109.123-49",
+          "operadora": "CLARO",
+          "endereco": "Nenhum endereço registrado"
+        },
+        {
+          "registro": 3,
+          "nome": "LOURIVAL MARQUES DA COSTA",
+          "documento": "654.109.123-49",
+          "operadora": "NÃO INFORMADO",
+          "endereco": "Nenhum endereço registrado"
+        }
+      ],
+      "data_consulta": "04/11/2026, 22:48:43"
+    }
   ]
 }
 
