@@ -1,74 +1,88 @@
 const ANIMES_ONLINE_BASE = "https://animesonlines.cc";
 
-// Mapeamento opcional por MAL ID:
-// sub: slug legendado (sem ou com sufixo exato)
-// dub: slug dublado exato no animesonlines.cc
-// hasDub: true/false (força ou indica se tem versão dublada)
 const ANIMES_ONLINE_MAP = {
-  // Exemplo:
-  // 16498: { sub: "shingeki-no-kyojin", dub: "shingeki-no-kyojin-dublado", hasDub: true },
-  // 52299: { sub: "solo-leveling", dub: "solo-leveling-dublado", hasDub: true }
+  // Opcional: mapeamento exato por mal_id
+  // 34572: { sub: "black-clover", dub: "black-clover-dublado" },
+  // 11757: { sub: "sword-art-online", dub: "sword-art-online-dublado" }
 };
 
-function sanitizeSlug(str) {
-  return String(str || "")
+function cleanSlug(text) {
+  return String(text || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
+    .replace(/\b(season|temporada|part|cour)\s*\d+\b/gi, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
 
-function getAnimeSlugCandidates(anime, audioMode = "sub") {
-  const entry = anime && ANIMES_ONLINE_MAP[anime.mal_id];
-  const baseTitle = sanitizeSlug(anime?.title || "");
-  const romajiTitle = sanitizeSlug(anime?.title_romaji || anime?.title || "");
-  const candidates = [];
+function getSlugCandidates(anime, audioMode = "sub") {
+  const mapped = anime && ANIMES_ONLINE_MAP[anime.mal_id];
+  const titles = [anime?.title, anime?.title_romaji].filter(Boolean);
+  const rawSlugs = [];
 
-  if (entry) {
-    if (audioMode === "dub" && entry.dub) candidates.push(entry.dub);
-    if (audioMode === "sub" && entry.sub) candidates.push(entry.sub);
-    if (entry.sub) candidates.push(entry.sub);
-    if (entry.dub) candidates.push(entry.dub);
+  if (mapped) {
+    if (audioMode === "dub" && mapped.dub) rawSlugs.push(mapped.dub);
+    if (audioMode === "sub" && mapped.sub) rawSlugs.push(mapped.sub);
+    if (mapped.sub) rawSlugs.push(mapped.sub);
+    if (mapped.dub) rawSlugs.push(mapped.dub);
   }
 
-  if (baseTitle) {
-    if (audioMode === "dub") {
-      candidates.push(`${baseTitle}-dublado`);
-      candidates.push(baseTitle);
-    } else {
-      candidates.push(baseTitle);
-      candidates.push(`${baseTitle}-legendado`);
+  for (const t of titles) {
+    const full = cleanSlug(t);
+    const noSeason = cleanSlug(String(t).replace(/[:\-–—].*$/, ""));
+    for (const base of [full, noSeason]) {
+      if (!base) continue;
+      if (audioMode === "dub") {
+        rawSlugs.push(`${base}-dublado`);
+        rawSlugs.push(base);
+      } else {
+        rawSlugs.push(base);
+        rawSlugs.push(`${base}-legendado`);
+        rawSlugs.push(`${base}-dublado`);
+      }
     }
   }
 
-  if (romajiTitle && romajiTitle !== baseTitle) {
-    if (audioMode === "dub") {
-      candidates.push(`${romajiTitle}-dublado`);
-    }
-    candidates.push(romajiTitle);
-  }
-
-  return [...new Set(candidates.filter(Boolean))];
+  return [...new Set(rawSlugs.filter(Boolean))];
 }
 
-function getAnimePageUrl(anime, audioMode = "sub", variantIndex = 0) {
-  const list = getAnimeSlugCandidates(anime, audioMode);
-  const slug = list[variantIndex] || list[0] || "";
-  return slug ? `${ANIMES_ONLINE_BASE}/anime/${slug}/#anime-episodes` : `${ANIMES_ONLINE_BASE}/`;
-}
-
-function getEpisodeUrl(anime, epNum = 1, audioMode = "sub", variantIndex = 0) {
+function getCandidateEpisodeUrls(anime, epNum = 1, audioMode = "sub") {
   const n = Number(epNum) || 1;
+  const urls = [];
+
   if (typeof VIDEO_DB === "object" && VIDEO_DB && VIDEO_DB[anime.mal_id]?.[n]) {
-    const custom = VIDEO_DB[anime.mal_id][n];
-    if (typeof custom === "string") return custom;
-    if (custom[audioMode]) return custom[audioMode];
-    if (custom.sub) return custom.sub;
+    const entry = VIDEO_DB[anime.mal_id][n];
+    if (typeof entry === "string") urls.push(entry);
+    else if (entry[audioMode]) urls.push(entry[audioMode]);
+    else if (entry.sub) urls.push(entry.sub);
   }
 
-  const list = getAnimeSlugCandidates(anime, audioMode);
-  const slug = list[variantIndex] || list[0] || "";
-  if (!slug) return "";
-  return `${ANIMES_ONLINE_BASE}/episodio/${slug}-episodio-${n}/`;
+  const slugs = getSlugCandidates(anime, audioMode);
+  for (const slug of slugs) {
+    urls.push(`${ANIMES_ONLINE_BASE}/episodio/${slug}-episodio-${n}/`);
+  }
+  for (const slug of slugs) {
+    urls.push(`${ANIMES_ONLINE_BASE}/anime/${slug}/#anime-episodes`);
+  }
+
+  return [...new Set(urls)];
+}
+
+async function resolveWorkingEpisodeUrl(anime, epNum = 1, audioMode = "sub") {
+  const candidates = getCandidateEpisodeUrls(anime, epNum, audioMode);
+  for (const url of candidates) {
+    if (/\.(mp4|webm|m3u8)(\?.*)?$/i.test(url)) return url;
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2200);
+      const res = await fetch(url, { method: "HEAD", mode: "cors", signal: controller.signal });
+      clearTimeout(timer);
+      if (res.ok) return url;
+    } catch (_) {
+      // Se o servidor bloquear HEAD/CORS, retorna a primeira candidata principal
+      return candidates[0];
+    }
+  }
+  return candidates[0] || "";
 }
