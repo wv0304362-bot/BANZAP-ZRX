@@ -1,41 +1,74 @@
 const ANIMES_ONLINE_BASE = "https://animesonlines.cc";
 
-// Mapeamento opcional para casos onde o slug do anime no animesonlines.cc
-// difere do título padrão gerado automaticamente (ex: "-dublado", "-3-dublado", etc.)
-// Chave: MAL ID | Valor: { slug: "slug-exato-no-site", episodes: 24 (opcional) }
-const ANIMES_ONLINE_OVERRIDES = {
+// Mapeamento opcional por MAL ID:
+// sub: slug legendado (sem ou com sufixo exato)
+// dub: slug dublado exato no animesonlines.cc
+// hasDub: true/false (força ou indica se tem versão dublada)
+const ANIMES_ONLINE_MAP = {
   // Exemplo:
-  // 52299: { slug: "solo-leveling-dublado", episodes: 12 }
+  // 16498: { sub: "shingeki-no-kyojin", dub: "shingeki-no-kyojin-dublado", hasDub: true },
+  // 52299: { sub: "solo-leveling", dub: "solo-leveling-dublado", hasDub: true }
 };
 
-// Converte o título do anime para o formato de slug usado nas URLs
-function titleToSlug(title) {
-  return String(title || "")
+function sanitizeSlug(str) {
+  return String(str || "")
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "") // remove acentos
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")    // troca espaços e símbolos por hífen
-    .replace(/^-+|-+$/g, "");       // remove hífens nas pontas
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
-// Retorna o slug final do anime (usa override se existir, senão gera pelo título)
-function getAnimeOnlineSlug(anime) {
-  const override = anime && ANIMES_ONLINE_OVERRIDES[anime.mal_id];
-  if (override && override.slug) return override.slug;
-  return titleToSlug(anime?.title || "");
+function getAnimeSlugCandidates(anime, audioMode = "sub") {
+  const entry = anime && ANIMES_ONLINE_MAP[anime.mal_id];
+  const baseTitle = sanitizeSlug(anime?.title || "");
+  const romajiTitle = sanitizeSlug(anime?.title_romaji || anime?.title || "");
+  const candidates = [];
+
+  if (entry) {
+    if (audioMode === "dub" && entry.dub) candidates.push(entry.dub);
+    if (audioMode === "sub" && entry.sub) candidates.push(entry.sub);
+    if (entry.sub) candidates.push(entry.sub);
+    if (entry.dub) candidates.push(entry.dub);
+  }
+
+  if (baseTitle) {
+    if (audioMode === "dub") {
+      candidates.push(`${baseTitle}-dublado`);
+      candidates.push(baseTitle);
+    } else {
+      candidates.push(baseTitle);
+      candidates.push(`${baseTitle}-legendado`);
+    }
+  }
+
+  if (romajiTitle && romajiTitle !== baseTitle) {
+    if (audioMode === "dub") {
+      candidates.push(`${romajiTitle}-dublado`);
+    }
+    candidates.push(romajiTitle);
+  }
+
+  return [...new Set(candidates.filter(Boolean))];
 }
 
-// Monta a URL da página de episódios do anime
-function getAnimeOnlinePageUrl(anime) {
-  const slug = getAnimeOnlineSlug(anime);
-  if (!slug) return `${ANIMES_ONLINE_BASE}/`;
-  return `${ANIMES_ONLINE_BASE}/anime/${slug}/#anime-episodes`;
+function getAnimePageUrl(anime, audioMode = "sub", variantIndex = 0) {
+  const list = getAnimeSlugCandidates(anime, audioMode);
+  const slug = list[variantIndex] || list[0] || "";
+  return slug ? `${ANIMES_ONLINE_BASE}/anime/${slug}/#anime-episodes` : `${ANIMES_ONLINE_BASE}/`;
 }
 
-// Monta a URL direta do episódio no padrão do animesonlines.cc
-function getEpisodeStreamUrl(anime, epNum) {
-  const slug = getAnimeOnlineSlug(anime);
+function getEpisodeUrl(anime, epNum = 1, audioMode = "sub", variantIndex = 0) {
   const n = Number(epNum) || 1;
+  if (typeof VIDEO_DB === "object" && VIDEO_DB && VIDEO_DB[anime.mal_id]?.[n]) {
+    const custom = VIDEO_DB[anime.mal_id][n];
+    if (typeof custom === "string") return custom;
+    if (custom[audioMode]) return custom[audioMode];
+    if (custom.sub) return custom.sub;
+  }
+
+  const list = getAnimeSlugCandidates(anime, audioMode);
+  const slug = list[variantIndex] || list[0] || "";
   if (!slug) return "";
   return `${ANIMES_ONLINE_BASE}/episodio/${slug}-episodio-${n}/`;
 }
