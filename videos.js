@@ -4,6 +4,16 @@ const ANIMES_ONLINE_BASE = "https://animesonlines.cc";
 // Exemplo: 1535: { sub: "death-note", dub: "death-note-dublado" }
 const ANIMES_ONLINE_EXACT = {};
 
+// Links diretos de vídeo (.mp4, .webm, .m3u8) para tocar direto no nosso Play e salvar
+// Exemplo:
+// 164989: {
+//   1: {
+//     dub: "https://link-direto-720p.mp4",
+//     sub: "https://link-direto-leg-720p.mp4"
+//   }
+// }
+const DIRECT_VIDEO_DB = {};
+
 function toSlug(str) {
   return String(str || "")
     .normalize("NFD")
@@ -43,6 +53,14 @@ function getCandidateSlugs(anime, audioMode = "sub") {
   }
 
   return [...new Set(slugs.filter(Boolean))];
+}
+
+function getDirectVideoFromDb(anime, epNum = 1, audioMode = "sub") {
+  const n = Number(epNum) || 1;
+  const epObj = DIRECT_VIDEO_DB?.[anime?.mal_id]?.[n];
+  if (!epObj) return "";
+  if (typeof epObj === "string") return epObj;
+  return epObj[audioMode] || epObj.sub || epObj.dub || "";
 }
 
 function buildEpisodeUrlList(anime, epNum = 1, audioMode = "sub") {
