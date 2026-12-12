@@ -25,15 +25,15 @@ export default async function handler(req, res) {
 
     const html = await response.text();
 
-    // Procura iframes ou fontes de player dentro da página do episódio
-    const iframeMatches = [...html.matchAll(/<iframe[^>]+src=["']([^"']+)["'][^>]*>/gi)];
+    const iframeMatches = [...html.matchAll(/<iframe[^>]+(?:src|data-src)=["']([^"']+)["'][^>]*>/gi)];
     const candidateIframes = iframeMatches
       .map(m => m[1])
       .filter(src => src && !/google|facebook|twitter|doubleclick|googletagmanager|analytics|ads/i.test(src));
 
-    const videoMatch = html.match(/https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)(?:\?[^\s"'<>]*)?/i);
+    const playerUrlMatch = html.match(/https?:\/\/[^\s"'<>]+(?:embed|player|stream|video)[^\s"'<>]*/i);
+    const mediaMatch = html.match(/https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)(?:\?[^\s"'<>]*)?/i);
 
-    const embedUrl = candidateIframes[0] || (videoMatch ? videoMatch[0] : "");
+    const embedUrl = candidateIframes[0] || (mediaMatch ? mediaMatch[0] : "") || (playerUrlMatch ? playerUrlMatch[0] : "");
     return res.status(200).json({ embedUrl });
   } catch (err) {
     return res.status(200).json({ embedUrl: "", error: err.message });
