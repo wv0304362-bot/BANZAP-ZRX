@@ -83,12 +83,7 @@
       gap: 6px;
     }
 
-    .brand .gate {
-      color: var(--accent);
-      font-size: 18px;
-    }
-
-    .brand span {
+    .brand .gate, .brand span {
       color: var(--accent);
     }
 
@@ -164,12 +159,13 @@
       color: #fff;
       font-weight: 800;
       font-size: 13px;
-      padding: 11px 18px;
+      padding: 11px 16px;
       border-radius: 12px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      text-decoration: none;
       box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35);
     }
 
@@ -182,13 +178,20 @@
       border: 1px solid var(--line);
       color: var(--text);
       font-weight: 700;
-      font-size: 13px;
-      padding: 10px 14px;
-      border-radius: 12px;
+      font-size: 12px;
+      padding: 9px 12px;
+      border-radius: 11px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-secondary.active-mode {
+      border-color: var(--accent);
+      background: rgba(255, 42, 85, 0.2);
+      color: #fff;
     }
 
     .section {
@@ -213,6 +216,7 @@
       font-size: 12px;
       font-weight: 800;
       padding: 4px 6px;
+      text-decoration: none;
     }
 
     .grid-2 {
@@ -265,6 +269,29 @@
       z-index: 2;
     }
 
+    .audio-badge {
+      position: absolute;
+      bottom: 7px;
+      right: 7px;
+      z-index: 2;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.4px;
+    }
+
+    .audio-badge.dub {
+      background: rgba(255, 42, 85, 0.92);
+      color: #fff;
+    }
+
+    .audio-badge.sub {
+      background: rgba(17, 8, 18, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f9f5f7;
+    }
+
     .card-body {
       padding: 9px;
     }
@@ -310,11 +337,6 @@
       text-align: left;
     }
 
-    .cat-btn:active {
-      border-color: var(--accent);
-      background: var(--surface-2);
-    }
-
     .rank-list {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -332,65 +354,16 @@
       text-align: left;
     }
 
-    .rank-item:last-child {
-      border-bottom: 0;
-    }
+    .rank-item:last-child { border-bottom: 0; }
+    .rank-pos { width: 20px; font-weight: 900; color: var(--accent); font-size: 13px; }
+    .rank-item img { width: 30px; height: 42px; object-fit: cover; border-radius: 5px; flex-shrink: 0; }
+    .rank-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .rank-pos {
-      width: 20px;
-      font-weight: 900;
-      color: var(--accent);
-      font-size: 13px;
-    }
-
-    .rank-item img {
-      width: 30px;
-      height: 42px;
-      object-fit: cover;
-      border-radius: 5px;
-      flex-shrink: 0;
-    }
-
-    .rank-name {
-      flex: 1;
-      min-width: 0;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .page-title {
-      margin: 0 0 12px;
-      font-size: 20px;
-      font-weight: 900;
-    }
-
-    .filters {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .filters select, .filters input {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .filters .full {
-      grid-column: 1 / -1;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 12px;
-    }
+    .page-title { margin: 0 0 12px; font-size: 20px; font-weight: 900; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .filters select, .filters input { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; outline: none; }
+    .filters .full { grid-column: 1 / -1; }
+    .muted { color: var(--muted); font-size: 12px; }
 
     .skeleton .cover-wrap {
       background: linear-gradient(90deg, #140916 25%, #241028 50%, #140916 75%);
@@ -432,39 +405,27 @@
       color: var(--muted);
     }
 
-    .bottom-nav button .ico {
-      font-size: 16px;
-      line-height: 1;
-    }
-
-    .bottom-nav button.active {
-      color: #fff;
-      background: rgba(225, 29, 72, 0.18);
-    }
-
-    .bottom-nav button.active .ico {
-      color: var(--accent);
-    }
+    .bottom-nav button .ico { font-size: 16px; line-height: 1; }
+    .bottom-nav button.active { color: #fff; background: rgba(225, 29, 72, 0.18); }
+    .bottom-nav button.active .ico { color: var(--accent); }
 
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: rgba(4, 2, 6, 0.92);
+      background: rgba(4, 2, 6, 0.94);
       backdrop-filter: blur(6px);
       align-items: flex-end;
       justify-content: center;
     }
 
-    .modal-backdrop.show {
-      display: flex;
-    }
+    .modal-backdrop.show { display: flex; }
 
     .sheet {
       width: 100%;
       max-width: 540px;
-      max-height: 92vh;
+      max-height: 94vh;
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--line);
@@ -478,7 +439,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .sheet-head h3 {
@@ -550,13 +511,10 @@
       box-shadow: 0 8px 24px rgba(255, 42, 85, 0.5);
     }
 
-    .play-overlay-btn:active {
-      transform: scale(0.95);
-    }
-
     .meta-row {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
       margin: 12px 0 10px;
       font-size: 12px;
@@ -573,7 +531,7 @@
     }
 
     .synopsis {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-size: 13px;
       color: #dfd0d6;
       line-height: 1.5;
@@ -583,12 +541,34 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+
+    .audio-switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .audio-switch button {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .audio-switch button.active {
+      background: linear-gradient(90deg, var(--accent), var(--crimson-dark));
+      color: #fff;
     }
 
     .replay-box {
-      margin-top: 14px;
-      padding-top: 14px;
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px solid var(--line);
     }
 
@@ -598,6 +578,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
     .replay-label {
@@ -621,6 +602,19 @@
       height: 100%;
       border: 0;
       display: block;
+    }
+
+    .fix-bar {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .eps-heading {
@@ -684,7 +678,7 @@
         <div class="hero">
           <div class="eyebrow">ZERYX STREAM · MOBILE</div>
           <h1>ZERYX <span>ANIME</span></h1>
-          <p>Capas em HD, catálogo completo e episódios prontos no seu celular.</p>
+          <p>Capas em HD, Legendado/Dublado e episódios no celular.</p>
           <button class="btn-primary" id="heroCatalogBtn" type="button">▶ Ver Catálogo</button>
         </div>
 
@@ -780,6 +774,10 @@
     let hist = loadStorage("zeryx_hist", []);
     let cache = {};
     let currentAnime = null;
+    let currentAudio = "sub"; // "sub" = Legendado | "dub" = Dublado
+    let currentEp = 1;
+    let currentVariant = 0;
+    let onlyPlayMode = false;
 
     let catalog = {
       page: 1,
@@ -804,11 +802,8 @@
     const toastEl = document.getElementById("toast");
 
     function loadStorage(key, fallback) {
-      try {
-        return JSON.parse(localStorage.getItem(key)) ?? fallback;
-      } catch (_) {
-        return fallback;
-      }
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+      catch (_) { return fallback; }
     }
 
     function saveStorage() {
@@ -826,12 +821,10 @@
       toastEl.textContent = msg;
       toastEl.style.display = "block";
       clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => {
-        toastEl.style.display = "none";
-      }, 2200);
+      window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2200);
     }
 
-    function slugify(title) {
+    function localSlug(title) {
       return String(title || "")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
@@ -840,14 +833,37 @@
         .replace(/^-+|-+$/g, "");
     }
 
-    function resolveEpisodeUrl(anime, epNum) {
-      const n = Number(epNum) || 1;
-      if (typeof VIDEO_DB === "object" && VIDEO_DB && VIDEO_DB[anime.mal_id]?.[n]) {
-        return VIDEO_DB[anime.mal_id][n];
+    // Indica na capa se tem Dublado mapeado/provável ou Legendado
+    function getAudioAvailability(anime) {
+      const entry = (typeof ANIMES_ONLINE_MAP === "object" && ANIMES_ONLINE_MAP) ? ANIMES_ONLINE_MAP[anime.mal_id] : null;
+      if (entry?.hasDub || entry?.dub) {
+        return { code: "DUB", label: "DUBLADO", css: "dub", hasDub: true };
       }
-      const overrideSlug = (typeof ANIMES_ONLINE_OVERRIDES === "object" && ANIMES_ONLINE_OVERRIDES && ANIMES_ONLINE_OVERRIDES[anime.mal_id]?.slug)
-        || slugify(anime.title);
-      return `${ANIMES_ONLINE_DOMAIN}/episodio/${overrideSlug}-episodio-${n}/`;
+      const popularDubHint = /naruto|one piece|dragon ball|demon slayer|jujutsu|attack on titan|sword art|tokyo ghoul|my hero|spy x family|chainsaw|bleach|hunter x hunter|solo leveling/i.test(anime.title || "");
+      if (popularDubHint) {
+        return { code: "LEG/DUB", label: "LEG / DUB", css: "dub", hasDub: true };
+      }
+      return { code: "LEG", label: "LEGENDADO", css: "sub", hasDub: true };
+    }
+
+    function buildEpisodeUrl(anime, epNum, audioMode, variantIdx) {
+      const n = Number(epNum) || 1;
+      if (typeof getEpisodeUrl === "function") {
+        const url = getEpisodeUrl(anime, n, audioMode, variantIdx);
+        if (url) return url;
+      }
+      const slug = localSlug(anime.title);
+      const suffix = audioMode === "dub" ? "-dublado" : "";
+      return `${ANIMES_ONLINE_DOMAIN}/episodio/${slug}${suffix}-episodio-${n}/`;
+    }
+
+    function buildAnimePageUrl(anime, audioMode, variantIdx) {
+      if (typeof getAnimePageUrl === "function") {
+        return getAnimePageUrl(anime, audioMode, variantIdx);
+      }
+      const slug = localSlug(anime.title);
+      const suffix = audioMode === "dub" ? "-dublado" : "";
+      return `${ANIMES_ONLINE_DOMAIN}/anime/${slug}${suffix}/#anime-episodes`;
     }
 
     function getCoverUrl(anime) {
@@ -902,11 +918,7 @@
           }
         }`;
 
-      const variables = {
-        page,
-        perPage,
-        sort: [sort]
-      };
+      const variables = { page, perPage, sort: [sort] };
       if (search) variables.search = search;
       if (genre) variables.genre = genre;
       if (season) variables.season = season;
@@ -925,8 +937,8 @@
       const pageObj = json?.data?.Page;
       const items = (pageObj?.media || []).map(m => ({
         mal_id: m.idMal || m.id,
-        anilist_id: m.id,
         title: m.title?.english || m.title?.romaji || "Anime",
+        title_romaji: m.title?.romaji || "",
         images: {
           jpg: {
             large_image_url: m.coverImage?.extraLarge || m.coverImage?.large || "",
@@ -973,11 +985,13 @@
       const fb = fallbackCover(anime.title);
       const genre = anime.genres?.[0]?.name || "Anime";
       const tagText = badge || (anime.episodes ? `${anime.episodes} EP` : "HD");
+      const audioInfo = getAudioAvailability(anime);
 
       return `
         <button class="anime-card" type="button" onclick="openCoverScreen(${anime.mal_id})">
           <div class="cover-wrap">
             <span class="badge">${esc(tagText)}</span>
+            <span class="audio-badge ${audioInfo.css}">${esc(audioInfo.code)}</span>
             <img src="${esc(cover || fb)}" alt="${esc(anime.title)}" loading="lazy"
                  onerror="this.onerror=null;this.src='${fb}'">
           </div>
@@ -1058,17 +1072,8 @@
       pageOther.classList.toggle("hidden", isHome);
 
       if (isHome) return;
-
-      if (page === "favorites") {
-        renderSavedPage("♥ Meus Favoritos", favs, false);
-        return;
-      }
-
-      if (page === "history") {
-        renderSavedPage("◷ Histórico", hist, true);
-        return;
-      }
-
+      if (page === "favorites") return renderSavedPage("♥ Meus Favoritos", favs, false);
+      if (page === "history") return renderSavedPage("◷ Histórico", hist, true);
       renderCatalogPage(page === "genres" ? "◆ Gêneros" : "▦ Catálogo Completo", page === "genres");
     }
 
@@ -1079,9 +1084,7 @@
           ${allowClear && items.length ? `<button class="btn-secondary" onclick="clearHistory()">Limpar</button>` : ""}
         </div>
         <div class="grid-2" style="margin-top:12px">
-          ${items.length
-            ? items.map(a => renderAnimeCard(a)).join("")
-            : `<p class="muted">Nenhum anime salvo ainda.</p>`}
+          ${items.length ? items.map(a => renderAnimeCard(a)).join("") : `<p class="muted">Nenhum anime salvo ainda.</p>`}
         </div>
       `;
     }
@@ -1103,7 +1106,7 @@
           <input class="full" id="catInput" type="search" placeholder="Pesquisar anime..." value="${esc(catalog.q)}">
           <select id="catGenreSelect">
             <option value="">Todos os gêneros</option>
-            ${GENRES.map(g => `<option value="${esc(g.id)}" ${catalog.genre === g.id ? "selected" : ""}>${esc(g.label)}</option>`).join("")}
+            ${GENRES.map(g => `<option value="${esc(g.id)}" ${catalog.genre === g.id ? "selected" : ""}>${g.label}</option>`).join("")}
           </select>
           <select id="catOrderSelect">
             <option value="POPULARITY_DESC" ${catalog.order === "POPULARITY_DESC" ? "selected" : ""}>Mais Populares</option>
@@ -1209,10 +1212,13 @@
       navigate("catalog");
     }
 
+    /* ETAPA 1: Capa + Botão Play + Badge Legendado/Dublado */
     async function openCoverScreen(malId) {
       const anime = cache[malId];
       if (!anime) return;
       currentAnime = anime;
+      currentVariant = 0;
+      onlyPlayMode = false;
 
       animeModal.classList.add("show");
       modalTitle.textContent = anime.title;
@@ -1220,6 +1226,7 @@
       const savedItem = {
         mal_id: anime.mal_id,
         title: anime.title,
+        title_romaji: anime.title_romaji,
         images: anime.images,
         genres: anime.genres,
         episodes: anime.episodes,
@@ -1233,46 +1240,81 @@
       const fb = fallbackCover(anime.title);
       const isFav = favs.some(x => x.mal_id === malId);
       const totalEps = anime.episodes || 12;
+      const audioInfo = getAudioAvailability(anime);
 
       modalContent.innerHTML = `
-        <div class="cover-stage">
-          <img class="bg-poster" src="${esc(cover || fb)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
-          <img class="front-poster" src="${esc(cover || fb)}" alt="${esc(anime.title)}" onerror="this.onerror=null;this.src='${fb}'">
-          <button class="play-overlay-btn" id="startReplayBtn" type="button" onclick="openReplayScreen(${anime.mal_id}, 1)">
-            ▶ Play
-          </button>
-        </div>
+        <div id="coverInfoBlock">
+          <div class="cover-stage">
+            <span class="badge">${esc(audioInfo.label)}</span>
+            <img class="bg-poster" src="${esc(cover || fb)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
+            <img class="front-poster" src="${esc(cover || fb)}" alt="${esc(anime.title)}" onerror="this.onerror=null;this.src='${fb}'">
+            <button class="play-overlay-btn" id="startReplayBtn" type="button" onclick="openReplayScreen(${anime.mal_id}, 1)">
+              ▶ Play
+            </button>
+          </div>
 
-        <div class="meta-row">
-          <span>★ ${esc(anime.score || "N/A")}</span>
-          <span>·</span>
-          <span>${totalEps} episódios</span>
-          ${(anime.genres || []).slice(0, 3).map(g => `<span class="tag-chip">${esc(g.name)}</span>`).join("")}
-        </div>
+          <div class="meta-row">
+            <span class="tag-chip">${esc(audioInfo.label)}</span>
+            <span>★ ${esc(anime.score || "N/A")}</span>
+            <span>·</span>
+            <span>${totalEps} eps</span>
+            ${(anime.genres || []).slice(0, 2).map(g => `<span class="tag-chip">${esc(g.name)}</span>`).join("")}
+          </div>
 
-        <p class="synopsis">${esc(anime.synopsis || "Sinopse indisponível.")}</p>
+          <p class="synopsis">${esc(anime.synopsis || "Sinopse indisponível.")}</p>
 
-        <div class="action-row">
-          <button class="btn-secondary" type="button" onclick="toggleFavorite(${anime.mal_id})">
-            ${isFav ? "♥ Favoritado" : "♡ Favoritar"}
-          </button>
+          <div class="action-row">
+            <button class="btn-secondary" type="button" onclick="toggleFavorite(${anime.mal_id})">
+              ${isFav ? "♥ Favoritado" : "♡ Favoritar"}
+            </button>
+          </div>
         </div>
 
         <div id="replayContainer" class="hidden"></div>
       `;
     }
 
+    function setAudioMode(malId, mode) {
+      currentAudio = mode;
+      currentVariant = 0;
+      openReplayScreen(malId, currentEp);
+    }
+
+    function cycleAlternativeSlug(malId) {
+      const anime = cache[malId] || currentAnime;
+      if (!anime) return;
+      const list = (typeof getAnimeSlugCandidates === "function")
+        ? getAnimeSlugCandidates(anime, currentAudio)
+        : [localSlug(anime.title)];
+      currentVariant = (currentVariant + 1) % Math.max(1, list.length);
+      showToast(`Testando slug ${currentVariant + 1}/${Math.max(1, list.length)}`);
+      openReplayScreen(malId, currentEp);
+    }
+
+    function toggleOnlyPlayMode(malId) {
+      onlyPlayMode = !onlyPlayMode;
+      openReplayScreen(malId, currentEp);
+    }
+
+    /* ETAPA 2: Tela Replay + Só Play + Legendado/Dublado + Anti-404 + Episódios Abaixo */
     function openReplayScreen(malId, epNum = 1) {
       const anime = cache[malId] || currentAnime;
       if (!anime) return;
       currentAnime = anime;
+      currentEp = epNum;
+
+      const coverBlock = document.getElementById("coverInfoBlock");
+      if (coverBlock) {
+        coverBlock.classList.toggle("hidden", onlyPlayMode);
+      }
 
       const replayBox = document.getElementById("replayContainer");
       replayBox.classList.remove("hidden");
 
       const totalEps = anime.episodes || 12;
       const maxEps = Math.min(totalEps, 100);
-      const epUrl = resolveEpisodeUrl(anime, epNum);
+      const epUrl = buildEpisodeUrl(anime, epNum, currentAudio, currentVariant);
+      const pageUrl = buildAnimePageUrl(anime, currentAudio, currentVariant);
       const isDirectFile = /\.(mp4|webm|m3u8)(\?.*)?$/i.test(epUrl);
 
       let epButtons = "";
@@ -1287,10 +1329,19 @@
       replayBox.innerHTML = `
         <div class="replay-box">
           <div class="replay-top">
-            <span class="replay-label">Replay · Episódio ${epNum}</span>
-            <button class="btn-secondary" style="padding:6px 10px;font-size:11px" type="button" onclick="selectEpisode(${malId}, ${epNum})">
-              ↻ Replay
-            </button>
+            <span class="replay-label">Replay · Ep ${epNum} (${currentAudio === "dub" ? "Dublado" : "Legendado"})</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <div class="audio-switch" role="group" aria-label="Áudio">
+                <button type="button" class="${currentAudio === "sub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'sub')">LEG</button>
+                <button type="button" class="${currentAudio === "dub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'dub')">DUB</button>
+              </div>
+              <button class="btn-secondary ${onlyPlayMode ? "active-mode" : ""}" type="button" onclick="toggleOnlyPlayMode(${malId})">
+                ${onlyPlayMode ? "Mostrar Capa" : "Só Play"}
+              </button>
+              <button class="btn-secondary" type="button" onclick="selectEpisode(${malId}, ${epNum})">
+                ↻ Replay
+              </button>
+            </div>
           </div>
 
           <div class="video-frame" id="videoFrame">
@@ -1300,9 +1351,19 @@
             }
           </div>
 
-          <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <span class="muted" style="word-break:break-all">${esc(epUrl)}</span>
-            <a href="${esc(epUrl)}" target="_blank" rel="noopener noreferrer" class="see-all">Abrir página ↗</a>
+          <div class="fix-bar">
+            <span class="muted" style="word-break:break-all;flex:1;min-width:160px">${esc(epUrl)}</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn-secondary" type="button" onclick="cycleAlternativeSlug(${malId})">
+                ⚡ Corrigir 404 / Slug
+              </button>
+              <a href="${esc(pageUrl)}" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                Lista do Anime ↗
+              </a>
+              <a href="${esc(epUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding:8px 12px;font-size:12px">
+                Abrir Ep ↗
+              </a>
+            </div>
           </div>
 
           <div class="eps-heading">Episódios (${totalEps})</div>
@@ -1330,6 +1391,7 @@
         favs.unshift({
           mal_id: anime.mal_id,
           title: anime.title,
+          title_romaji: anime.title_romaji,
           images: anime.images,
           genres: anime.genres,
           episodes: anime.episodes,
@@ -1350,6 +1412,7 @@
     }
 
     function closeModal() {
+      onlyPlayMode = false;
       animeModal.classList.remove("show");
       modalContent.innerHTML = "";
     }
