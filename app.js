@@ -1,79 +1,60 @@
-const JIKAN_API = "https://api.jikan.moe/v4";
 const ANILIST_API = "https://graphql.anilist.co";
+const ANIMES_ONLINE_BASE = "https://animesonlines.cc";
 
-const CATEGORIES = [
-  { id: 1, name: "Ação", icon: "🥷" },
-  { id: 2, name: "Aventura", icon: "🚀" },
-  { id: 4, name: "Comédia", icon: "😄" },
-  { id: 8, name: "Drama", icon: "🎭" },
-  { id: 10, name: "Fantasia", icon: "🔮" },
-  { id: 22, name: "Romance", icon: "💗" },
-  { id: 37, name: "Sobrenatural", icon: "🌙" },
-  { id: 30, name: "Esportes", icon: "⚽" }
-];
+// Mapeamento opcional para casos onde o slug no animesonlines.cc difere do título padrão
+// Ex: 52299: { slug: "solo-leveling-dublado", episodes: 12 }
+const ANIMES_ONLINE_OVERRIDES = {};
 
-let favs = read("np_favs", []);
-let hist = read("np_hist", []);
-let isPremium = read("np_premium", false);
-let animeCache = {};
-let catalogState = {
-  page: 1,
-  query: "",
-  genreId: "",
-  orderBy: "popularity",
-  hasNextPage: true,
-  loading: false,
-  items: []
-};
-
-const elHome = document.getElementById("home");
-const elOther = document.getElementById("other");
-const elFeatured = document.getElementById("featured");
-const elNew = document.getElementById("new");
-const elCats = document.getElementById("cats");
-const elRanking = document.getElementById("ranking");
-const elModal = document.getElementById("modal");
-const elMtitle = document.getElementById("mtitle");
-const elMbody = document.getElementById("mbody");
-const elSearch = document.getElementById("search");
-const elToast = document.getElementById("toast");
-
-function read(k, d) {
-  try { return JSON.parse(localStorage.getItem(k)) ?? d; }
-  catch (e) { return d; }
+function titleToSlug(title) {
+  return String(title || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
-function save() {
-  localStorage.setItem("np_favs", JSON.stringify(favs));
-  localStorage.setItem("np_hist", JSON.stringify(hist));
-  localStorage.setItem("np_premium", JSON.stringify(isPremium));
+function getAnimeOnlineSlug(anime) {
+  const override = anime && ANIMES_ONLINE_OVERRIDES[anime.mal_id];
+  if (override && override.slug) return override.slug;
+  return titleToSlug(anime?.title || "");
 }
 
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
+function getAnimeOnlinePageUrl(anime) {
+  const slug = getAnimeOnlineSlug(anime);
+  return slug ? `${ANIMES_ONLINE_BASE}/anime/${slug}/#anime-episodes` : `${ANIMES_ONLINE_BASE}/`;
 }
 
-// Busca na Jikan com retentativa automática se der erro 429 (rate limit)
+function getEpisodeStreamUrl(anime, epNum) {
+  const slug = getAnimeOnlineSlug(anime);
+  const n = Number(epNum) || 1;
+  return slug ? `${ANIMES_ONLINE_BASE}/episodio/${slug}-episodio-${n}/` : "";
+}
+
+// Requisição com fila e retentativa automática em caso de rate limit (429)
 async function apiFetch(endpoint, retries = 3) {
   for (let attempt = 0; attempt < retries; attempt++) {
+    const now = Date.now();
+    const wait = Math.max(0, 400 - (now - lastReqTime));
+    if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    lastReqTime = Date.now();
+
     try {
-      const res = await fetch(`${JIKAN_API}${endpoint}`);
+      const res = await fetch(`${API_BASE}${endpoint}`);
       if (res.status === 429) {
         await new Promise(r => setTimeout(r, 1100 * (attempt + 1)));
         continue;
       }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`Erro na API: ${res.status}`);
       return await res.json();
     } catch (err) {
       if (attempt === retries - 1) throw err;
-      await new Promise(r => setTimeout(r, 800));
+      await new Promise(r => setTimeout(r, 700));
     }
   }
 }
 
-// Fallback via AniList GraphQL caso a Jikan esteja fora do ar no momento
+// Fallback via AniList caso a Jikan demore ou limite requisições
 async function fetchAniListFallback(page = 1, perPage = 24, search = "") {
   const query = `
     query ($page: Int, $perPage: Int, $search: String) {
@@ -101,11 +82,17 @@ async function fetchAniListFallback(page = 1, perPage = 24, search = "") {
   });
   const json = await res.json();
   const pageData = json?.data?.Page;
+
   return {
     data: (pageData?.media || []).map(m => ({
       mal_id: m.idMal || Math.floor(Math.random() * 900000),
       title: m.title.english || m.title.romaji,
-      images: { jpg: { large_image_url: m.coverImage.extraLarge || m.coverImage.large, small_image_url: m.coverImage.large } },
+      images: {
+        jpg: {
+          large_image_url: m.coverImage.extraLarge || m.coverImage.large,
+          small_image_url: m.coverImage.large
+        }
+      },
       genres: (m.genres || []).map(name => ({ name })),
       episodes: m.episodes,
       score: m.averageScore ? (m.averageScore / 10).toFixed(1) : "N/A",
@@ -113,7 +100,7 @@ async function fetchAniListFallback(page = 1, perPage = 24, search = "") {
       year: m.seasonYear
     })),
     pagination: {
-      has_next_page: pageData?.pageInfo?.hasNextPage || false,
+      has_next_page: Boolean(pageData?.pageInfo?.hasNextPage),
       items: { total: pageData?.pageInfo?.total || 10000 }
     }
   };
@@ -134,13 +121,13 @@ function cardHTML(a, badgeText = "") {
   const img = getCover(a);
   const genreName = a.genres?.[0]?.name || "Anime";
   const epsCount = a.episodes ? `${a.episodes} eps` : "Em lançamento";
+  const fallbackImg = `https://placehold.co/300x450/1b112c/ff287b?text=${encodeURIComponent((a.title || "Anime").slice(0, 12))}`;
 
   return `
     <article class="card" onclick="openAnime(${a.mal_id})">
       <div class="poster">
         ${badgeText ? `<small>${esc(badgeText)}</small>` : `<small>${esc(epsCount)}</small>`}
-        <img src="${esc(img)}" alt="${esc(a.title)}" referrerpolicy="no-referrer" loading="lazy"
-             onerror="this.src='https://placehold.co/300x450/1b112c/ff287b?text=${encodeURIComponent(a.title.slice(0, 12))}'">
+        <img src="${esc(img)}" alt="${esc(a.title)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.onerror=null;this.src='${fallbackImg}'">
       </div>
       <div class="info">
         <b title="${esc(a.title)}">${esc(a.title)}</b>
@@ -150,15 +137,6 @@ function cardHTML(a, badgeText = "") {
     </article>`;
 }
 
-function skeletonCards(count = 6) {
-  return Array.from({ length: count }).map(() => `
-    <article class="card skeleton">
-      <div class="poster"></div>
-      <div class="info"><div class="sk-line"></div><div class="sk-line short"></div></div>
-    </article>`).join("");
-}
-
-// Tela inicial otimizada: carrega tudo rapidamente sem estourar o limite da API
 async function initHome() {
   elCats.innerHTML = CATEGORIES.map(c =>
     `<button class="cat" onclick="openGenre(${c.id})"><span>${c.icon}</span>${c.name}</button>`
@@ -169,7 +147,6 @@ async function initHome() {
   elRanking.innerHTML = `<p class="muted">Carregando ranking...</p>`;
 
   try {
-    // 1ª chamada única traz 24 animes (preenche Destaques + Top 10 sem fazer 2 requisições)
     let topRes;
     try {
       topRes = await apiFetch("/top/anime?filter=bypopularity&limit=18");
@@ -181,7 +158,6 @@ async function initHome() {
     elFeatured.innerHTML = list.slice(0, 6).map(a => cardHTML(a)).join("");
     elNew.innerHTML = list.slice(6, 12).map(a => cardHTML(a, "POPULAR")).join("");
 
-    // Top 10 da Semana usando os 10 mais bem avaliados da lista
     const top10 = list
       .slice()
       .sort((a, b) => (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0))
@@ -198,95 +174,19 @@ async function initHome() {
         </div>`;
     }).join("");
 
-    // Atualiza "Temporada Atual" em segundo plano após 1 segundo
     setTimeout(async () => {
       try {
         const airing = await apiFetch("/seasons/now?limit=6");
         if (airing?.data?.length) {
           elNew.innerHTML = airing.data.map(a => cardHTML(a, "NOVO")).join("");
         }
-      } catch (e) { /* Mantém os populares já carregados */ }
+      } catch (e) {}
     }, 1200);
-
   } catch (err) {
     elFeatured.innerHTML = `<p class="muted wide">Não foi possível carregar os animes. <button class="see" onclick="initHome()">Tentar novamente</button></p>`;
     elNew.innerHTML = "";
     elRanking.innerHTML = "";
   }
-}
-
-function go(page) {
-  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
-  elHome.classList.toggle("hidden", page !== "home");
-  elOther.classList.toggle("hidden", page === "home");
-
-  if (page === "home") return;
-  if (page === "favorites") return renderSavedList("♥ Meus Favoritos", favs);
-  if (page === "history") return renderSavedList("◷ Histórico de Visualização", hist, true);
-  if (page === "genres") return renderCatalogView("◆ Explore por Gênero", true);
-
-  renderCatalogView("▦ Catálogo Completo de Animes", false);
-}
-
-function renderSavedList(title, list, isHistory = false) {
-  elOther.innerHTML = `
-    <div class="head">
-      <h1 class="title" style="margin:0">${title}</h1>
-      ${isHistory && list.length ? `<button class="secondary" onclick="clearHistory()">Limpar Histórico</button>` : ""}
-    </div>
-    <div class="cards" style="margin-top:16px">
-      ${list.length
-        ? list.map(a => cardHTML(a)).join("")
-        : `<p class="muted wide">Nenhum anime salvo aqui ainda.</p>`}
-    </div>`;
-}
-
-function renderCatalogView(title, showGenreGrid) {
-  elOther.innerHTML = `
-    <h1 class="title">${title}</h1>
-    ${showGenreGrid ? `
-      <div class="cats" style="margin-bottom:16px">
-        ${CATEGORIES.map(c => `<button class="cat" onclick="applyGenreFilter(${c.id})"><span>${c.icon}</span>${c.name}</button>`).join("")}
-      </div>` : ""}
-    <div class="toolbar">
-      <input id="catSearch" placeholder="Pesquisar em todos os animes..." value="${esc(catalogState.query)}">
-      <select id="catGenre">
-        <option value="">Todos os gêneros</option>
-        ${CATEGORIES.map(c => `<option value="${c.id}" ${String(catalogState.genreId) === String(c.id) ? "selected" : ""}>${c.name}</option>`).join("")}
-      </select>
-      <select id="catOrder">
-        <option value="popularity" ${catalogState.orderBy === "popularity" ? "selected" : ""}>Mais Populares</option>
-        <option value="score" ${catalogState.orderBy === "score" ? "selected" : ""}>Melhor Nota</option>
-        <option value="start_date" ${catalogState.orderBy === "start_date" ? "selected" : ""}>Mais Recentes</option>
-        <option value="title" ${catalogState.orderBy === "title" ? "selected" : ""}>Ordem Alfabética</option>
-      </select>
-    </div>
-    <p class="muted" id="catalogCount">Buscando catálogo...</p>
-    <div class="cards" id="catalogGrid"></div>
-    <div style="text-align:center;margin:24px 0">
-      <button class="primary hidden" id="btnLoadMore" onclick="loadCatalogPage(false)">Carregar Mais Animes ↓</button>
-    </div>`;
-
-  let debounceTimer;
-  document.getElementById("catSearch").oninput = e => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      catalogState.query = e.target.value.trim();
-      loadCatalogPage(true);
-    }, 500);
-  };
-
-  document.getElementById("catGenre").onchange = e => {
-    catalogState.genreId = e.target.value;
-    loadCatalogPage(true);
-  };
-
-  document.getElementById("catOrder").onchange = e => {
-    catalogState.orderBy = e.target.value;
-    loadCatalogPage(true);
-  };
-
-  loadCatalogPage(true);
 }
 
 async function loadCatalogPage(reset = false) {
@@ -355,20 +255,6 @@ async function loadCatalogPage(reset = false) {
   }
 }
 
-function applyGenreFilter(id) {
-  const sel = document.getElementById("catGenre");
-  if (sel) {
-    sel.value = String(id);
-    sel.dispatchEvent(new Event("change"));
-  }
-}
-
-function openGenre(id) {
-  catalogState.genreId = String(id);
-  catalogState.query = "";
-  go("catalog");
-}
-
 async function openAnime(malId) {
   elModal.classList.add("show");
   elMtitle.textContent = "Carregando...";
@@ -394,8 +280,11 @@ async function openAnime(malId) {
     save();
 
     const isFav = favs.some(x => x.mal_id === malId);
-    const totalEps = a.episodes || 12;
+    const override = ANIMES_ONLINE_OVERRIDES[a.mal_id];
+    const totalEps = (override && override.episodes) || a.episodes || 12;
     const maxButtons = Math.min(totalEps, 100);
+    const slug = getAnimeOnlineSlug(a);
+    const animePageUrl = getAnimeOnlinePageUrl(a);
 
     elMtitle.textContent = a.title;
     elMbody.innerHTML = `
@@ -409,15 +298,21 @@ async function openAnime(malId) {
             ${(a.genres || []).map(g => `<span class="chip">${esc(g.name)}</span>`).join("")}
           </div>
           <p style="font-size:13px;line-height:1.5;max-height:130px;overflow:auto">${esc(a.synopsis || "Sinopse não disponível.")}</p>
-          <button class="primary" onclick="toggleFav(${a.mal_id})">
-            ${isFav ? "♥ Remover dos Favoritos" : "♡ Adicionar aos Favoritos"}
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="primary" onclick="toggleFav(${a.mal_id})">
+              ${isFav ? "♥ Remover dos Favoritos" : "♡ Adicionar aos Favoritos"}
+            </button>
+            <a class="secondary" href="${esc(animePageUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">
+              Página no Animes Online ↗
+            </a>
+          </div>
         </div>
       </div>
 
       <div id="playerArea"></div>
 
-      <h3 style="margin-top:18px">Episódios Disponíveis (${totalEps})</h3>
+      <h3 style="margin-top:18px">Episódios (${totalEps})</h3>
+      <p class="muted" style="margin-top:-6px">Slug: <code>${esc(slug)}</code></p>
       <div class="ep-grid" id="epGrid">
         ${renderEpisodeButtons(a.mal_id, 1, maxButtons)}
       </div>
@@ -432,11 +327,9 @@ async function openAnime(malId) {
 }
 
 function renderEpisodeButtons(malId, start, end) {
-  const savedLinks = (typeof VIDEO_DB !== "undefined" && VIDEO_DB[malId]) ? VIDEO_DB[malId] : {};
   let html = "";
   for (let ep = start; ep <= end; ep++) {
-    const hasCustomLink = Boolean(savedLinks[ep]);
-    html += `<button class="epbtn ${hasCustomLink ? "has-link" : ""}" id="epbtn-${ep}" onclick="playEpisode(${malId}, ${ep})">
+    html += `<button class="epbtn has-link" id="epbtn-${ep}" onclick="playEpisode(${malId}, ${ep})">
       ▶ Ep ${ep}
     </button>`;
   }
@@ -448,135 +341,29 @@ function expandAllEpisodes(malId, totalEps) {
 }
 
 function playEpisode(malId, epNum) {
+  const anime = animeCache[malId];
+  if (!anime) return;
+
   document.querySelectorAll(".epbtn").forEach(b => b.classList.remove("active"));
   const activeBtn = document.getElementById(`epbtn-${epNum}`);
   if (activeBtn) activeBtn.classList.add("active");
 
-  const savedLinks = (typeof VIDEO_DB !== "undefined" && VIDEO_DB[malId]) ? VIDEO_DB[malId] : {};
-  const videoUrl = savedLinks[epNum] || (typeof DEFAULT_DEMO_VIDEO !== "undefined" ? DEFAULT_DEMO_VIDEO : "");
+  const epUrl = getEpisodeStreamUrl(anime, epNum);
   const playerArea = document.getElementById("playerArea");
-
-  if (!videoUrl) {
-    playerArea.innerHTML = `
-      <div class="empty-player">
-        <b>Episódio ${epNum} ainda sem link configurado</b>
-        <p class="muted">Abra o arquivo <code>videos.js</code> e adicione o link do episódio <b>${epNum}</b> no ID <b>${malId}</b>.</p>
-      </div>`;
-    return;
-  }
-
-  const isDirectVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(videoUrl);
 
   playerArea.innerHTML = `
     <div style="margin-top:14px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-        <b>Assistindo: Episódio ${epNum}</b>
-        <a href="${esc(videoUrl)}" target="_blank" rel="noopener" class="see" style="font-size:12px">Abrir link externo ↗</a>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+        <b>${esc(anime.title)} — Episódio ${epNum}</b>
+        <a href="${esc(epUrl)}" target="_blank" rel="noopener noreferrer" class="primary" style="text-decoration:none;padding:8px 14px;font-size:12px">
+          Assistir episódio em nova aba ↗
+        </a>
       </div>
       <div class="player">
-        ${isDirectVideo
-          ? `<video controls autoplay playsinline src="${esc(videoUrl)}"></video>`
-          : `<iframe src="${esc(videoUrl)}" allowfullscreen allow="autoplay; fullscreen" frameborder="0"></iframe>`
-        }
+        <iframe src="${esc(epUrl)}" allowfullscreen allow="autoplay; fullscreen; encrypted-media" referrerpolicy="no-referrer"></iframe>
       </div>
+      <p class="muted" style="margin-top:6px">
+        URL: <code>${esc(epUrl)}</code> — se o embed ficar bloqueado pelo site de origem, clique em <b>Assistir episódio em nova aba</b>.
+      </p>
     </div>`;
 }
-
-function toggleFav(malId) {
-  const a = animeCache[malId];
-  if (!a) return;
-  const exists = favs.some(x => x.mal_id === malId);
-  if (exists) {
-    favs = favs.filter(x => x.mal_id !== malId);
-    toast("Removido dos favoritos!");
-  } else {
-    favs.unshift({
-      mal_id: a.mal_id,
-      title: a.title,
-      images: a.images,
-      genres: a.genres,
-      episodes: a.episodes,
-      score: a.score
-    });
-    toast("Adicionado aos favoritos!");
-  }
-  save();
-  openAnime(malId);
-}
-
-function clearHistory() {
-  hist = [];
-  save();
-  go("history");
-  toast("Histórico limpo!");
-}
-
-function openPremiumModal() {
-  elMtitle.textContent = "♛ NEKO PLAY Premium";
-  elMbody.innerHTML = `
-    <p>Desbloqueie a experiência definitiva sem anúncios, qualidade Full HD/4K e lançamentos simultâneos.</p>
-    <div style="background:#1c1130;border:1px solid #e71a91;border-radius:12px;padding:16px;margin:14px 0">
-      <h3 style="margin:0 0 8px">Plano Otaku Supporter — R$ 19,90/mês</h3>
-      <p class="muted" style="margin:0">✓ Sem anúncios<br>✓ Downloads offline<br>✓ Badge exclusiva no perfil</p>
-    </div>
-    <button class="grad" onclick="activatePremium()">
-      ${isPremium ? "✓ Assinatura Ativa" : "Ativar Demonstração Premium"}
-    </button>`;
-  elModal.classList.add("show");
-}
-
-function activatePremium() {
-  isPremium = !isPremium;
-  save();
-  toast(isPremium ? "Modo Premium ativado!" : "Modo Premium desativado.");
-  openPremiumModal();
-}
-
-function openProfileModal() {
-  elMtitle.textContent = "♙ Meu Perfil Otaku";
-  elMbody.innerHTML = `
-    <p>Status da Conta: <b>${isPremium ? "♛ Membro Premium" : "Conta Gratuita"}</b></p>
-    <p class="muted">Animes Favoritados: <b>${favs.length}</b> · Assistidos Recentemente: <b>${hist.length}</b></p>
-    <div style="display:flex;gap:10px;margin-top:14px">
-      <button class="primary" onclick="closeModal();go('favorites')">Ver Favoritos</button>
-      <button class="secondary" onclick="closeModal();go('history')">Ver Histórico</button>
-    </div>`;
-  elModal.classList.add("show");
-}
-
-function closeModal() {
-  elModal.classList.remove("show");
-  elMbody.innerHTML = "";
-}
-
-function toast(s) {
-  elToast.textContent = s;
-  elToast.style.display = "block";
-  clearTimeout(window.tt);
-  window.tt = setTimeout(() => { elToast.style.display = "none"; }, 2400);
-}
-
-document.getElementById("brandBtn").onclick = () => go("home");
-document.querySelectorAll(".nav button").forEach(b => b.onclick = () => go(b.dataset.page));
-document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => go(b.dataset.goto));
-document.getElementById("btnHeroWatch").onclick = () => {
-  catalogState.query = "";
-  catalogState.genreId = "";
-  go("catalog");
-};
-document.getElementById("btnPremium").onclick = openPremiumModal;
-document.getElementById("btnProfile").onclick = openProfileModal;
-document.getElementById("btnCloseModal").onclick = closeModal;
-elModal.onclick = e => { if (e.target === elModal) closeModal(); };
-
-let topSearchTimer;
-elSearch.oninput = () => {
-  clearTimeout(topSearchTimer);
-  topSearchTimer = setTimeout(() => {
-    catalogState.query = elSearch.value.trim();
-    catalogState.genreId = "";
-    go("catalog");
-  }, 500);
-};
-
-initHome();
