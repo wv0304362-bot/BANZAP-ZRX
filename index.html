@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080611">
-  <title>ZERYX ANIMES</title>
+  <title>NEKO PLAY</title>
   <style>
     :root {
       --bg: #080611;
@@ -171,7 +171,7 @@
     .cta:hover { transform: scale(1.04); }
     .layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 220px;
+      grid-template-columns: minmax(0, 1fr) 230px;
       gap: 18px;
       margin-top: 17px;
     }
@@ -187,11 +187,12 @@
       background: none;
       color: #ff348e;
       font-weight: 800;
+      text-decoration: none;
     }
     .cards {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 10px;
+      gap: 12px;
     }
     .card {
       min-width: 0;
@@ -207,36 +208,35 @@
       border-color: #ff3a9c;
     }
     .poster {
-      height: 130px;
-      display: grid;
-      place-items: center;
-      font-size: 60px;
+      aspect-ratio: 2 / 3;
       position: relative;
-      background: radial-gradient(circle at 70% 20%, var(--c1), transparent 42%),
-                  linear-gradient(135deg, var(--c1), var(--c2));
+      background: #1c1230;
+      overflow: hidden;
+    }
+    .poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .poster:after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(transparent, #090611aa);
-    }
-    .poster span {
-      z-index: 1;
-      filter: drop-shadow(0 6px 10px #000);
+      background: linear-gradient(to top, #090611cc 0%, transparent 45%);
     }
     .poster small {
       position: absolute;
       z-index: 2;
       top: 7px;
       left: 7px;
-      background: #8d18e8;
+      background: #8d18e8dd;
       padding: 3px 7px;
       border-radius: 5px;
       font-size: 10px;
       font-weight: 700;
     }
-    .info { padding: 8px; }
+    .info { padding: 9px; }
     .info b {
       display: block;
       font-size: 12px;
@@ -246,13 +246,13 @@
     }
     .chips { display: flex; gap: 4px; margin: 5px 0; }
     .chip {
-      font-size: 9px;
+      font-size: 10px;
       border: 1px solid #9c2dba;
       border-radius: 20px;
-      padding: 1px 6px;
+      padding: 2px 7px;
+      background: #231238;
     }
     .rating { font-size: 11px; color: #ffe1a0; }
-    .episodes .poster { height: 105px; }
     .cats {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
@@ -280,12 +280,25 @@
     .rank h3 { margin: 0 0 8px; }
     .rankrow {
       display: flex;
+      align-items: center;
       gap: 8px;
-      padding: 7px 4px;
+      padding: 6px 4px;
       border-bottom: 1px solid #2a1d39;
       font-size: 12px;
       cursor: pointer;
       border-radius: 6px;
+    }
+    .rankrow img {
+      width: 28px;
+      height: 38px;
+      object-fit: cover;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .rankrow span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .rankrow:hover { background: #1e1433; }
     .rankrow:last-child { border: 0; }
@@ -298,7 +311,7 @@
     .hidden { display: none !important; }
     .title { font-size: 26px; margin-top: 0; }
     .toolbar { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
-    .toolbar input, .toolbar select, .form input, .form select {
+    .toolbar input, .toolbar select {
       background: #171026;
       color: white;
       border: 1px solid #51336a;
@@ -310,28 +323,29 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: #05030bdd;
+      background: #05030be6;
       z-index: 20;
       place-items: center;
       padding: 15px;
     }
     .modal.show { display: grid; }
     .dialog {
-      width: min(750px, 100%);
-      max-height: 90vh;
+      width: min(820px, 100%);
+      max-height: 92vh;
       overflow: auto;
       background: #130d20;
       border: 1px solid #71358b;
       border-radius: 17px;
-      padding: 18px;
+      padding: 20px;
     }
     .dialoghead {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
+      gap: 10px;
     }
-    .dialoghead h2 { margin: 0; }
+    .dialoghead h2 { margin: 0; font-size: 22px; }
     .close {
       background: #30213d;
       border-radius: 50%;
@@ -339,27 +353,48 @@
       height: 34px;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
     }
     .close:hover { background: #ff168e; }
+    .anime-header {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .modal-cover {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #5a326d;
+    }
     .player {
       aspect-ratio: 16/9;
       background: #000;
-      margin: 12px 0;
       border-radius: 10px;
       overflow: hidden;
+      border: 1px solid #5a326d;
     }
-    .player video { width: 100%; height: 100%; }
-    .form {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      background: #110b1d;
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid #48245f;
+    .player video, .player iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
     }
-    .form label { display: grid; gap: 5px; font-size: 12px; }
-    .wide { grid-column: 1 / -1; }
+    .empty-player {
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: 10px;
+      background: #1a112b;
+      border: 1px dashed #6d1a8b;
+      text-align: center;
+    }
+    .empty-player code {
+      background: #2c1b47;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #ff66b6;
+    }
     .primary {
       background: linear-gradient(90deg, #8518e6, #e6009e);
       padding: 11px 16px;
@@ -373,16 +408,43 @@
       border-radius: 8px;
       font-weight: 700;
     }
+    .ep-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+      gap: 8px;
+    }
     .epbtn {
-      background: #2b183d;
-      padding: 9px 12px;
+      background: #221433;
+      padding: 10px 8px;
       border-radius: 8px;
-      margin: 3px;
-      border: 1px solid transparent;
+      border: 1px solid #48245f;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .epbtn.has-link {
+      border-color: #9c2dba;
+      background: #2f1847;
     }
     .epbtn:hover, .epbtn.active {
       border-color: #ff168e;
-      background: #421f61;
+      background: linear-gradient(90deg, #7514d8, #a5008c);
+    }
+    .skeleton .poster {
+      background: linear-gradient(90deg, #1a112b 25%, #291a42 50%, #1a112b 75%);
+      background-size: 200% 100%;
+      animation: pulse 1.4s infinite;
+    }
+    .sk-line {
+      height: 11px;
+      background: #241838;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+    .sk-line.short { width: 60%; }
+    @keyframes pulse {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
     .toast {
       display: none;
@@ -425,8 +487,7 @@
       .right { display: none; }
       .cards { grid-template-columns: repeat(2, 1fr); }
       .cats { grid-template-columns: repeat(4, 1fr); }
-      .form { grid-template-columns: 1fr; }
-      .wide { grid-column: auto; }
+      .anime-header { grid-template-columns: 110px 1fr; }
     }
   </style>
 </head>
@@ -444,7 +505,6 @@
         <button data-page="genres">◆ Gêneros</button>
         <button data-page="favorites">♥ Meus Favoritos</button>
         <button data-page="history">◷ Histórico</button>
-        <button data-page="admin">♛ Painel Admin</button>
       </nav>
 
       <div class="premium">
@@ -465,7 +525,7 @@
 
     <main>
       <header class="top">
-        <input id="search" type="search" placeholder="⌕  Pesquise por anime, gênero...">
+        <input id="search" type="search" placeholder="⌕  Pesquise entre milhares de animes...">
         <button class="grad" id="btnProfile" title="Meu Perfil">♙</button>
       </header>
 
@@ -488,9 +548,9 @@
               <div class="cards" id="featured"></div>
             </section>
 
-            <section class="section episodes">
+            <section class="section">
               <div class="head">
-                <h2>⭐ Novos Episódios</h2>
+                <h2>⭐ Temporada Atual</h2>
                 <button class="see" data-goto="catalog">Ver Todos →</button>
               </div>
               <div class="cards" id="new"></div>
@@ -513,8 +573,8 @@
             <div class="ad">
               <div class="art">🌙⚔️</div>
               <h3>ASSISTA ONDE QUISER!</h3>
-              <p>✓ Player moderno<br>✓ Catálogo organizado<br>✓ Layout responsivo</p>
-              <button class="grad" data-goto="catalog">Começar Agora →</button>
+              <p>✓ Capas em HD via API<br>✓ Catálogo completo<br>✓ Player integrado</p>
+              <button class="grad" data-goto="catalog">Explorar Catálogo →</button>
             </div>
           </aside>
         </div>
@@ -536,385 +596,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script>
-    const base = [
-      ['Naruto Shippuden', 'Ação', '🍥', '9.1', '#f04b18', '#42105d'],
-      ['One Piece', 'Aventura', '🏴‍☠️', '9.8', '#e65a17', '#70194d'],
-      ['Dragon Ball Super', 'Ação', '🐉', '9.2', '#087fc4', '#18215e'],
-      ['Demon Slayer', 'Fantasia', '⚔️', '9.3', '#d51a79', '#251047'],
-      ['Jujutsu Kaisen', 'Sobrenatural', '👁️', '9.4', '#7a39df', '#17234c'],
-      ['Attack on Titan', 'Drama', '🛡️', '9.5', '#7b4427', '#171321'],
-      ['Solo Leveling', 'Ação', '🌑', '9.6', '#13234d', '#1b0b34'],
-      ['Blue Lock', 'Esportes', '⚽', '8.8', '#0875b8', '#121c50'],
-      ['Spy x Family', 'Comédia', '🕵️', '9.0', '#e879a7', '#57204c'],
-      ['Chainsaw Man', 'Ação', '🪚', '8.9', '#bd342f', '#301329'],
-      ['Tokyo Revengers', 'Drama', '🏍️', '8.7', '#ba8c53', '#25202d'],
-      ['Haikyuu!!', 'Esportes', '🏐', '9.2', '#ec6b22', '#182e58']
-    ];
-
-    const categories = [
-      ['Ação', '🥷'], ['Aventura', '🚀'], ['Comédia', '😄'], ['Drama', '🎭'],
-      ['Fantasia', '🔮'], ['Romance', '💗'], ['Sobrenatural', '🌙'], ['Esportes', '⚽']
-    ];
-
-    // Referências DOM explícitas
-    const elHome = document.getElementById('home');
-    const elOther = document.getElementById('other');
-    const elFeatured = document.getElementById('featured');
-    const elNew = document.getElementById('new');
-    const elCats = document.getElementById('cats');
-    const elRanking = document.getElementById('ranking');
-    const elModal = document.getElementById('modal');
-    const elMtitle = document.getElementById('mtitle');
-    const elMbody = document.getElementById('mbody');
-    const elSearch = document.getElementById('search');
-    const elToast = document.getElementById('toast');
-
-    function read(k, d) {
-      try { return JSON.parse(localStorage.getItem(k)) ?? d; }
-      catch (e) { return d; }
-    }
-
-    let animes = read('np_animes', base.map((x, i) => ({
-      id: i + 1,
-      title: x[0],
-      genre: x[1],
-      emoji: x[2],
-      rating: x[3],
-      c1: x[4],
-      c2: x[5],
-      tags: [x[1]],
-      description: 'Conheça este título no catálogo NEKO PLAY.',
-      episodes: [{ name: 'Episódio 1', url: '' }]
-    })));
-    let favs = read('np_favs', []);
-    let hist = read('np_hist', []);
-    let isPremium = read('np_premium', false);
-
-    function save() {
-      localStorage.setItem('np_animes', JSON.stringify(animes));
-      localStorage.setItem('np_favs', JSON.stringify(favs));
-      localStorage.setItem('np_hist', JSON.stringify(hist));
-      localStorage.setItem('np_premium', JSON.stringify(isPremium));
-    }
-
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
-    }
-
-    function poster(a, hd = false) {
-      return `<div class="poster" style="--c1:${a.c1 || '#7925a0'};--c2:${a.c2 || '#160d2b'}">
-        ${hd ? '<small>HD</small>' : ''}
-        <span>${a.emoji || '✨'}</span>
-      </div>`;
-    }
-
-    function card(a, hd = false) {
-      return `<article class="card" onclick="openAnime(${a.id})">
-        ${poster(a, hd)}
-        <div class="info">
-          <b>${esc(a.title)}</b>
-          ${hd
-            ? `<div class="muted">${esc(a.episodes?.[0]?.name || 'Episódio disponível')}</div>`
-            : `<div class="chips"><span class="chip">${esc(a.genre)}</span></div>
-               <div class="rating">★ ${esc(a.rating || '—')}</div>`
-          }
-        </div>
-      </article>`;
-    }
-
-    function homeRender() {
-      elFeatured.innerHTML = animes.slice(0, 6).map(a => card(a)).join('');
-      elNew.innerHTML = animes.slice(6, 12).map(a => card(a, true)).join('');
-      elCats.innerHTML = categories.map(c =>
-        `<button class="cat" onclick="genre('${c[0]}')"><span>${c[1]}</span>${c[0]}</button>`
-      ).join('');
-      elRanking.innerHTML = animes
-        .slice()
-        .sort((a, b) => (+b.rating || 0) - (+a.rating || 0))
-        .slice(0, 10)
-        .map((a, i) => `<div class="rankrow" onclick="openAnime(${a.id})"><b class="num">${i + 1}</b>${a.emoji} ${esc(a.title)}</div>`)
-        .join('');
-    }
-
-    function go(page) {
-      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-      elHome.classList.toggle('hidden', page !== 'home');
-      elOther.classList.toggle('hidden', page === 'home');
-
-      if (page === 'home') {
-        homeRender();
-        return;
-      }
-
-      const titles = {
-        catalog: 'Catálogo de Animes',
-        genres: 'Explore por Gênero',
-        favorites: 'Meus Favoritos',
-        history: 'Histórico',
-        admin: 'Painel Administrativo'
-      };
-      const title = titles[page] || 'Catálogo';
-
-      if (page === 'admin') {
-        elOther.innerHTML = `
-          <h1 class="title">♛ ${title}</h1>
-          <p class="muted">Cadastre títulos, adicione novos episódios e gerencie links autorizados neste navegador.</p>
-          <form class="form" id="form">
-            <label>Nome do anime<input name="title" required placeholder="Nome do anime"></label>
-            <label>Gênero<select name="genre">${categories.map(c => `<option>${c[0]}</option>`).join('')}</select></label>
-            <label>Nota<input name="rating" placeholder="9.0"></label>
-            <label>Emoji<input name="emoji" value="✨"></label>
-            <label class="wide">Descrição<input name="description" placeholder="Resumo do anime"></label>
-            <label class="wide">URL do Episódio 1<input name="url" type="url" placeholder="https://servidor-do-cliente/video.mp4"></label>
-            <div class="wide" style="display:flex;gap:10px;flex-wrap:wrap">
-              <button type="submit" class="primary">＋ Cadastrar anime</button>
-              <button type="button" class="secondary" onclick="resetCatalog()">↺ Restaurar catálogo padrão</button>
-            </div>
-          </form>
-          <h2 style="margin-top:24px">Títulos cadastrados (${animes.length})</h2>
-          <div class="cards">
-            ${animes.map(a => `
-              <article class="card">
-                ${poster(a)}
-                <div class="info">
-                  <b>${esc(a.title)}</b>
-                  <div class="muted">${(a.episodes || []).length} ep(s)</div>
-                  <div style="display:flex;justify-content:space-between;margin-top:6px">
-                    <button class="see" onclick="addEpisodePrompt(${a.id})">+ Ep</button>
-                    <button class="see" style="color:#ff5e5e" onclick="removeAnime(${a.id})">Remover</button>
-                  </div>
-                </div>
-              </article>
-            `).join('')}
-          </div>`;
-        document.getElementById('form').onsubmit = add;
-        return;
-      }
-
-      const list = page === 'favorites'
-        ? animes.filter(a => favs.includes(a.id))
-        : page === 'history'
-          ? hist.map(id => animes.find(a => a.id === id)).filter(Boolean)
-          : animes;
-
-      const genreButtons = page === 'genres'
-        ? `<div class="cats" style="margin-bottom:16px">
-            ${categories.map(c => `<button class="cat" onclick="selectGenreFilter('${c[0]}')"><span>${c[1]}</span>${c[0]}</button>`).join('')}
-           </div>`
-        : '';
-
-      elOther.innerHTML = `
-        <div class="head">
-          <h1 class="title" style="margin:0">${title}</h1>
-          ${page === 'history' && list.length ? `<button class="secondary" onclick="clearHistory()">Limpar Histórico</button>` : ''}
-        </div>
-        ${genreButtons}
-        <div class="toolbar">
-          <input id="filter" placeholder="Buscar anime...">
-          <select id="genreFilter">
-            <option value="">Todos os gêneros</option>
-            ${categories.map(c => `<option>${c[0]}</option>`).join('')}
-          </select>
-        </div>
-        <div class="cards" id="list">
-          ${list.map(a => card(a)).join('') || '<p class="muted">Nada por aqui ainda.</p>'}
-        </div>`;
-
-      const filterFn = () => {
-        const q = document.getElementById('filter').value.toLowerCase();
-        const g = document.getElementById('genreFilter').value;
-        const arr = list.filter(a => a.title.toLowerCase().includes(q) && (!g || a.genre === g));
-        document.getElementById('list').innerHTML = arr.map(a => card(a)).join('') || '<p class="muted">Nenhum resultado encontrado.</p>';
-      };
-
-      document.getElementById('filter').oninput = filterFn;
-      document.getElementById('genreFilter').onchange = filterFn;
-    }
-
-    function selectGenreFilter(g) {
-      const s = document.getElementById('genreFilter');
-      if (s) {
-        s.value = g;
-        s.dispatchEvent(new Event('change'));
-      }
-    }
-
-    function genre(g) {
-      go('catalog');
-      setTimeout(() => selectGenreFilter(g), 0);
-    }
-
-    function openAnime(id) {
-      const a = animes.find(x => x.id === id);
-      if (!a) return;
-      hist = [id, ...hist.filter(x => x !== id)].slice(0, 20);
-      save();
-
-      elMtitle.textContent = a.title;
-      elMbody.innerHTML = `
-        ${poster(a)}
-        <p>${esc(a.description)}</p>
-        <p class="muted">${esc(a.genre)} · ★ ${esc(a.rating)}</p>
-        <button class="primary" onclick="toggleFav(${id})">
-          ${favs.includes(id) ? '♥ Remover dos favoritos' : '♡ Adicionar aos favoritos'}
-        </button>
-        <h3>Temporada 1 — Episódios</h3>
-        <div id="epList">
-          ${(a.episodes || []).map((e, i) =>
-            `<button class="epbtn" id="epbtn-${i}" onclick="play(${id},${i})">${esc(e.name || 'Episódio ' + (i + 1))}</button>`
-          ).join('')}
-        </div>
-        <div id="player"></div>`;
-      elModal.classList.add('show');
-    }
-
-    function play(id, i) {
-      const a = animes.find(x => x.id === id);
-      if (!a) return;
-      document.querySelectorAll('.epbtn').forEach((btn, idx) => btn.classList.toggle('active', idx === i));
-      const e = a.episodes[i];
-      const playerBox = document.getElementById('player');
-      playerBox.innerHTML = e.url
-        ? `<div class="player"><video controls autoplay playsinline src="${esc(e.url)}"></video></div>
-           <p class="muted">Se não reproduzir, confirme HTTPS, acesso público e suporte do servidor a vídeo no navegador.</p>`
-        : '<p class="muted" style="margin-top:12px">Episódio sem URL cadastrada. Insira o link do vídeo no Painel Admin.</p>';
-    }
-
-    function toggleFav(id) {
-      favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
-      save();
-      openAnime(id);
-      toast(favs.includes(id) ? 'Adicionado aos favoritos!' : 'Removido dos favoritos!');
-    }
-
-    function clearHistory() {
-      hist = [];
-      save();
-      go('history');
-      toast('Histórico limpo!');
-    }
-
-    function add(e) {
-      e.preventDefault();
-      const f = new FormData(e.target);
-      animes.unshift({
-        id: Date.now(),
-        title: f.get('title'),
-        genre: f.get('genre'),
-        tags: [f.get('genre')],
-        rating: f.get('rating') || '9.0',
-        emoji: f.get('emoji') || '✨',
-        c1: '#9825bd',
-        c2: '#160d2b',
-        description: f.get('description') || 'Sem descrição.',
-        episodes: [{ name: 'Episódio 1', url: f.get('url') || '' }]
-      });
-      save();
-      toast('Anime cadastrado com sucesso!');
-      go('admin');
-    }
-
-    function addEpisodePrompt(id) {
-      const a = animes.find(x => x.id === id);
-      if (!a) return;
-      const num = (a.episodes?.length || 0) + 1;
-      const name = prompt('Nome do episódio:', `Episódio ${num}`);
-      if (!name) return;
-      const url = prompt('URL do vídeo (MP4/WebM):', '');
-      a.episodes = a.episodes || [];
-      a.episodes.push({ name, url: url || '' });
-      save();
-      toast(`${name} adicionado a ${a.title}!`);
-      go('admin');
-    }
-
-    function removeAnime(id) {
-      if (confirm('Remover este anime do catálogo?')) {
-        animes = animes.filter(a => a.id !== id);
-        favs = favs.filter(x => x !== id);
-        hist = hist.filter(x => x !== id);
-        save();
-        toast('Anime removido.');
-        go('admin');
-      }
-    }
-
-    function resetCatalog() {
-      if (confirm('Restaurar os 12 animes originais?')) {
-        localStorage.removeItem('np_animes');
-        location.reload();
-      }
-    }
-
-    function openPremiumModal() {
-      elMtitle.textContent = '♛ NEKO PLAY Premium';
-      elMbody.innerHTML = `
-        <p>Desbloqueie a experiência definitiva sem anúncios, qualidade Full HD/4K e lançamentos simultâneos.</p>
-        <div style="background:#1c1130;border:1px solid #e71a91;border-radius:12px;padding:16px;margin:14px 0">
-          <h3 style="margin:0 0 8px">Plano Otaku Supporter — R$ 19,90/mês</h3>
-          <p class="muted" style="margin:0">✓ Sem anúncios<br>✓ Downloads offline<br>✓ Badge exclusiva no perfil</p>
-        </div>
-        <button class="grad" onclick="activatePremium()">
-          ${isPremium ? '✓ Assinatura Ativa' : 'Ativar Demonstração Premium'}
-        </button>`;
-      elModal.classList.add('show');
-    }
-
-    function activatePremium() {
-      isPremium = !isPremium;
-      save();
-      toast(isPremium ? 'Modo Premium ativado!' : 'Modo Premium desativado.');
-      openPremiumModal();
-    }
-
-    function openProfileModal() {
-      elMtitle.textContent = '♙ Meu Perfil Otaku';
-      elMbody.innerHTML = `
-        <p>Status da Conta: <b>${isPremium ? '♛ Membro Premium' : 'Conta Gratuita'}</b></p>
-        <p class="muted">Animes Favoritados: <b>${favs.length}</b> · Assistidos Recentemente: <b>${hist.length}</b></p>
-        <div style="display:flex;gap:10px;margin-top:14px">
-          <button class="primary" onclick="closeModal();go('favorites')">Ver Favoritos</button>
-          <button class="secondary" onclick="closeModal();go('history')">Ver Histórico</button>
-        </div>`;
-      elModal.classList.add('show');
-    }
-
-    function closeModal() {
-      elModal.classList.remove('show');
-      elMbody.innerHTML = '';
-    }
-
-    function toast(s) {
-      elToast.textContent = s;
-      elToast.style.display = 'block';
-      clearTimeout(window.tt);
-      window.tt = setTimeout(() => { elToast.style.display = 'none'; }, 2400);
-    }
-
-    // Configuração de todos os event listeners
-    document.getElementById('brandBtn').onclick = () => go('home');
-    document.querySelectorAll('.nav button').forEach(b => b.onclick = () => go(b.dataset.page));
-    document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => go(b.dataset.goto));
-    document.getElementById('btnHeroWatch').onclick = () => go('catalog');
-    document.getElementById('btnPremium').onclick = openPremiumModal;
-    document.getElementById('btnProfile').onclick = openProfileModal;
-    document.getElementById('btnCloseModal').onclick = closeModal;
-    elModal.onclick = e => { if (e.target === elModal) closeModal(); };
-
-    elSearch.oninput = () => {
-      go('catalog');
-      const f = document.getElementById('filter');
-      if (f) {
-        f.value = elSearch.value;
-        f.dispatchEvent(new Event('input'));
-      }
-    };
-
-    // Inicialização
-    homeRender();
-  </script>
+  <script src="videos.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
