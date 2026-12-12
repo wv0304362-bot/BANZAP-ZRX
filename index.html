@@ -51,7 +51,6 @@
       display: none !important;
     }
 
-    /* Layout Mobile-First (App de Celular) */
     .mobile-shell {
       width: 100%;
       max-width: 540px;
@@ -61,7 +60,6 @@
       background: rgba(7, 4, 9, 0.88);
     }
 
-    /* Topo Fixo Mobile */
     .topbar {
       position: sticky;
       top: 0;
@@ -125,7 +123,6 @@
       padding: 14px;
     }
 
-    /* Banner Principal ZERYX */
     .hero {
       border: 1px solid var(--line);
       border-radius: 16px;
@@ -194,7 +191,6 @@
       gap: 6px;
     }
 
-    /* Seções e Grades 2 Colunas (Mobile) */
     .section {
       margin-bottom: 22px;
     }
@@ -266,6 +262,7 @@
       font-weight: 800;
       padding: 3px 7px;
       border-radius: 6px;
+      z-index: 2;
     }
 
     .card-body {
@@ -294,7 +291,6 @@
       font-weight: 700;
     }
 
-    /* Categorias */
     .cats-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -319,7 +315,6 @@
       background: var(--surface-2);
     }
 
-    /* Top 10 Compacto */
     .rank-list {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -366,7 +361,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Filtros em Catálogo / Gêneros */
     .page-title {
       margin: 0 0 12px;
       font-size: 20px;
@@ -398,7 +392,6 @@
       font-size: 12px;
     }
 
-    /* Skeleton */
     .skeleton .cover-wrap {
       background: linear-gradient(90deg, #140916 25%, #241028 50%, #140916 75%);
       background-size: 200% 100%;
@@ -410,7 +403,6 @@
       100% { background-position: -200% 0; }
     }
 
-    /* Barra de Navegação Inferior Fixa (Celular) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -454,7 +446,6 @@
       color: var(--accent);
     }
 
-    /* Modal: Etapa 1 Capa + Botão Play -> Etapa 2 Player + Episódios Abaixo */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -509,7 +500,6 @@
       flex-shrink: 0;
     }
 
-    /* Tela da Capa com Botão Play */
     .cover-stage {
       position: relative;
       border-radius: 14px;
@@ -596,7 +586,6 @@
       margin-bottom: 14px;
     }
 
-    /* Tela Replay + Lista de Episódios Logo Abaixo */
     .replay-box {
       margin-top: 14px;
       padding-top: 14px;
@@ -691,7 +680,6 @@
     </header>
 
     <main>
-      <!-- Tela Inicial Mobile -->
       <section id="page-home">
         <div class="hero">
           <div class="eyebrow">ZERYX STREAM · MOBILE</div>
@@ -732,11 +720,9 @@
         </section>
       </section>
 
-      <!-- Outras Telas (Catálogo, Gêneros, Favoritos, Histórico) -->
       <section id="page-other" class="hidden"></section>
     </main>
 
-    <!-- Navegação Inferior Fixa para Celular -->
     <nav class="bottom-nav" id="bottomNav">
       <button class="active" data-page="home" type="button">
         <span class="ico">⌂</span>
@@ -761,7 +747,6 @@
     </nav>
   </div>
 
-  <!-- Modal do Anime: Etapa 1 Capa + Play -> Etapa 2 Tela Replay + Episódios Abaixo -->
   <div class="modal-backdrop" id="animeModal" role="dialog" aria-modal="true">
     <div class="sheet">
       <div class="sheet-head">
@@ -776,33 +761,31 @@
 
   <script src="videos.js"></script>
   <script>
-    const JIKAN_URL = "https://api.jikan.moe/v4";
     const ANILIST_URL = "https://graphql.anilist.co";
+    const JIKAN_URL = "https://api.jikan.moe/v4";
     const ANIMES_ONLINE_DOMAIN = "https://animesonlines.cc";
 
     const GENRES = [
-      { id: 1, label: "Ação", icon: "⚔️" },
-      { id: 2, label: "Aventura", icon: "🧭" },
-      { id: 4, label: "Comédia", icon: "🎭" },
-      { id: 8, label: "Drama", icon: "🌧️" },
-      { id: 10, label: "Fantasia", icon: "🔮" },
-      { id: 22, label: "Romance", icon: "🥀" },
-      { id: 37, label: "Sobrenatural", icon: "👁️" },
-      { id: 30, label: "Esportes", icon: "🏆" }
+      { id: "Action", label: "Ação", icon: "⚔️" },
+      { id: "Adventure", label: "Aventura", icon: "🧭" },
+      { id: "Comedy", label: "Comédia", icon: "🎭" },
+      { id: "Drama", label: "Drama", icon: "🌧️" },
+      { id: "Fantasy", label: "Fantasia", icon: "🔮" },
+      { id: "Romance", label: "Romance", icon: "🥀" },
+      { id: "Supernatural", label: "Sobrenatural", icon: "👁️" },
+      { id: "Sports", label: "Esportes", icon: "🏆" }
     ];
 
     let favs = loadStorage("zeryx_favs", []);
     let hist = loadStorage("zeryx_hist", []);
     let cache = {};
     let currentAnime = null;
-    let currentEp = 1;
-    let lastApiCall = 0;
 
     let catalog = {
       page: 1,
       q: "",
       genre: "",
-      order: "popularity",
+      order: "POPULARITY_DESC",
       hasNext: false,
       loading: false,
       items: []
@@ -877,38 +860,36 @@
     }
 
     function fallbackCover(title) {
-      const text = encodeURIComponent((title || "ZERYX").slice(0, 12));
-      return `https://placehold.co/300x450/140916/ff2a55?text=${text}`;
+      const text = encodeURIComponent((title || "ZERYX").slice(0, 10));
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
+          <rect width="300" height="450" fill="#160918"/>
+          <rect x="12" y="12" width="276" height="426" rx="14" fill="none" stroke="#ff2a55" stroke-opacity="0.45" stroke-width="2"/>
+          <text x="150" y="215" fill="#ff2a55" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle">ZERYX</text>
+          <text x="150" y="248" fill="#f9f5f7" font-family="Arial,sans-serif" font-size="14" text-anchor="middle">${text}</text>
+        </svg>`
+      )}`;
     }
 
-    async function fetchJikan(path, retries = 3) {
-      for (let i = 0; i < retries; i++) {
-        const diff = Date.now() - lastApiCall;
-        if (diff < 400) {
-          await new Promise(r => setTimeout(r, 400 - diff));
-        }
-        lastApiCall = Date.now();
-        try {
-          const res = await fetch(`${JIKAN_URL}${path}`);
-          if (res.status === 429) {
-            await new Promise(r => setTimeout(r, 1000 * (i + 1)));
-            continue;
-          }
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return await res.json();
-        } catch (err) {
-          if (i === retries - 1) throw err;
-          await new Promise(r => setTimeout(r, 650));
-        }
-      }
+    function stripHtml(html) {
+      return String(html || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     }
 
-    async function fetchAniList(page = 1, perPage = 20, search = "") {
+    async function queryAniList(page = 1, perPage = 20, { search = "", genre = "", sort = "POPULARITY_DESC", season = null, year = null } = {}) {
       const gql = `
-        query ($page: Int, $perPage: Int, $search: String) {
+        query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [MediaSort], $season: MediaSeason, $seasonYear: Int) {
           Page(page: $page, perPage: $perPage) {
             pageInfo { hasNextPage total }
-            media(type: ANIME, sort: POPULARITY_DESC, search: $search, isAdult: false) {
+            media(
+              type: ANIME,
+              isAdult: false,
+              search: $search,
+              genre: $genre,
+              sort: $sort,
+              season: $season,
+              seasonYear: $seasonYear
+            ) {
+              id
               idMal
               title { english romaji }
               coverImage { extraLarge large }
@@ -920,37 +901,58 @@
             }
           }
         }`;
-      const variables = { page, perPage };
+
+      const variables = {
+        page,
+        perPage,
+        sort: [sort]
+      };
       if (search) variables.search = search;
+      if (genre) variables.genre = genre;
+      if (season) variables.season = season;
+      if (year) variables.seasonYear = year;
 
       const res = await fetch(ANILIST_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({ query: gql, variables })
       });
-      const data = await res.json();
-      const pageObj = data?.data?.Page;
+
+      if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
+      const json = await res.json();
+      if (json.errors?.length) throw new Error(json.errors[0].message);
+
+      const pageObj = json?.data?.Page;
+      const items = (pageObj?.media || []).map(m => ({
+        mal_id: m.idMal || m.id,
+        anilist_id: m.id,
+        title: m.title?.english || m.title?.romaji || "Anime",
+        images: {
+          jpg: {
+            large_image_url: m.coverImage?.extraLarge || m.coverImage?.large || "",
+            small_image_url: m.coverImage?.large || m.coverImage?.extraLarge || ""
+          }
+        },
+        genres: (m.genres || []).map(name => ({ name })),
+        episodes: m.episodes,
+        score: m.averageScore ? (m.averageScore / 10).toFixed(1) : "N/A",
+        synopsis: stripHtml(m.description) || "Sinopse indisponível.",
+        year: m.seasonYear
+      }));
+
       return {
-        data: (pageObj?.media || []).map(m => ({
-          mal_id: m.idMal || Math.floor(Math.random() * 900000),
-          title: m.title?.english || m.title?.romaji || "Anime",
-          images: {
-            jpg: {
-              large_image_url: m.coverImage?.extraLarge || m.coverImage?.large || "",
-              small_image_url: m.coverImage?.large || ""
-            }
-          },
-          genres: (m.genres || []).map(name => ({ name })),
-          episodes: m.episodes,
-          score: m.averageScore ? (m.averageScore / 10).toFixed(1) : "N/A",
-          synopsis: m.description || "Sinopse indisponível.",
-          year: m.seasonYear
-        })),
+        data: items,
         pagination: {
           has_next_page: Boolean(pageObj?.pageInfo?.hasNextPage),
-          items: { total: pageObj?.pageInfo?.total || 5000 }
+          items: { total: pageObj?.pageInfo?.total || items.length }
         }
       };
+    }
+
+    async function fallbackJikanPopular() {
+      const res = await fetch(`${JIKAN_URL}/top/anime?filter=bypopularity&limit=18`);
+      if (!res.ok) throw new Error(`Jikan HTTP ${res.status}`);
+      return res.json();
     }
 
     function renderSkeletons(count = 6) {
@@ -976,7 +978,7 @@
         <button class="anime-card" type="button" onclick="openCoverScreen(${anime.mal_id})">
           <div class="cover-wrap">
             <span class="badge">${esc(tagText)}</span>
-            <img src="${esc(cover)}" alt="${esc(anime.title)}" referrerpolicy="no-referrer" loading="lazy"
+            <img src="${esc(cover || fb)}" alt="${esc(anime.title)}" loading="lazy"
                  onerror="this.onerror=null;this.src='${fb}'">
           </div>
           <div class="card-body">
@@ -992,7 +994,7 @@
 
     async function loadHome() {
       homeCats.innerHTML = GENRES.map(g => `
-        <button class="cat-btn" type="button" onclick="goGenre(${g.id})">
+        <button class="cat-btn" type="button" onclick="goGenre('${esc(g.id)}')">
           <span>${g.icon}</span>
           <span>${esc(g.label)}</span>
         </button>
@@ -1003,14 +1005,14 @@
       homeRank.innerHTML = `<div class="rank-item"><span class="muted">Carregando ranking...</span></div>`;
 
       try {
-        let popular;
+        let popularRes;
         try {
-          popular = await fetchJikan("/top/anime?filter=bypopularity&limit=18");
+          popularRes = await queryAniList(1, 18, { sort: "POPULARITY_DESC" });
         } catch (_) {
-          popular = await fetchAniList(1, 18);
+          popularRes = await fallbackJikanPopular();
         }
 
-        const list = popular.data || [];
+        const list = popularRes.data || [];
         homeFeatured.innerHTML = list.slice(0, 6).map(a => renderAnimeCard(a, "DESTAQUE")).join("");
         homeSeason.innerHTML = list.slice(6, 12).map(a => renderAnimeCard(a, "ATUAL")).join("");
 
@@ -1022,27 +1024,25 @@
         homeRank.innerHTML = top10.map((a, idx) => {
           cache[a.mal_id] = a;
           const thumb = a.images?.jpg?.small_image_url || getCoverUrl(a);
+          const fb = fallbackCover(a.title);
           return `
             <button class="rank-item" type="button" onclick="openCoverScreen(${a.mal_id})">
               <span class="rank-pos">#${idx + 1}</span>
-              <img src="${esc(thumb)}" referrerpolicy="no-referrer" alt=""
-                   onerror="this.onerror=null;this.src='${fallbackCover(a.title)}'">
+              <img src="${esc(thumb || fb)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
               <span class="rank-name">${esc(a.title)}</span>
               <span class="score">★ ${esc(a.score || "N/A")}</span>
             </button>
           `;
         }).join("");
 
-        setTimeout(async () => {
-          try {
-            const seasonNow = await fetchJikan("/seasons/now?limit=6");
-            if (seasonNow?.data?.length) {
-              homeSeason.innerHTML = seasonNow.data.map(a => renderAnimeCard(a, "NOVO")).join("");
-            }
-          } catch (_) {}
-        }, 1100);
+        try {
+          const seasonRes = await queryAniList(1, 6, { sort: "POPULARITY_DESC", season: "FALL", year: 2026 });
+          if (seasonRes?.data?.length) {
+            homeSeason.innerHTML = seasonRes.data.map(a => renderAnimeCard(a, "NOVO")).join("");
+          }
+        } catch (_) {}
       } catch (_) {
-        homeFeatured.innerHTML = `<p class="muted">Erro ao carregar. <button class="see-all" onclick="loadHome()">Tentar novamente</button></p>`;
+        homeFeatured.innerHTML = `<p class="muted">Falha ao carregar capas. <button class="see-all" onclick="loadHome()">Tentar novamente</button></p>`;
         homeSeason.innerHTML = "";
         homeRank.innerHTML = "";
       }
@@ -1092,7 +1092,7 @@
         ${showGenreCards ? `
           <div class="cats-grid" style="margin-bottom:14px">
             ${GENRES.map(g => `
-              <button class="cat-btn" type="button" onclick="pickCatalogGenre(${g.id})">
+              <button class="cat-btn" type="button" onclick="pickCatalogGenre('${esc(g.id)}')">
                 <span>${g.icon}</span>
                 <span>${esc(g.label)}</span>
               </button>
@@ -1103,12 +1103,12 @@
           <input class="full" id="catInput" type="search" placeholder="Pesquisar anime..." value="${esc(catalog.q)}">
           <select id="catGenreSelect">
             <option value="">Todos os gêneros</option>
-            ${GENRES.map(g => `<option value="${g.id}" ${String(catalog.genre) === String(g.id) ? "selected" : ""}>${g.label}</option>`).join("")}
+            ${GENRES.map(g => `<option value="${esc(g.id)}" ${catalog.genre === g.id ? "selected" : ""}>${esc(g.label)}</option>`).join("")}
           </select>
           <select id="catOrderSelect">
-            <option value="popularity" ${catalog.order === "popularity" ? "selected" : ""}>Mais Populares</option>
-            <option value="score" ${catalog.order === "score" ? "selected" : ""}>Maior Nota</option>
-            <option value="start_date" ${catalog.order === "start_date" ? "selected" : ""}>Mais Recentes</option>
+            <option value="POPULARITY_DESC" ${catalog.order === "POPULARITY_DESC" ? "selected" : ""}>Mais Populares</option>
+            <option value="SCORE_DESC" ${catalog.order === "SCORE_DESC" ? "selected" : ""}>Maior Nota</option>
+            <option value="START_DATE_DESC" ${catalog.order === "START_DATE_DESC" ? "selected" : ""}>Mais Recentes</option>
           </select>
         </div>
         <p class="muted" id="catStatus">Carregando...</p>
@@ -1159,21 +1159,11 @@
       }
 
       try {
-        let res;
-        try {
-          const params = new URLSearchParams({
-            page: catalog.page,
-            limit: 20,
-            sfw: "true",
-            order_by: catalog.order,
-            sort: "desc"
-          });
-          if (catalog.q) params.set("q", catalog.q);
-          if (catalog.genre) params.set("genres", catalog.genre);
-          res = await fetchJikan(`/anime?${params.toString()}`);
-        } catch (_) {
-          res = await fetchAniList(catalog.page, 20, catalog.q);
-        }
+        const res = await queryAniList(catalog.page, 20, {
+          search: catalog.q,
+          genre: catalog.genre,
+          sort: catalog.order
+        });
 
         const batch = res.data || [];
         catalog.hasNext = Boolean(res.pagination?.has_next_page);
@@ -1208,89 +1198,74 @@
     function pickCatalogGenre(id) {
       const sel = document.getElementById("catGenreSelect");
       if (sel) {
-        sel.value = String(id);
+        sel.value = id;
         sel.dispatchEvent(new Event("change"));
       }
     }
 
     function goGenre(id) {
-      catalog.genre = String(id);
+      catalog.genre = id;
       catalog.q = "";
       navigate("catalog");
     }
 
-    /* ETAPA 1: Abre apenas a capa do anime com o botão Play */
     async function openCoverScreen(malId) {
+      const anime = cache[malId];
+      if (!anime) return;
+      currentAnime = anime;
+
       animeModal.classList.add("show");
-      modalTitle.textContent = "Carregando...";
-      modalContent.innerHTML = `<p class="muted">Carregando capa do anime...</p>`;
+      modalTitle.textContent = anime.title;
 
-      try {
-        let anime = cache[malId];
-        if (!anime || !anime.synopsis) {
-          const full = await fetchJikan(`/anime/${malId}`);
-          anime = full.data;
-          cache[malId] = anime;
-        }
+      const savedItem = {
+        mal_id: anime.mal_id,
+        title: anime.title,
+        images: anime.images,
+        genres: anime.genres,
+        episodes: anime.episodes,
+        score: anime.score,
+        synopsis: anime.synopsis
+      };
+      hist = [savedItem, ...hist.filter(x => x.mal_id !== malId)].slice(0, 30);
+      saveStorage();
 
-        currentAnime = anime;
-        currentEp = 1;
+      const cover = getCoverUrl(anime);
+      const fb = fallbackCover(anime.title);
+      const isFav = favs.some(x => x.mal_id === malId);
+      const totalEps = anime.episodes || 12;
 
-        const savedItem = {
-          mal_id: anime.mal_id,
-          title: anime.title,
-          images: anime.images,
-          genres: anime.genres,
-          episodes: anime.episodes,
-          score: anime.score
-        };
-        hist = [savedItem, ...hist.filter(x => x.mal_id !== malId)].slice(0, 30);
-        saveStorage();
+      modalContent.innerHTML = `
+        <div class="cover-stage">
+          <img class="bg-poster" src="${esc(cover || fb)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
+          <img class="front-poster" src="${esc(cover || fb)}" alt="${esc(anime.title)}" onerror="this.onerror=null;this.src='${fb}'">
+          <button class="play-overlay-btn" id="startReplayBtn" type="button" onclick="openReplayScreen(${anime.mal_id}, 1)">
+            ▶ Play
+          </button>
+        </div>
 
-        const cover = getCoverUrl(anime);
-        const fb = fallbackCover(anime.title);
-        const isFav = favs.some(x => x.mal_id === malId);
-        const totalEps = anime.episodes || 12;
+        <div class="meta-row">
+          <span>★ ${esc(anime.score || "N/A")}</span>
+          <span>·</span>
+          <span>${totalEps} episódios</span>
+          ${(anime.genres || []).slice(0, 3).map(g => `<span class="tag-chip">${esc(g.name)}</span>`).join("")}
+        </div>
 
-        modalTitle.textContent = anime.title;
-        modalContent.innerHTML = `
-          <div class="cover-stage">
-            <img class="bg-poster" src="${esc(cover)}" referrerpolicy="no-referrer" alt="" onerror="this.onerror=null;this.src='${fb}'">
-            <img class="front-poster" src="${esc(cover)}" referrerpolicy="no-referrer" alt="${esc(anime.title)}" onerror="this.onerror=null;this.src='${fb}'">
-            <button class="play-overlay-btn" id="startReplayBtn" type="button" onclick="openReplayScreen(${anime.mal_id}, 1)">
-              ▶ Play
-            </button>
-          </div>
+        <p class="synopsis">${esc(anime.synopsis || "Sinopse indisponível.")}</p>
 
-          <div class="meta-row">
-            <span>★ ${esc(anime.score || "N/A")}</span>
-            <span>·</span>
-            <span>${totalEps} episódios</span>
-            ${(anime.genres || []).slice(0, 3).map(g => `<span class="tag-chip">${esc(g.name)}</span>`).join("")}
-          </div>
+        <div class="action-row">
+          <button class="btn-secondary" type="button" onclick="toggleFavorite(${anime.mal_id})">
+            ${isFav ? "♥ Favoritado" : "♡ Favoritar"}
+          </button>
+        </div>
 
-          <p class="synopsis">${esc(anime.synopsis || "Sinopse não disponível.")}</p>
-
-          <div class="action-row">
-            <button class="btn-secondary" type="button" onclick="toggleFavorite(${anime.mal_id})">
-              ${isFav ? "♥ Favoritado" : "♡ Favoritar"}
-            </button>
-          </div>
-
-          <!-- Tela Replay e Episódios aparecem aqui após clicar em Play -->
-          <div id="replayContainer" class="hidden"></div>
-        `;
-      } catch (_) {
-        modalContent.innerHTML = `<p class="muted">Não foi possível abrir este anime agora.</p>`;
-      }
+        <div id="replayContainer" class="hidden"></div>
+      `;
     }
 
-    /* ETAPA 2: Exibe a tela Replay + botões de episódios logo abaixo */
     function openReplayScreen(malId, epNum = 1) {
       const anime = cache[malId] || currentAnime;
       if (!anime) return;
       currentAnime = anime;
-      currentEp = epNum;
 
       const replayBox = document.getElementById("replayContainer");
       replayBox.classList.remove("hidden");
@@ -1321,7 +1296,7 @@
           <div class="video-frame" id="videoFrame">
             ${isDirectFile
               ? `<video id="epVideo" controls autoplay playsinline src="${esc(epUrl)}"></video>`
-              : `<iframe id="epIframe" src="${esc(epUrl)}" allowfullscreen allow="autoplay; fullscreen; encrypted-media" referrerpolicy="no-referrer"></iframe>`
+              : `<iframe id="epIframe" src="${esc(epUrl)}" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe>`
             }
           </div>
 
@@ -1358,7 +1333,8 @@
           images: anime.images,
           genres: anime.genres,
           episodes: anime.episodes,
-          score: anime.score
+          score: anime.score,
+          synopsis: anime.synopsis
         });
         showToast("Adicionado aos favoritos");
       }
