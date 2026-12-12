@@ -1,33 +1,920 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080611"><title>NEKO PLAY</title>
-<style>
-:root{--bg:#080611;--p:#150e21;--line:#48245f;--pink:#ff168e;--purple:#7c18e8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#291044,transparent 40%),var(--bg);color:#fff;font:15px system-ui,Arial}.app{display:grid;grid-template-columns:225px 1fr;min-height:100vh}.side{background:#090611;border-right:1px solid var(--line);padding:20px 15px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}.brand{font-size:26px;font-weight:1000;margin:5px 4px 30px}.brand span{color:#ff287b}.tag{font-size:11px;color:#bbaacb;margin-top:-6px}.nav{display:grid;gap:7px}.nav button{background:none;color:#eee;text-align:left;padding:12px;border-radius:10px}.nav button.active,.nav button:hover{background:linear-gradient(90deg,#7514d8,#a5008c)}button{border:0;color:white;cursor:pointer;font:inherit}.premium{margin-top:auto;border:1px solid #e71a91;border-radius:15px;padding:16px;text-align:center;background:linear-gradient(145deg,#30103e,#10091b)}.premium p,.muted{color:#b9a9c8;font-size:12px}.grad{background:linear-gradient(90deg,#e900a8,#ff6b27);border-radius:25px;padding:10px 18px;font-weight:800}main{padding:16px 22px;min-width:0}.top{display:flex;gap:12px;margin-bottom:15px}.top input{max-width:540px;flex:1;background:#100c1d;border:1px solid #5a3972;border-radius:30px;padding:13px 18px;color:white}.hero{min-height:290px;border:1px solid #6d1a8b;border-radius:18px;padding:38px;position:relative;overflow:hidden;background:linear-gradient(90deg,#080512 0%,#170625dd 52%,#17062544),radial-gradient(circle at 80% 40%,#ec168d,#5020a3 40%,#10091e 70%)}.hero h1{font-size:clamp(40px,6vw,68px);line-height:.9;margin:10px 0;text-transform:uppercase;letter-spacing:-3px}.hero h1 span{color:#ff246e}.hero p{font-size:19px;font-weight:700}.hero-art{position:absolute;right:7%;bottom:0;font-size:clamp(85px,15vw,170px);opacity:.85;filter:drop-shadow(0 8px 20px #e700a8)}.eyebrow{color:#ff66b6;letter-spacing:3px;font-size:11px;font-weight:900}.cta{background:linear-gradient(90deg,#ff174f,#e8009d);padding:13px 22px;border-radius:30px;font-weight:900}.layout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:18px;margin-top:17px}.section{margin:17px 0 23px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.head h2{font-size:19px;margin:0}.see{background:none;color:#ff348e;font-weight:800}.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.card{min-width:0;border:1px solid #5a326d;border-radius:11px;overflow:hidden;background:#130e20;cursor:pointer;transition:.2s}.card:hover{transform:translateY(-4px);border-color:#ff3a9c}.poster{height:130px;display:grid;place-items:center;font-size:60px;position:relative;background:radial-gradient(circle at 70% 20%,var(--c1),transparent 42%),linear-gradient(135deg,var(--c1),var(--c2))}.poster:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#090611aa)}.poster span{z-index:1;filter:drop-shadow(0 6px 10px #000)}.poster small{position:absolute;z-index:2;top:7px;left:7px;background:#8d18e8;padding:3px 7px;border-radius:5px;font-size:10px}.info{padding:8px}.info b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chips{display:flex;gap:4px;margin:5px 0}.chip{font-size:9px;border:1px solid #9c2dba;border-radius:20px;padding:1px 6px}.rating{font-size:11px;color:#ffe1a0}.episodes .poster{height:105px}.cats{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}.cat{background:linear-gradient(145deg,#32103c,#111020);border:1px solid #56316d;border-radius:9px;padding:12px 3px;text-align:center;font-weight:800}.cat span{display:block;font-size:25px}.rank,.ad{border:1px solid #5c2677;border-radius:13px;background:#120d20;padding:13px;margin-bottom:14px}.rank h3{margin:0 0 8px}.rankrow{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid #2a1d39;font-size:11px}.rankrow:last-child{border:0}.num{color:#ff4ca1;font-weight:900}.ad{text-align:center;background:linear-gradient(145deg,#3a0b42,#170d27 55%,#5d103d)}.ad .art{font-size:55px}.hidden{display:none!important}.title{font-size:26px}.toolbar{display:flex;gap:8px;margin:12px 0}.toolbar input,.toolbar select,.form input,.form select{background:#171026;color:white;border:1px solid #51336a;border-radius:8px;padding:11px}.toolbar input{flex:1}.modal{display:none;position:fixed;inset:0;background:#05030bdd;z-index:20;place-items:center;padding:15px}.modal.show{display:grid}.dialog{width:min(750px,100%);max-height:90vh;overflow:auto;background:#130d20;border:1px solid #71358b;border-radius:17px;padding:18px}.dialoghead{display:flex;justify-content:space-between}.close{background:#30213d;border-radius:50%;padding:8px 12px}.player{aspect-ratio:16/9;background:#000;margin:12px 0;border-radius:10px;overflow:hidden}.player video{width:100%;height:100%}.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form label{display:grid;gap:5px;font-size:12px}.wide{grid-column:1/-1}.primary{background:linear-gradient(90deg,#8518e6,#e6009e);padding:11px 16px;border-radius:8px;font-weight:800}.epbtn{background:#2b183d;padding:9px 12px;border-radius:8px;margin:3px}.toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#251536;border:1px solid #a43cc2;padding:11px 18px;border-radius:25px;z-index:40}
-@media(max-width:1050px){.cards{grid-template-columns:repeat(3,1fr)}.layout{grid-template-columns:1fr}.right{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cats{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:680px){.app{display:block}.side{height:auto;position:relative;padding:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{margin:0 0 10px;font-size:22px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px;font-size:12px}.premium{display:none}main{padding:12px}.hero{min-height:235px;padding:25px 18px}.hero-art{right:0;opacity:.4;font-size:100px}.hero p{font-size:15px}.layout{display:block}.right{display:none}.cards{grid-template-columns:repeat(2,1fr)}.poster{height:130px}.episodes .poster{height:105px}.cats{grid-template-columns:repeat(4,1fr)}.form{grid-template-columns:1fr}.wide{grid-column:auto}}
-</style></head><body>
-<div class="app"><aside class="side"><div class="brand">猫 NEKO <span>PLAY</span><div class="tag">Anime sem limites!</div></div><nav class="nav" id="nav"><button class="active" data-page="home">⌂ Início</button><button data-page="catalog">▦ Catálogo</button><button data-page="genres">◆ Gêneros</button><button data-page="favorites">♥ Meus Favoritos</button><button data-page="history">◷ Histórico</button><button data-page="admin">♛ Painel Admin</button></nav><div class="premium"><div style="font-size:28px">♛</div><b>Seja Premium!</b><p>Tenha acesso a conteúdos exclusivos!</p><button class="grad" onclick="toast('Área Premium demonstrativa')">Saiba Mais</button></div><p class="muted" style="text-align:center">▶　●　◉　➤<br><br>NEKO PLAY © 2026</p></aside>
-<main><header class="top"><input id="search" placeholder="⌕  Pesquise por anime, gênero..."><button class="grad" onclick="toast('Perfil demonstrativo')">♙</button></header>
-<section id="home"><div class="hero"><div class="eyebrow">SEU UNIVERSO OTAKU</div><h1>NEKO <span>PLAY</span></h1><p>Seu universo de animes<br>em um só lugar!</p><button class="cta" onclick="go('catalog')">▶　Assistir Agora</button><div class="hero-art">⚔️ 🥷 🏴‍☠️</div></div>
-<div class="layout"><div><section class="section"><div class="head"><h2>🔥 Animes em Destaque</h2><button class="see" onclick="go('catalog')">Ver Todos →</button></div><div class="cards" id="featured"></div></section><section class="section episodes"><div class="head"><h2>⭐ Novos Episódios</h2><button class="see" onclick="go('catalog')">Ver Todos →</button></div><div class="cards" id="new"></div></section><section class="section"><div class="head"><h2>▦ Categorias</h2><button class="see" onclick="go('genres')">Ver Todas →</button></div><div class="cats" id="cats"></div></section></div><aside class="right"><div class="rank"><h3>⭐ Top 10 da Semana</h3><div id="ranking"></div></div><div class="ad"><div class="art">🌙⚔️</div><h3>ASSISTA ONDE QUISER!</h3><p>✓ Player moderno<br>✓ Catálogo organizado<br>✓ Layout responsivo</p><button class="grad" onclick="go('catalog')">Começar Agora →</button></div></aside></div></section><section id="other" class="hidden"></section></main></div>
-<div class="modal" id="modal"><div class="dialog"><div class="dialoghead"><h2 id="mtitle">Anime</h2><button class="close" onclick="closeModal()">✕</button></div><div id="mbody"></div></div></div><div class="toast" id="toast"></div>
-<script>
-const base=[
-['Naruto Shippuden','Ação','🍥','9.1','#f04b18','#42105d'],['One Piece','Aventura','🏴‍☠️','9.8','#e65a17','#70194d'],['Dragon Ball Super','Ação','🐉','9.2','#087fc4','#18215e'],['Demon Slayer','Fantasia','⚔️','9.3','#d51a79','#251047'],['Jujutsu Kaisen','Sobrenatural','👁️','9.4','#7a39df','#17234c'],['Attack on Titan','Drama','🛡️','9.5','#7b4427','#171321'],['Solo Leveling','Ação','🌑','9.6','#13234d','#1b0b34'],['Blue Lock','Esportes','⚽','8.8','#0875b8','#121c50'],['Spy x Family','Comédia','🕵️','9.0','#e879a7','#57204c'],['Chainsaw Man','Ação','🪚','8.9','#bd342f','#301329'],['Tokyo Revengers','Drama','🏍️','8.7','#ba8c53','#25202d'],['Haikyuu!!','Esportes','🏐','9.2','#ec6b22','#182e58']];
-let animes=read('np_animes',base.map((x,i)=>({id:i+1,title:x[0],genre:x[1],emoji:x[2],rating:x[3],c1:x[4],c2:x[5],tags:[x[1]],description:'Conheça este título no catálogo NEKO PLAY.',episodes:[{name:'Episódio 1',url:''}]}))),favs=read('np_favs',[]),hist=read('np_hist',[]);
-function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}function save(){localStorage.setItem('np_animes',JSON.stringify(animes));localStorage.setItem('np_favs',JSON.stringify(favs));localStorage.setItem('np_hist',JSON.stringify(hist))}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function poster(a,hd=false){return `<div class="poster" style="--c1:${a.c1||'#7925a0'};--c2:${a.c2||'#160d2b'}">${hd?'<small>HD</small>':''}<span>${a.emoji||'✨'}</span></div>`}
-function card(a,hd=false){return `<article class="card" onclick="openAnime(${a.id})">${poster(a,hd)}<div class="info"><b>${esc(a.title)}</b>${hd?`<div class="muted">${esc(a.episodes?.[0]?.name||'Episódio disponível')}</div>`:`<div class="chips"><span class="chip">${esc(a.genre)}</span></div><div class="rating">★ ${esc(a.rating||'—')}</div>`}</div></article>`}
-const categories=[['Ação','🥷'],['Aventura','🚀'],['Comédia','😄'],['Drama','🎭'],['Fantasia','🔮'],['Romance','💗'],['Sobrenatural','🌙'],['Esportes','⚽']];
-function homeRender(){featured.innerHTML=animes.slice(0,6).map(a=>card(a)).join('');new.innerHTML=animes.slice(6,12).map(a=>card(a,true)).join('');cats.innerHTML=categories.map(c=>`<button class="cat" onclick="genre('${c[0]}')"><span>${c[1]}</span>${c[0]}</button>`).join('');ranking.innerHTML=animes.slice().sort((a,b)=>(+b.rating||0)-(+a.rating||0)).slice(0,10).map((a,i)=>`<div class="rankrow"><b class="num">${i+1}</b>${a.emoji} ${esc(a.title)}</div>`).join('')}
-function go(page){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));home.classList.toggle('hidden',page!=='home');other.classList.toggle('hidden',page==='home');if(page==='home')return;let title={catalog:'Catálogo de Animes',genres:'Explore por Gênero',favorites:'Meus Favoritos',history:'Histórico',admin:'Painel Administrativo'}[page];if(page==='admin'){other.innerHTML=`<h1 class="title">♛ ${title}</h1><p class="muted">Cadastre títulos e links autorizados do servidor do cliente. Os dados ficam neste navegador até a integração com banco de dados.</p><form class="form" id="form"><label>Nome do anime<input name="title" required placeholder="Nome do anime"></label><label>Gênero<select name="genre">${categories.map(c=>`<option>${c[0]}</option>`).join('')}</select></label><label>Nota<input name="rating" placeholder="9.0"></label><label>Emoji<input name="emoji" value="✨"></label><label class="wide">Descrição<input name="description" placeholder="Resumo do anime"></label><label class="wide">URL do episódio 1<input class="wide" name="url" type="url" placeholder="https://servidor-do-cliente/video.mp4"></label><div class="wide"><button class="primary">＋ Cadastrar anime</button></div></form><h2>Títulos cadastrados</h2><div class="cards">${animes.map(a=>`<article class="card">${poster(a)}<div class="info"><b>${esc(a.title)}</b><button class="see" onclick="removeAnime(${a.id})">Remover</button></div></article>`).join('')}</div><p class="muted">O cliente deverá fornecer os vídeos e ter os direitos de distribuição. Cadastro ainda é local, não compartilhado entre visitantes.</p>`;document.getElementById('form').onsubmit=add;return}
-let list=page==='favorites'?animes.filter(a=>favs.includes(a.id)):page==='history'?animes.filter(a=>hist.includes(a.id)):animes;other.innerHTML=`<h1 class="title">${title}</h1><div class="toolbar"><input id="filter" placeholder="Buscar anime..."><select id="genreFilter"><option value="">Todos os gêneros</option>${categories.map(c=>`<option>${c[0]}</option>`).join('')}</select></div><div class="cards" id="list">${list.map(a=>card(a)).join('')||'<p class="muted">Nada por aqui ainda.</p>'}</div>`;let filter=()=>{let q=document.getElementById('filter').value.toLowerCase(),g=document.getElementById('genreFilter').value,arr=list.filter(a=>a.title.toLowerCase().includes(q)&&(!g||a.genre===g));document.getElementById('list').innerHTML=arr.map(a=>card(a)).join('')||'<p class="muted">Nenhum resultado.</p>'};document.getElementById('filter').oninput=filter;document.getElementById('genreFilter').onchange=filter}
-function genre(g){go('catalog');setTimeout(()=>{let s=document.getElementById('genreFilter');if(s){s.value=g;s.dispatchEvent(new Event('change'))}},0)}
-function openAnime(id){let a=animes.find(x=>x.id===id);hist=[id,...hist.filter(x=>x!==id)].slice(0,20);save();mtitle.textContent=a.title;mbody.innerHTML=`${poster(a)}<p>${esc(a.description)}</p><p class="muted">${esc(a.genre)} · ★ ${esc(a.rating)}</p><button class="primary" onclick="toggleFav(${id})">${favs.includes(id)?'♥ Remover dos favoritos':'♡ Adicionar aos favoritos'}</button><h3>Temporada 1 — Episódios</h3>${(a.episodes||[]).map((e,i)=>`<button class="epbtn" onclick="play(${id},${i})">${esc(e.name||'Episódio '+(i+1))}</button>`).join('')}<div id="player"></div>`;modal.classList.add('show')}
-function play(id,i){let a=animes.find(x=>x.id===id),e=a.episodes[i];player.innerHTML=e.url?`<div class="player"><video controls playsinline src="${esc(e.url)}"></video></div><p class="muted">Se não reproduzir, confirme HTTPS, acesso público e suporte do servidor a vídeo no navegador.</p>`:'<p class="muted">Episódio sem URL. O cliente poderá inserir o endereço do vídeo no painel administrativo.</p>'}
-function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];save();openAnime(id);toast('Favoritos atualizados!')}
-function add(e){e.preventDefault();let f=new FormData(e.target);animes.unshift({id:Date.now(),title:f.get('title'),genre:f.get('genre'),tags:[f.get('genre')],rating:f.get('rating'),emoji:f.get('emoji'),c1:'#9825bd',c2:'#160d2b',description:f.get('description'),episodes:[{name:'Episódio 1',url:f.get('url')}]});save();toast('Anime cadastrado neste navegador!');go('admin')}
-function removeAnime(id){if(confirm('Remover anime?')){animes=animes.filter(a=>a.id!==id);favs=favs.filter(x=>x!==id);save();go('admin')}}
-function closeModal(){modal.classList.remove('show');mbody.innerHTML=''}function toast(s){let t=document.querySelector('.toast');t.textContent=s;t.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>t.style.display='none',2200)}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));search.oninput=()=>{go('catalog');let f=document.getElementById('filter');if(f){f.value=search.value;f.dispatchEvent(new Event('input'))}};modal.onclick=e=>{if(e.target===modal)closeModal()};homeRender();
-</script></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080611">
+  <title>ZERYX ANIMES</title>
+  <style>
+    :root {
+      --bg: #080611;
+      --p: #150e21;
+      --line: #48245f;
+      --pink: #ff168e;
+      --purple: #7c18e8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 70% 0, #291044, transparent 40%), var(--bg);
+      color: #fff;
+      font: 15px system-ui, Arial, sans-serif;
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 225px 1fr;
+      min-height: 100vh;
+    }
+    .side {
+      background: #090611;
+      border-right: 1px solid var(--line);
+      padding: 20px 15px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .brand {
+      font-size: 26px;
+      font-weight: 900;
+      margin: 5px 4px 30px;
+      cursor: pointer;
+    }
+    .brand span { color: #ff287b; }
+    .tag {
+      font-size: 11px;
+      color: #bbaacb;
+      margin-top: -2px;
+      font-weight: 400;
+    }
+    .nav {
+      display: grid;
+      gap: 7px;
+    }
+    .nav button {
+      background: none;
+      color: #eee;
+      text-align: left;
+      padding: 12px;
+      border-radius: 10px;
+      transition: 0.2s;
+    }
+    .nav button.active, .nav button:hover {
+      background: linear-gradient(90deg, #7514d8, #a5008c);
+    }
+    button {
+      border: 0;
+      color: white;
+      cursor: pointer;
+      font: inherit;
+    }
+    .premium {
+      margin-top: auto;
+      border: 1px solid #e71a91;
+      border-radius: 15px;
+      padding: 16px;
+      text-align: center;
+      background: linear-gradient(145deg, #30103e, #10091b);
+    }
+    .premium p, .muted {
+      color: #b9a9c8;
+      font-size: 12px;
+    }
+    .grad {
+      background: linear-gradient(90deg, #e900a8, #ff6b27);
+      border-radius: 25px;
+      padding: 10px 18px;
+      font-weight: 800;
+      transition: transform 0.15s;
+    }
+    .grad:hover { transform: scale(1.03); }
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .socials button {
+      background: #1b112c;
+      border: 1px solid #48245f;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+    }
+    .socials button:hover { border-color: #ff287b; }
+    main {
+      padding: 16px 22px;
+      min-width: 0;
+    }
+    .top {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 15px;
+      align-items: center;
+    }
+    .top input {
+      max-width: 540px;
+      flex: 1;
+      background: #100c1d;
+      border: 1px solid #5a3972;
+      border-radius: 30px;
+      padding: 13px 18px;
+      color: white;
+      outline: none;
+    }
+    .top input:focus { border-color: #ff287b; }
+    .hero {
+      min-height: 290px;
+      border: 1px solid #6d1a8b;
+      border-radius: 18px;
+      padding: 38px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(90deg, #080512 0%, #170625dd 52%, #17062544),
+                  radial-gradient(circle at 80% 40%, #ec168d, #5020a3 40%, #10091e 70%);
+    }
+    .hero h1 {
+      font-size: clamp(40px, 6vw, 68px);
+      line-height: .9;
+      margin: 10px 0;
+      text-transform: uppercase;
+      letter-spacing: -3px;
+    }
+    .hero h1 span { color: #ff246e; }
+    .hero p { font-size: 19px; font-weight: 700; }
+    .hero-art {
+      position: absolute;
+      right: 7%;
+      bottom: 0;
+      font-size: clamp(85px, 15vw, 170px);
+      opacity: .85;
+      filter: drop-shadow(0 8px 20px #e700a8);
+      pointer-events: none;
+    }
+    .eyebrow {
+      color: #ff66b6;
+      letter-spacing: 3px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .cta {
+      background: linear-gradient(90deg, #ff174f, #e8009d);
+      padding: 13px 22px;
+      border-radius: 30px;
+      font-weight: 900;
+      transition: transform 0.15s;
+    }
+    .cta:hover { transform: scale(1.04); }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 18px;
+      margin-top: 17px;
+    }
+    .section { margin: 17px 0 23px; }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .head h2 { font-size: 19px; margin: 0; }
+    .see {
+      background: none;
+      color: #ff348e;
+      font-weight: 800;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .card {
+      min-width: 0;
+      border: 1px solid #5a326d;
+      border-radius: 11px;
+      overflow: hidden;
+      background: #130e20;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #ff3a9c;
+    }
+    .poster {
+      height: 130px;
+      display: grid;
+      place-items: center;
+      font-size: 60px;
+      position: relative;
+      background: radial-gradient(circle at 70% 20%, var(--c1), transparent 42%),
+                  linear-gradient(135deg, var(--c1), var(--c2));
+    }
+    .poster:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent, #090611aa);
+    }
+    .poster span {
+      z-index: 1;
+      filter: drop-shadow(0 6px 10px #000);
+    }
+    .poster small {
+      position: absolute;
+      z-index: 2;
+      top: 7px;
+      left: 7px;
+      background: #8d18e8;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .info { padding: 8px; }
+    .info b {
+      display: block;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chips { display: flex; gap: 4px; margin: 5px 0; }
+    .chip {
+      font-size: 9px;
+      border: 1px solid #9c2dba;
+      border-radius: 20px;
+      padding: 1px 6px;
+    }
+    .rating { font-size: 11px; color: #ffe1a0; }
+    .episodes .poster { height: 105px; }
+    .cats {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+    }
+    .cat {
+      background: linear-gradient(145deg, #32103c, #111020);
+      border: 1px solid #56316d;
+      border-radius: 9px;
+      padding: 12px 3px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 12px;
+      transition: 0.2s;
+    }
+    .cat:hover { border-color: #ff3a9c; transform: translateY(-2px); }
+    .cat span { display: block; font-size: 25px; margin-bottom: 4px; }
+    .rank, .ad {
+      border: 1px solid #5c2677;
+      border-radius: 13px;
+      background: #120d20;
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+    .rank h3 { margin: 0 0 8px; }
+    .rankrow {
+      display: flex;
+      gap: 8px;
+      padding: 7px 4px;
+      border-bottom: 1px solid #2a1d39;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .rankrow:hover { background: #1e1433; }
+    .rankrow:last-child { border: 0; }
+    .num { color: #ff4ca1; font-weight: 900; min-width: 16px; }
+    .ad {
+      text-align: center;
+      background: linear-gradient(145deg, #3a0b42, #170d27 55%, #5d103d);
+    }
+    .ad .art { font-size: 55px; }
+    .hidden { display: none !important; }
+    .title { font-size: 26px; margin-top: 0; }
+    .toolbar { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+    .toolbar input, .toolbar select, .form input, .form select {
+      background: #171026;
+      color: white;
+      border: 1px solid #51336a;
+      border-radius: 8px;
+      padding: 11px;
+    }
+    .toolbar input { flex: 1; min-width: 200px; }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #05030bdd;
+      z-index: 20;
+      place-items: center;
+      padding: 15px;
+    }
+    .modal.show { display: grid; }
+    .dialog {
+      width: min(750px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: #130d20;
+      border: 1px solid #71358b;
+      border-radius: 17px;
+      padding: 18px;
+    }
+    .dialoghead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .dialoghead h2 { margin: 0; }
+    .close {
+      background: #30213d;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+    }
+    .close:hover { background: #ff168e; }
+    .player {
+      aspect-ratio: 16/9;
+      background: #000;
+      margin: 12px 0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .player video { width: 100%; height: 100%; }
+    .form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #110b1d;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #48245f;
+    }
+    .form label { display: grid; gap: 5px; font-size: 12px; }
+    .wide { grid-column: 1 / -1; }
+    .primary {
+      background: linear-gradient(90deg, #8518e6, #e6009e);
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+    }
+    .secondary {
+      background: #2b183d;
+      border: 1px solid #5a326d;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+    .epbtn {
+      background: #2b183d;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin: 3px;
+      border: 1px solid transparent;
+    }
+    .epbtn:hover, .epbtn.active {
+      border-color: #ff168e;
+      background: #421f61;
+    }
+    .toast {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #251536;
+      border: 1px solid #a43cc2;
+      padding: 11px 18px;
+      border-radius: 25px;
+      z-index: 40;
+      box-shadow: 0 6px 20px #00000099;
+    }
+
+    @media (max-width: 1050px) {
+      .cards { grid-template-columns: repeat(3, 1fr); }
+      .layout { grid-template-columns: 1fr; }
+      .right { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .cats { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .app { display: block; }
+      .side {
+        height: auto;
+        position: relative;
+        padding: 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { margin: 0 0 10px; font-size: 22px; }
+      .nav { display: flex; overflow: auto; }
+      .nav button { white-space: nowrap; padding: 9px; font-size: 12px; }
+      .premium, .socials, .copy-text { display: none; }
+      main { padding: 12px; }
+      .hero { min-height: 235px; padding: 25px 18px; }
+      .hero-art { right: 0; opacity: .4; font-size: 100px; }
+      .hero p { font-size: 15px; }
+      .layout { display: block; }
+      .right { display: none; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .cats { grid-template-columns: repeat(4, 1fr); }
+      .form { grid-template-columns: 1fr; }
+      .wide { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="brand" id="brandBtn">
+        猫 NEKO <span>PLAY</span>
+        <div class="tag">Anime sem limites!</div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="active" data-page="home">⌂ Início</button>
+        <button data-page="catalog">▦ Catálogo</button>
+        <button data-page="genres">◆ Gêneros</button>
+        <button data-page="favorites">♥ Meus Favoritos</button>
+        <button data-page="history">◷ Histórico</button>
+        <button data-page="admin">♛ Painel Admin</button>
+      </nav>
+
+      <div class="premium">
+        <div style="font-size:28px">♛</div>
+        <b>Seja Premium!</b>
+        <p>Tenha acesso a conteúdos exclusivos!</p>
+        <button class="grad" id="btnPremium">Saiba Mais</button>
+      </div>
+
+      <div class="socials">
+        <button title="YouTube" onclick="toast('Canal oficial NEKO PLAY')">▶</button>
+        <button title="Discord" onclick="toast('Comunidade Discord NEKO PLAY')">●</button>
+        <button title="Instagram" onclick="toast('Instagram @nekoplay')">◉</button>
+        <button title="Telegram" onclick="toast('Canal Telegram NEKO PLAY')">➤</button>
+      </div>
+      <p class="muted copy-text" style="text-align:center;margin-top:8px">NEKO PLAY © 2026</p>
+    </aside>
+
+    <main>
+      <header class="top">
+        <input id="search" type="search" placeholder="⌕  Pesquise por anime, gênero...">
+        <button class="grad" id="btnProfile" title="Meu Perfil">♙</button>
+      </header>
+
+      <section id="home">
+        <div class="hero">
+          <div class="eyebrow">SEU UNIVERSO OTAKU</div>
+          <h1>NEKO <span>PLAY</span></h1>
+          <p>Seu universo de animes<br>em um só lugar!</p>
+          <button class="cta" id="btnHeroWatch">▶　Assistir Agora</button>
+          <div class="hero-art">⚔️ 🥷 🏴‍☠️</div>
+        </div>
+
+        <div class="layout">
+          <div>
+            <section class="section">
+              <div class="head">
+                <h2>🔥 Animes em Destaque</h2>
+                <button class="see" data-goto="catalog">Ver Todos →</button>
+              </div>
+              <div class="cards" id="featured"></div>
+            </section>
+
+            <section class="section episodes">
+              <div class="head">
+                <h2>⭐ Novos Episódios</h2>
+                <button class="see" data-goto="catalog">Ver Todos →</button>
+              </div>
+              <div class="cards" id="new"></div>
+            </section>
+
+            <section class="section">
+              <div class="head">
+                <h2>▦ Categorias</h2>
+                <button class="see" data-goto="genres">Ver Todas →</button>
+              </div>
+              <div class="cats" id="cats"></div>
+            </section>
+          </div>
+
+          <aside class="right">
+            <div class="rank">
+              <h3>⭐ Top 10 da Semana</h3>
+              <div id="ranking"></div>
+            </div>
+            <div class="ad">
+              <div class="art">🌙⚔️</div>
+              <h3>ASSISTA ONDE QUISER!</h3>
+              <p>✓ Player moderno<br>✓ Catálogo organizado<br>✓ Layout responsivo</p>
+              <button class="grad" data-goto="catalog">Começar Agora →</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="other" class="hidden"></section>
+    </main>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <div class="dialoghead">
+        <h2 id="mtitle">Anime</h2>
+        <button class="close" id="btnCloseModal">✕</button>
+      </div>
+      <div id="mbody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const base = [
+      ['Naruto Shippuden', 'Ação', '🍥', '9.1', '#f04b18', '#42105d'],
+      ['One Piece', 'Aventura', '🏴‍☠️', '9.8', '#e65a17', '#70194d'],
+      ['Dragon Ball Super', 'Ação', '🐉', '9.2', '#087fc4', '#18215e'],
+      ['Demon Slayer', 'Fantasia', '⚔️', '9.3', '#d51a79', '#251047'],
+      ['Jujutsu Kaisen', 'Sobrenatural', '👁️', '9.4', '#7a39df', '#17234c'],
+      ['Attack on Titan', 'Drama', '🛡️', '9.5', '#7b4427', '#171321'],
+      ['Solo Leveling', 'Ação', '🌑', '9.6', '#13234d', '#1b0b34'],
+      ['Blue Lock', 'Esportes', '⚽', '8.8', '#0875b8', '#121c50'],
+      ['Spy x Family', 'Comédia', '🕵️', '9.0', '#e879a7', '#57204c'],
+      ['Chainsaw Man', 'Ação', '🪚', '8.9', '#bd342f', '#301329'],
+      ['Tokyo Revengers', 'Drama', '🏍️', '8.7', '#ba8c53', '#25202d'],
+      ['Haikyuu!!', 'Esportes', '🏐', '9.2', '#ec6b22', '#182e58']
+    ];
+
+    const categories = [
+      ['Ação', '🥷'], ['Aventura', '🚀'], ['Comédia', '😄'], ['Drama', '🎭'],
+      ['Fantasia', '🔮'], ['Romance', '💗'], ['Sobrenatural', '🌙'], ['Esportes', '⚽']
+    ];
+
+    // Referências DOM explícitas
+    const elHome = document.getElementById('home');
+    const elOther = document.getElementById('other');
+    const elFeatured = document.getElementById('featured');
+    const elNew = document.getElementById('new');
+    const elCats = document.getElementById('cats');
+    const elRanking = document.getElementById('ranking');
+    const elModal = document.getElementById('modal');
+    const elMtitle = document.getElementById('mtitle');
+    const elMbody = document.getElementById('mbody');
+    const elSearch = document.getElementById('search');
+    const elToast = document.getElementById('toast');
+
+    function read(k, d) {
+      try { return JSON.parse(localStorage.getItem(k)) ?? d; }
+      catch (e) { return d; }
+    }
+
+    let animes = read('np_animes', base.map((x, i) => ({
+      id: i + 1,
+      title: x[0],
+      genre: x[1],
+      emoji: x[2],
+      rating: x[3],
+      c1: x[4],
+      c2: x[5],
+      tags: [x[1]],
+      description: 'Conheça este título no catálogo NEKO PLAY.',
+      episodes: [{ name: 'Episódio 1', url: '' }]
+    })));
+    let favs = read('np_favs', []);
+    let hist = read('np_hist', []);
+    let isPremium = read('np_premium', false);
+
+    function save() {
+      localStorage.setItem('np_animes', JSON.stringify(animes));
+      localStorage.setItem('np_favs', JSON.stringify(favs));
+      localStorage.setItem('np_hist', JSON.stringify(hist));
+      localStorage.setItem('np_premium', JSON.stringify(isPremium));
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function poster(a, hd = false) {
+      return `<div class="poster" style="--c1:${a.c1 || '#7925a0'};--c2:${a.c2 || '#160d2b'}">
+        ${hd ? '<small>HD</small>' : ''}
+        <span>${a.emoji || '✨'}</span>
+      </div>`;
+    }
+
+    function card(a, hd = false) {
+      return `<article class="card" onclick="openAnime(${a.id})">
+        ${poster(a, hd)}
+        <div class="info">
+          <b>${esc(a.title)}</b>
+          ${hd
+            ? `<div class="muted">${esc(a.episodes?.[0]?.name || 'Episódio disponível')}</div>`
+            : `<div class="chips"><span class="chip">${esc(a.genre)}</span></div>
+               <div class="rating">★ ${esc(a.rating || '—')}</div>`
+          }
+        </div>
+      </article>`;
+    }
+
+    function homeRender() {
+      elFeatured.innerHTML = animes.slice(0, 6).map(a => card(a)).join('');
+      elNew.innerHTML = animes.slice(6, 12).map(a => card(a, true)).join('');
+      elCats.innerHTML = categories.map(c =>
+        `<button class="cat" onclick="genre('${c[0]}')"><span>${c[1]}</span>${c[0]}</button>`
+      ).join('');
+      elRanking.innerHTML = animes
+        .slice()
+        .sort((a, b) => (+b.rating || 0) - (+a.rating || 0))
+        .slice(0, 10)
+        .map((a, i) => `<div class="rankrow" onclick="openAnime(${a.id})"><b class="num">${i + 1}</b>${a.emoji} ${esc(a.title)}</div>`)
+        .join('');
+    }
+
+    function go(page) {
+      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      elHome.classList.toggle('hidden', page !== 'home');
+      elOther.classList.toggle('hidden', page === 'home');
+
+      if (page === 'home') {
+        homeRender();
+        return;
+      }
+
+      const titles = {
+        catalog: 'Catálogo de Animes',
+        genres: 'Explore por Gênero',
+        favorites: 'Meus Favoritos',
+        history: 'Histórico',
+        admin: 'Painel Administrativo'
+      };
+      const title = titles[page] || 'Catálogo';
+
+      if (page === 'admin') {
+        elOther.innerHTML = `
+          <h1 class="title">♛ ${title}</h1>
+          <p class="muted">Cadastre títulos, adicione novos episódios e gerencie links autorizados neste navegador.</p>
+          <form class="form" id="form">
+            <label>Nome do anime<input name="title" required placeholder="Nome do anime"></label>
+            <label>Gênero<select name="genre">${categories.map(c => `<option>${c[0]}</option>`).join('')}</select></label>
+            <label>Nota<input name="rating" placeholder="9.0"></label>
+            <label>Emoji<input name="emoji" value="✨"></label>
+            <label class="wide">Descrição<input name="description" placeholder="Resumo do anime"></label>
+            <label class="wide">URL do Episódio 1<input name="url" type="url" placeholder="https://servidor-do-cliente/video.mp4"></label>
+            <div class="wide" style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="submit" class="primary">＋ Cadastrar anime</button>
+              <button type="button" class="secondary" onclick="resetCatalog()">↺ Restaurar catálogo padrão</button>
+            </div>
+          </form>
+          <h2 style="margin-top:24px">Títulos cadastrados (${animes.length})</h2>
+          <div class="cards">
+            ${animes.map(a => `
+              <article class="card">
+                ${poster(a)}
+                <div class="info">
+                  <b>${esc(a.title)}</b>
+                  <div class="muted">${(a.episodes || []).length} ep(s)</div>
+                  <div style="display:flex;justify-content:space-between;margin-top:6px">
+                    <button class="see" onclick="addEpisodePrompt(${a.id})">+ Ep</button>
+                    <button class="see" style="color:#ff5e5e" onclick="removeAnime(${a.id})">Remover</button>
+                  </div>
+                </div>
+              </article>
+            `).join('')}
+          </div>`;
+        document.getElementById('form').onsubmit = add;
+        return;
+      }
+
+      const list = page === 'favorites'
+        ? animes.filter(a => favs.includes(a.id))
+        : page === 'history'
+          ? hist.map(id => animes.find(a => a.id === id)).filter(Boolean)
+          : animes;
+
+      const genreButtons = page === 'genres'
+        ? `<div class="cats" style="margin-bottom:16px">
+            ${categories.map(c => `<button class="cat" onclick="selectGenreFilter('${c[0]}')"><span>${c[1]}</span>${c[0]}</button>`).join('')}
+           </div>`
+        : '';
+
+      elOther.innerHTML = `
+        <div class="head">
+          <h1 class="title" style="margin:0">${title}</h1>
+          ${page === 'history' && list.length ? `<button class="secondary" onclick="clearHistory()">Limpar Histórico</button>` : ''}
+        </div>
+        ${genreButtons}
+        <div class="toolbar">
+          <input id="filter" placeholder="Buscar anime...">
+          <select id="genreFilter">
+            <option value="">Todos os gêneros</option>
+            ${categories.map(c => `<option>${c[0]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="cards" id="list">
+          ${list.map(a => card(a)).join('') || '<p class="muted">Nada por aqui ainda.</p>'}
+        </div>`;
+
+      const filterFn = () => {
+        const q = document.getElementById('filter').value.toLowerCase();
+        const g = document.getElementById('genreFilter').value;
+        const arr = list.filter(a => a.title.toLowerCase().includes(q) && (!g || a.genre === g));
+        document.getElementById('list').innerHTML = arr.map(a => card(a)).join('') || '<p class="muted">Nenhum resultado encontrado.</p>';
+      };
+
+      document.getElementById('filter').oninput = filterFn;
+      document.getElementById('genreFilter').onchange = filterFn;
+    }
+
+    function selectGenreFilter(g) {
+      const s = document.getElementById('genreFilter');
+      if (s) {
+        s.value = g;
+        s.dispatchEvent(new Event('change'));
+      }
+    }
+
+    function genre(g) {
+      go('catalog');
+      setTimeout(() => selectGenreFilter(g), 0);
+    }
+
+    function openAnime(id) {
+      const a = animes.find(x => x.id === id);
+      if (!a) return;
+      hist = [id, ...hist.filter(x => x !== id)].slice(0, 20);
+      save();
+
+      elMtitle.textContent = a.title;
+      elMbody.innerHTML = `
+        ${poster(a)}
+        <p>${esc(a.description)}</p>
+        <p class="muted">${esc(a.genre)} · ★ ${esc(a.rating)}</p>
+        <button class="primary" onclick="toggleFav(${id})">
+          ${favs.includes(id) ? '♥ Remover dos favoritos' : '♡ Adicionar aos favoritos'}
+        </button>
+        <h3>Temporada 1 — Episódios</h3>
+        <div id="epList">
+          ${(a.episodes || []).map((e, i) =>
+            `<button class="epbtn" id="epbtn-${i}" onclick="play(${id},${i})">${esc(e.name || 'Episódio ' + (i + 1))}</button>`
+          ).join('')}
+        </div>
+        <div id="player"></div>`;
+      elModal.classList.add('show');
+    }
+
+    function play(id, i) {
+      const a = animes.find(x => x.id === id);
+      if (!a) return;
+      document.querySelectorAll('.epbtn').forEach((btn, idx) => btn.classList.toggle('active', idx === i));
+      const e = a.episodes[i];
+      const playerBox = document.getElementById('player');
+      playerBox.innerHTML = e.url
+        ? `<div class="player"><video controls autoplay playsinline src="${esc(e.url)}"></video></div>
+           <p class="muted">Se não reproduzir, confirme HTTPS, acesso público e suporte do servidor a vídeo no navegador.</p>`
+        : '<p class="muted" style="margin-top:12px">Episódio sem URL cadastrada. Insira o link do vídeo no Painel Admin.</p>';
+    }
+
+    function toggleFav(id) {
+      favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+      save();
+      openAnime(id);
+      toast(favs.includes(id) ? 'Adicionado aos favoritos!' : 'Removido dos favoritos!');
+    }
+
+    function clearHistory() {
+      hist = [];
+      save();
+      go('history');
+      toast('Histórico limpo!');
+    }
+
+    function add(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      animes.unshift({
+        id: Date.now(),
+        title: f.get('title'),
+        genre: f.get('genre'),
+        tags: [f.get('genre')],
+        rating: f.get('rating') || '9.0',
+        emoji: f.get('emoji') || '✨',
+        c1: '#9825bd',
+        c2: '#160d2b',
+        description: f.get('description') || 'Sem descrição.',
+        episodes: [{ name: 'Episódio 1', url: f.get('url') || '' }]
+      });
+      save();
+      toast('Anime cadastrado com sucesso!');
+      go('admin');
+    }
+
+    function addEpisodePrompt(id) {
+      const a = animes.find(x => x.id === id);
+      if (!a) return;
+      const num = (a.episodes?.length || 0) + 1;
+      const name = prompt('Nome do episódio:', `Episódio ${num}`);
+      if (!name) return;
+      const url = prompt('URL do vídeo (MP4/WebM):', '');
+      a.episodes = a.episodes || [];
+      a.episodes.push({ name, url: url || '' });
+      save();
+      toast(`${name} adicionado a ${a.title}!`);
+      go('admin');
+    }
+
+    function removeAnime(id) {
+      if (confirm('Remover este anime do catálogo?')) {
+        animes = animes.filter(a => a.id !== id);
+        favs = favs.filter(x => x !== id);
+        hist = hist.filter(x => x !== id);
+        save();
+        toast('Anime removido.');
+        go('admin');
+      }
+    }
+
+    function resetCatalog() {
+      if (confirm('Restaurar os 12 animes originais?')) {
+        localStorage.removeItem('np_animes');
+        location.reload();
+      }
+    }
+
+    function openPremiumModal() {
+      elMtitle.textContent = '♛ NEKO PLAY Premium';
+      elMbody.innerHTML = `
+        <p>Desbloqueie a experiência definitiva sem anúncios, qualidade Full HD/4K e lançamentos simultâneos.</p>
+        <div style="background:#1c1130;border:1px solid #e71a91;border-radius:12px;padding:16px;margin:14px 0">
+          <h3 style="margin:0 0 8px">Plano Otaku Supporter — R$ 19,90/mês</h3>
+          <p class="muted" style="margin:0">✓ Sem anúncios<br>✓ Downloads offline<br>✓ Badge exclusiva no perfil</p>
+        </div>
+        <button class="grad" onclick="activatePremium()">
+          ${isPremium ? '✓ Assinatura Ativa' : 'Ativar Demonstração Premium'}
+        </button>`;
+      elModal.classList.add('show');
+    }
+
+    function activatePremium() {
+      isPremium = !isPremium;
+      save();
+      toast(isPremium ? 'Modo Premium ativado!' : 'Modo Premium desativado.');
+      openPremiumModal();
+    }
+
+    function openProfileModal() {
+      elMtitle.textContent = '♙ Meu Perfil Otaku';
+      elMbody.innerHTML = `
+        <p>Status da Conta: <b>${isPremium ? '♛ Membro Premium' : 'Conta Gratuita'}</b></p>
+        <p class="muted">Animes Favoritados: <b>${favs.length}</b> · Assistidos Recentemente: <b>${hist.length}</b></p>
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button class="primary" onclick="closeModal();go('favorites')">Ver Favoritos</button>
+          <button class="secondary" onclick="closeModal();go('history')">Ver Histórico</button>
+        </div>`;
+      elModal.classList.add('show');
+    }
+
+    function closeModal() {
+      elModal.classList.remove('show');
+      elMbody.innerHTML = '';
+    }
+
+    function toast(s) {
+      elToast.textContent = s;
+      elToast.style.display = 'block';
+      clearTimeout(window.tt);
+      window.tt = setTimeout(() => { elToast.style.display = 'none'; }, 2400);
+    }
+
+    // Configuração de todos os event listeners
+    document.getElementById('brandBtn').onclick = () => go('home');
+    document.querySelectorAll('.nav button').forEach(b => b.onclick = () => go(b.dataset.page));
+    document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => go(b.dataset.goto));
+    document.getElementById('btnHeroWatch').onclick = () => go('catalog');
+    document.getElementById('btnPremium').onclick = openPremiumModal;
+    document.getElementById('btnProfile').onclick = openProfileModal;
+    document.getElementById('btnCloseModal').onclick = closeModal;
+    elModal.onclick = e => { if (e.target === elModal) closeModal(); };
+
+    elSearch.oninput = () => {
+      go('catalog');
+      const f = document.getElementById('filter');
+      if (f) {
+        f.value = elSearch.value;
+        f.dispatchEvent(new Event('input'));
+      }
+    };
+
+    // Inicialização
+    homeRender();
+  </script>
+</body>
+</html>
