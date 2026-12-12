@@ -423,23 +423,26 @@
 
     .player-shell iframe {
       width: 100%;
-      height: calc(100% + 220px);
-      margin-top: -220px;
+      height: calc(100% + 420px);
+      margin-top: -420px;
       border: 0;
       display: block;
     }
 
     .player-shell.landscape-rotate {
       position: fixed;
-      inset: 0;
-      z-index: 60;
-      width: 100vw;
-      height: 100vh;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+      z-index: 9999;
+      width: 100vh;
+      height: 100vw;
+      max-width: none;
+      max-height: none;
       aspect-ratio: auto;
       border-radius: 0;
       border: 0;
-      transform: rotate(90deg);
-      transform-origin: center center;
     }
 
     .exit-land-btn {
@@ -447,8 +450,8 @@
       position: fixed;
       top: 14px;
       right: 14px;
-      z-index: 65;
-      background: rgba(17, 8, 18, 0.9);
+      z-index: 10000;
+      background: rgba(17, 8, 18, 0.94);
       border: 1px solid var(--accent);
       color: #fff;
       font-weight: 800;
@@ -730,31 +733,13 @@
       }
     }
 
-    async function toggleLandscapeFullscreen() {
+    function toggleLandscapeFullscreen() {
       const shell = document.getElementById("playerShell");
       if (!shell) return;
 
       isLandscapeMode = !isLandscapeMode;
       shell.classList.toggle("landscape-rotate", isLandscapeMode);
       exitLandBtn.classList.toggle("show", isLandscapeMode);
-
-      try {
-        if (isLandscapeMode) {
-          if (shell.requestFullscreen && !document.fullscreenElement) {
-            await shell.requestFullscreen().catch(() => {});
-          }
-          if (screen.orientation && screen.orientation.lock) {
-            await screen.orientation.lock("landscape").catch(() => {});
-          }
-        } else {
-          if (document.fullscreenElement && document.exitFullscreen) {
-            await document.exitFullscreen().catch(() => {});
-          }
-          if (screen.orientation && screen.orientation.unlock) {
-            screen.orientation.unlock();
-          }
-        }
-      } catch (_) {}
     }
 
     function getCoverUrl(anime) {
