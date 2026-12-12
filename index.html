@@ -51,7 +51,6 @@
       display: none !important;
     }
 
-    /* Shell Mobile-First */
     .mobile-shell {
       width: 100%;
       max-width: 540px;
@@ -123,22 +122,8 @@
       margin-bottom: 18px;
     }
 
-    .eyebrow {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--accent);
-      text-transform: uppercase;
-    }
-
-    .hero h1 {
-      margin: 6px 0;
-      font-size: 30px;
-      line-height: 1.05;
-      font-weight: 900;
-      letter-spacing: -0.5px;
-    }
-
+    .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; }
+    .hero h1 { margin: 6px 0; font-size: 30px; line-height: 1.05; font-weight: 900; }
     .hero h1 span { color: var(--accent); }
     .hero p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
 
@@ -153,10 +138,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      text-decoration: none;
     }
-
-    .btn-primary:active { transform: scale(0.97); }
 
     .btn-secondary {
       background: var(--surface-2);
@@ -170,7 +152,6 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      text-decoration: none;
     }
 
     .section { margin-bottom: 22px; }
@@ -188,12 +169,6 @@
       text-align: left;
       display: flex;
       flex-direction: column;
-      transition: border-color 0.15s, transform 0.15s;
-    }
-
-    .anime-card:active {
-      transform: scale(0.98);
-      border-color: var(--accent);
     }
 
     .cover-wrap { position: relative; aspect-ratio: 2 / 3; background: var(--surface-2); overflow: hidden; }
@@ -222,7 +197,6 @@
       font-weight: 900;
       padding: 2px 6px;
       border-radius: 5px;
-      letter-spacing: 0.4px;
     }
 
     .audio-badge.dub { background: rgba(255, 42, 85, 0.92); color: #fff; }
@@ -234,34 +208,10 @@
     .score { color: #ffd166; font-weight: 700; }
 
     .cats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .cat-btn {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: left;
-    }
-
-    .cat-btn:active {
-      border-color: var(--accent);
-      background: var(--surface-2);
-    }
+    .cat-btn { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; text-align: left; }
 
     .rank-list { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-    .rank-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-bottom: 1px solid rgba(60, 18, 34, 0.55);
-      text-align: left;
-    }
+    .rank-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid rgba(60, 18, 34, 0.55); text-align: left; }
     .rank-item:last-child { border-bottom: 0; }
     .rank-pos { width: 20px; font-weight: 900; color: var(--accent); font-size: 13px; }
     .rank-item img { width: 30px; height: 42px; object-fit: cover; border-radius: 5px; flex-shrink: 0; }
@@ -323,7 +273,6 @@
       inset: 0;
       z-index: 30;
       background: rgba(4, 2, 6, 0.96);
-      backdrop-filter: blur(6px);
       align-items: flex-end;
       justify-content: center;
     }
@@ -394,7 +343,6 @@
       aspect-ratio: 2 / 3;
       object-fit: cover;
       border-radius: 10px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
@@ -413,8 +361,6 @@
       gap: 8px;
       box-shadow: 0 8px 24px rgba(255, 42, 85, 0.5);
     }
-
-    .play-overlay-btn:active { transform: scale(0.95); }
 
     .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 10px; font-size: 12px; color: var(--muted); }
     .tag-chip { background: var(--surface-2); border: 1px solid var(--line); padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
@@ -483,20 +429,48 @@
       display: block;
     }
 
+    .save-box {
+      margin-top: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .save-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .save-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .save-input:focus { border-color: var(--accent); }
+
     .link-strip {
       margin-top: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
       font-size: 11px;
       color: var(--muted);
     }
 
     .link-strip span {
       flex: 1;
-      min-width: 140px;
+      min-width: 120px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -540,7 +514,7 @@
         <div class="hero">
           <div class="eyebrow">ZERYX PLAY · MOBILE</div>
           <h1>ZERYX <span>ANIME</span></h1>
-          <p>Capas em HD, Legendado/Dublado e episódios prontos no seu celular.</p>
+          <p>Baixa e exibe no nosso Play com Legendado/Dublado e sem propaganda.</p>
           <button class="btn-primary" id="heroCatalogBtn" type="button">▶ Ver Catálogo</button>
         </div>
 
@@ -634,12 +608,15 @@
 
     let favs = loadStorage("zeryx_favs", []);
     let hist = loadStorage("zeryx_hist", []);
+    let savedLinks = loadStorage("zeryx_saved_links", {});
     let cache = {};
     let currentAnime = null;
     let currentAudio = "sub";
     let currentEp = 1;
     let urlCandidates = [];
     let urlIndex = 0;
+    let activeBlobUrl = null;
+    let idbPromise = null;
 
     let catalog = {
       page: 1,
@@ -671,6 +648,62 @@
     function saveStorage() {
       localStorage.setItem("zeryx_favs", JSON.stringify(favs));
       localStorage.setItem("zeryx_hist", JSON.stringify(hist));
+      localStorage.setItem("zeryx_saved_links", JSON.stringify(savedLinks));
+    }
+
+    function openVideoDb() {
+      if (idbPromise) return idbPromise;
+      idbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open("zeryx_videos_db", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("episodes")) {
+            db.createObjectStore("episodes");
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return idbPromise;
+    }
+
+    function episodeStorageKey(malId, epNum, audioMode) {
+      return `${malId}_${Number(epNum) || 1}_${audioMode}`;
+    }
+
+    async function saveEpisodeBlob(key, blob) {
+      const db = await openVideoDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("episodes", "readwrite");
+        tx.objectStore("episodes").put(blob, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getEpisodeBlob(key) {
+      const db = await openVideoDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("episodes", "readonly");
+        const req = tx.objectStore("episodes").get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function revokeActiveBlob() {
+      if (activeBlobUrl) {
+        URL.revokeObjectURL(activeBlobUrl);
+        activeBlobUrl = null;
+      }
+    }
+
+    async function downloadAndSaveDirectVideo(videoUrl, key) {
+      const res = await fetch(videoUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      await saveEpisodeBlob(key, blob);
+      return blob;
     }
 
     function esc(str) {
@@ -683,7 +716,7 @@
       toastEl.textContent = msg;
       toastEl.style.display = "block";
       clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2200);
+      window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2400);
     }
 
     function cleanSlug(text) {
@@ -699,34 +732,29 @@
     function getAudioAvailability(anime) {
       const mapped =
         (typeof ANIMES_ONLINE_EXACT === "object" && ANIMES_ONLINE_EXACT?.[anime.mal_id]) ||
-        (typeof ANIMES_ONLINE_MAP === "object" && ANIMES_ONLINE_MAP?.[anime.mal_id]) ||
-        (typeof ZERYX_SLUGS === "object" && ZERYX_SLUGS?.[anime.mal_id]) ||
         null;
 
-      if (mapped?.dub || mapped?.hasDub) {
-        return { code: "LEG / DUB", label: "LEG / DUB", css: "dub" };
-      }
-
+      if (mapped?.dub) return { code: "LEG / DUB", label: "LEG / DUB", css: "dub" };
       const dubHint = /naruto|one piece|dragon ball|demon slayer|jujutsu|attack on titan|sword art|tokyo ghoul|my hero|spy x family|chainsaw|bleach|hunter x hunter|solo leveling|black clover|death note/i.test(anime.title || "");
       return dubHint
         ? { code: "LEG / DUB", label: "LEG / DUB", css: "dub" }
         : { code: "LEG", label: "LEGENDADO", css: "sub" };
     }
 
+    function getConfiguredDirectVideo(anime, epNum, audioMode) {
+      const key = episodeStorageKey(anime.mal_id, epNum, audioMode);
+      if (savedLinks[key]) return savedLinks[key];
+      if (typeof getDirectVideoFromDb === "function") {
+        const fromDb = getDirectVideoFromDb(anime, epNum, audioMode);
+        if (fromDb) return fromDb;
+      }
+      return "";
+    }
+
     function buildEpisodeCandidates(anime, epNum = 1, audioMode = "sub") {
       const n = Number(epNum) || 1;
-      const urls = [];
-
-      if (typeof VIDEO_DB === "object" && VIDEO_DB && VIDEO_DB[anime?.mal_id]?.[n]) {
-        const entry = VIDEO_DB[anime.mal_id][n];
-        if (typeof entry === "string") {
-          urls.push(entry);
-        } else if (entry && typeof entry === "object") {
-          if (entry[audioMode]) urls.push(entry[audioMode]);
-          if (entry.sub) urls.push(entry.sub);
-          if (entry.dub) urls.push(entry.dub);
-        }
-      }
+      const direct = getConfiguredDirectVideo(anime, n, audioMode);
+      const urls = direct ? [direct] : [];
 
       if (typeof buildEpisodeUrlList === "function") {
         urls.push(...buildEpisodeUrlList(anime, n, audioMode));
@@ -1169,20 +1197,60 @@
       renderCurrentEpisodeFrame(malId);
     }
 
-    function renderCurrentEpisodeFrame(malId) {
-      const url = urlCandidates[urlIndex] || "";
+    async function saveAndPlayDirectLink(malId, epNum, audioMode) {
+      const input = document.getElementById("directVideoInput");
+      const rawUrl = (input?.value || "").trim();
+      if (!rawUrl) {
+        showToast("Cole o link direto do vídeo (.mp4 / .m3u8)");
+        return;
+      }
+
+      const key = episodeStorageKey(malId, epNum, audioMode);
+      savedLinks[key] = rawUrl;
+      saveStorage();
+
+      showToast("Baixando e salvando no nosso Play...");
+      try {
+        await downloadAndSaveDirectVideo(rawUrl, key);
+        showToast("Salvo no ZERYX Play!");
+      } catch (_) {
+        showToast("Link salvo para tocar no nosso Play");
+      }
+
+      openReplayScreen(malId, epNum);
+    }
+
+    async function renderCurrentEpisodeFrame(malId) {
+      const anime = cache[malId] || currentAnime;
       const shell = document.getElementById("playerShell");
       const urlText = document.getElementById("currentUrlLabel");
-      if (!shell) return;
+      if (!shell || !anime) return;
+
+      revokeActiveBlob();
+      const epKey = episodeStorageKey(malId, currentEp, currentAudio);
+      const url = urlCandidates[urlIndex] || "";
 
       if (urlText) {
         urlText.textContent = `${urlIndex + 1}/${urlCandidates.length} · ${url}`;
       }
 
-      const isDirectVideo = /\.(mp4|webm|m3u8)(\?.*)?$/i.test(url);
+      try {
+        const cachedBlob = await getEpisodeBlob(epKey);
+        if (cachedBlob) {
+          activeBlobUrl = URL.createObjectURL(cachedBlob);
+          shell.innerHTML = `<video controls autoplay playsinline src="${esc(activeBlobUrl)}"></video>`;
+          if (urlText) urlText.textContent = `SALVO · ${anime.title} Ep ${currentEp} (${currentAudio.toUpperCase()})`;
+          return;
+        }
+      } catch (_) {}
 
+      const isDirectVideo = /\.(mp4|webm|m3u8)(\?.*)?$/i.test(url);
       if (isDirectVideo) {
         shell.innerHTML = `<video controls autoplay playsinline src="${esc(url)}"></video>`;
+        try {
+          await downloadAndSaveDirectVideo(url, epKey);
+          showToast("Episódio salvo automaticamente no Play");
+        } catch (_) {}
         return;
       }
 
@@ -1222,6 +1290,7 @@
 
       const totalEps = anime.episodes || 12;
       const maxEps = Math.min(totalEps, 100);
+      const existingDirect = getConfiguredDirectVideo(anime, epNum, currentAudio);
 
       let epButtons = "";
       for (let i = 1; i <= maxEps; i++) {
@@ -1249,6 +1318,14 @@
         <div class="link-strip">
           <span id="currentUrlLabel"></span>
           <button class="btn-secondary" type="button" onclick="nextLinkCandidate(${malId})">Próximo link ↻</button>
+        </div>
+
+        <div class="save-box">
+          <div class="muted">Salvar link direto do episódio para abrir direto no nosso Play:</div>
+          <div class="save-row">
+            <input class="save-input" id="directVideoInput" type="url" placeholder="Cole link direto (.mp4 / .m3u8)..." value="${esc(existingDirect)}">
+            <button class="btn-primary" type="button" onclick="saveAndPlayDirectLink(${malId}, ${epNum}, '${currentAudio}')">Salvar & Play</button>
+          </div>
         </div>
 
         <div class="eps-heading">Episódios (${totalEps})</div>
@@ -1291,6 +1368,7 @@
     }
 
     function closeModal() {
+      revokeActiveBlob();
       animeModal.classList.remove("show");
       modalContent.innerHTML = "";
     }
