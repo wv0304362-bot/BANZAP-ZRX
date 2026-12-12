@@ -165,12 +165,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      text-decoration: none;
       box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.97);
     }
 
     .btn-secondary {
@@ -179,51 +174,20 @@
       color: var(--text);
       font-weight: 700;
       font-size: 12px;
-      padding: 9px 12px;
+      padding: 8px 12px;
       border-radius: 11px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      text-decoration: none;
     }
 
-    .btn-secondary.active-mode {
-      border-color: var(--accent);
-      background: rgba(255, 42, 85, 0.2);
-      color: #fff;
-    }
+    .section { margin-bottom: 22px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+    .see-all { color: var(--accent); font-size: 12px; font-weight: 800; padding: 4px 6px; }
 
-    .section {
-      margin-bottom: 22px;
-    }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .section-head h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .see-all {
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 800;
-      padding: 4px 6px;
-      text-decoration: none;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 11px;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
 
     .anime-card {
       background: var(--surface);
@@ -233,12 +197,6 @@
       text-align: left;
       display: flex;
       flex-direction: column;
-      transition: border-color 0.15s, transform 0.15s;
-    }
-
-    .anime-card:active {
-      transform: scale(0.98);
-      border-color: var(--accent);
     }
 
     .cover-wrap {
@@ -248,12 +206,7 @@
       overflow: hidden;
     }
 
-    .cover-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .badge {
       position: absolute;
@@ -278,82 +231,21 @@
       font-weight: 900;
       padding: 2px 6px;
       border-radius: 5px;
-      letter-spacing: 0.4px;
     }
 
-    .audio-badge.dub {
-      background: rgba(255, 42, 85, 0.92);
-      color: #fff;
-    }
+    .audio-badge.dub { background: rgba(255, 42, 85, 0.92); color: #fff; }
+    .audio-badge.sub { background: rgba(17, 8, 18, 0.9); border: 1px solid rgba(255, 255, 255, 0.25); color: #f9f5f7; }
 
-    .audio-badge.sub {
-      background: rgba(17, 8, 18, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #f9f5f7;
-    }
+    .card-body { padding: 9px; }
+    .card-title { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
+    .score { color: #ffd166; font-weight: 700; }
 
-    .card-body {
-      padding: 9px;
-    }
+    .cats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .cat-btn { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; text-align: left; }
 
-    .card-title {
-      font-size: 12px;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-bottom: 4px;
-    }
-
-    .card-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .score {
-      color: #ffd166;
-      font-weight: 700;
-    }
-
-    .cats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .cat-btn {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: left;
-    }
-
-    .rank-list {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      overflow: hidden;
-    }
-
-    .rank-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-bottom: 1px solid rgba(60, 18, 34, 0.55);
-      text-align: left;
-    }
-
+    .rank-list { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .rank-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid rgba(60, 18, 34, 0.55); text-align: left; }
     .rank-item:last-child { border-bottom: 0; }
     .rank-pos { width: 20px; font-weight: 900; color: var(--accent); font-size: 13px; }
     .rank-item img { width: 30px; height: 42px; object-fit: cover; border-radius: 5px; flex-shrink: 0; }
@@ -414,8 +306,7 @@
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: rgba(4, 2, 6, 0.94);
-      backdrop-filter: blur(6px);
+      background: rgba(4, 2, 6, 0.96);
       align-items: flex-end;
       justify-content: center;
     }
@@ -442,12 +333,7 @@
       margin-bottom: 12px;
     }
 
-    .sheet-head h3 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 900;
-      line-height: 1.25;
-    }
+    .sheet-head h3 { margin: 0; font-size: 17px; font-weight: 900; line-height: 1.25; }
 
     .close-btn {
       width: 34px;
@@ -491,7 +377,6 @@
       aspect-ratio: 2 / 3;
       object-fit: cover;
       border-radius: 10px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
@@ -511,38 +396,10 @@
       box-shadow: 0 8px 24px rgba(255, 42, 85, 0.5);
     }
 
-    .meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin: 12px 0 10px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .tag-chip {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .synopsis {
-      margin: 0 0 12px;
-      font-size: 13px;
-      color: #dfd0d6;
-      line-height: 1.5;
-    }
-
-    .action-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
+    .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 10px; font-size: 12px; color: var(--muted); }
+    .tag-chip { background: var(--surface-2); border: 1px solid var(--line); padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .synopsis { margin: 0 0 12px; font-size: 13px; color: #dfd0d6; line-height: 1.5; }
+    .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 
     .audio-switch {
       display: inline-flex;
@@ -567,9 +424,7 @@
     }
 
     .replay-box {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--line);
+      margin-top: 8px;
     }
 
     .replay-top {
@@ -577,7 +432,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
@@ -587,63 +442,36 @@
       color: var(--accent);
     }
 
+    /* Quadro focado no player */
     .video-frame {
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--line);
+      position: relative;
     }
 
-    .video-frame video,
-    .video-frame iframe {
+    .video-frame video {
       width: 100%;
       height: 100%;
       border: 0;
       display: block;
     }
 
-    .fix-bar {
-      margin-top: 8px;
-      padding: 10px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
+    .video-frame iframe {
+      width: 100%;
+      height: calc(100% + 72px);
+      margin-top: -72px;
+      border: 0;
+      display: block;
     }
 
-    .eps-heading {
-      margin: 14px 0 8px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .eps-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    .ep-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 10px 6px;
-      font-size: 12px;
-      font-weight: 800;
-      text-align: center;
-    }
-
-    .ep-btn.active {
-      background: linear-gradient(90deg, var(--accent), var(--crimson-dark));
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .eps-heading { margin: 14px 0 8px; font-size: 14px; font-weight: 800; }
+    .eps-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .ep-btn { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 10px 6px; font-size: 12px; font-weight: 800; text-align: center; }
+    .ep-btn.active { background: linear-gradient(90deg, var(--accent), var(--crimson-dark)); border-color: var(--accent); color: #fff; }
 
     .toast {
       position: fixed;
@@ -757,7 +585,6 @@
   <script>
     const ANILIST_URL = "https://graphql.anilist.co";
     const JIKAN_URL = "https://api.jikan.moe/v4";
-    const ANIMES_ONLINE_DOMAIN = "https://animesonlines.cc";
 
     const GENRES = [
       { id: "Action", label: "Ação", icon: "⚔️" },
@@ -774,10 +601,8 @@
     let hist = loadStorage("zeryx_hist", []);
     let cache = {};
     let currentAnime = null;
-    let currentAudio = "sub"; // "sub" = Legendado | "dub" = Dublado
+    let currentAudio = "sub";
     let currentEp = 1;
-    let currentVariant = 0;
-    let onlyPlayMode = false;
 
     let catalog = {
       page: 1,
@@ -821,49 +646,16 @@
       toastEl.textContent = msg;
       toastEl.style.display = "block";
       clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2200);
+      window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2000);
     }
 
-    function localSlug(title) {
-      return String(title || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-    }
-
-    // Indica na capa se tem Dublado mapeado/provável ou Legendado
     function getAudioAvailability(anime) {
       const entry = (typeof ANIMES_ONLINE_MAP === "object" && ANIMES_ONLINE_MAP) ? ANIMES_ONLINE_MAP[anime.mal_id] : null;
-      if (entry?.hasDub || entry?.dub) {
-        return { code: "DUB", label: "DUBLADO", css: "dub", hasDub: true };
-      }
-      const popularDubHint = /naruto|one piece|dragon ball|demon slayer|jujutsu|attack on titan|sword art|tokyo ghoul|my hero|spy x family|chainsaw|bleach|hunter x hunter|solo leveling/i.test(anime.title || "");
-      if (popularDubHint) {
-        return { code: "LEG/DUB", label: "LEG / DUB", css: "dub", hasDub: true };
-      }
-      return { code: "LEG", label: "LEGENDADO", css: "sub", hasDub: true };
-    }
-
-    function buildEpisodeUrl(anime, epNum, audioMode, variantIdx) {
-      const n = Number(epNum) || 1;
-      if (typeof getEpisodeUrl === "function") {
-        const url = getEpisodeUrl(anime, n, audioMode, variantIdx);
-        if (url) return url;
-      }
-      const slug = localSlug(anime.title);
-      const suffix = audioMode === "dub" ? "-dublado" : "";
-      return `${ANIMES_ONLINE_DOMAIN}/episodio/${slug}${suffix}-episodio-${n}/`;
-    }
-
-    function buildAnimePageUrl(anime, audioMode, variantIdx) {
-      if (typeof getAnimePageUrl === "function") {
-        return getAnimePageUrl(anime, audioMode, variantIdx);
-      }
-      const slug = localSlug(anime.title);
-      const suffix = audioMode === "dub" ? "-dublado" : "";
-      return `${ANIMES_ONLINE_DOMAIN}/anime/${slug}${suffix}/#anime-episodes`;
+      if (entry?.dub) return { code: "LEG / DUB", label: "LEG / DUB", css: "dub" };
+      const dubHint = /naruto|one piece|dragon ball|demon slayer|jujutsu|attack on titan|sword art|tokyo ghoul|my hero|spy x family|chainsaw|bleach|hunter x hunter|solo leveling|black clover/i.test(anime.title || "");
+      return dubHint
+        ? { code: "LEG / DUB", label: "LEG / DUB", css: "dub" }
+        : { code: "LEG", label: "LEGENDADO", css: "sub" };
     }
 
     function getCoverUrl(anime) {
@@ -1212,13 +1004,10 @@
       navigate("catalog");
     }
 
-    /* ETAPA 1: Capa + Botão Play + Badge Legendado/Dublado */
     async function openCoverScreen(malId) {
       const anime = cache[malId];
       if (!anime) return;
       currentAnime = anime;
-      currentVariant = 0;
-      onlyPlayMode = false;
 
       animeModal.classList.add("show");
       modalTitle.textContent = anime.title;
@@ -1276,51 +1065,29 @@
 
     function setAudioMode(malId, mode) {
       currentAudio = mode;
-      currentVariant = 0;
       openReplayScreen(malId, currentEp);
     }
 
-    function cycleAlternativeSlug(malId) {
-      const anime = cache[malId] || currentAnime;
-      if (!anime) return;
-      const list = (typeof getAnimeSlugCandidates === "function")
-        ? getAnimeSlugCandidates(anime, currentAudio)
-        : [localSlug(anime.title)];
-      currentVariant = (currentVariant + 1) % Math.max(1, list.length);
-      showToast(`Testando slug ${currentVariant + 1}/${Math.max(1, list.length)}`);
-      openReplayScreen(malId, currentEp);
-    }
-
-    function toggleOnlyPlayMode(malId) {
-      onlyPlayMode = !onlyPlayMode;
-      openReplayScreen(malId, currentEp);
-    }
-
-    /* ETAPA 2: Tela Replay + Só Play + Legendado/Dublado + Anti-404 + Episódios Abaixo */
-    function openReplayScreen(malId, epNum = 1) {
+    async function openReplayScreen(malId, epNum = 1) {
       const anime = cache[malId] || currentAnime;
       if (!anime) return;
       currentAnime = anime;
       currentEp = epNum;
 
+      // Modo "Só Play" automático: oculta capa/sinopse para focar no player
       const coverBlock = document.getElementById("coverInfoBlock");
-      if (coverBlock) {
-        coverBlock.classList.toggle("hidden", onlyPlayMode);
-      }
+      if (coverBlock) coverBlock.classList.add("hidden");
 
       const replayBox = document.getElementById("replayContainer");
       replayBox.classList.remove("hidden");
 
       const totalEps = anime.episodes || 12;
       const maxEps = Math.min(totalEps, 100);
-      const epUrl = buildEpisodeUrl(anime, epNum, currentAudio, currentVariant);
-      const pageUrl = buildAnimePageUrl(anime, currentAudio, currentVariant);
-      const isDirectFile = /\.(mp4|webm|m3u8)(\?.*)?$/i.test(epUrl);
 
       let epButtons = "";
       for (let i = 1; i <= maxEps; i++) {
         epButtons += `
-          <button class="ep-btn ${i === epNum ? "active" : ""}" type="button" onclick="selectEpisode(${malId}, ${i})">
+          <button class="ep-btn ${i === epNum ? "active" : ""}" type="button" onclick="openReplayScreen(${malId}, ${i})">
             Ep ${i}
           </button>
         `;
@@ -1330,54 +1097,37 @@
         <div class="replay-box">
           <div class="replay-top">
             <span class="replay-label">Replay · Ep ${epNum} (${currentAudio === "dub" ? "Dublado" : "Legendado"})</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <div style="display:flex;gap:6px;align-items:center">
               <div class="audio-switch" role="group" aria-label="Áudio">
                 <button type="button" class="${currentAudio === "sub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'sub')">LEG</button>
                 <button type="button" class="${currentAudio === "dub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'dub')">DUB</button>
               </div>
-              <button class="btn-secondary ${onlyPlayMode ? "active-mode" : ""}" type="button" onclick="toggleOnlyPlayMode(${malId})">
-                ${onlyPlayMode ? "Mostrar Capa" : "Só Play"}
-              </button>
-              <button class="btn-secondary" type="button" onclick="selectEpisode(${malId}, ${epNum})">
-                ↻ Replay
-              </button>
+              <button class="btn-secondary" type="button" onclick="openReplayScreen(${malId}, ${epNum})">↻ Replay</button>
             </div>
           </div>
 
           <div class="video-frame" id="videoFrame">
-            ${isDirectFile
-              ? `<video id="epVideo" controls autoplay playsinline src="${esc(epUrl)}"></video>`
-              : `<iframe id="epIframe" src="${esc(epUrl)}" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe>`
-            }
-          </div>
-
-          <div class="fix-bar">
-            <span class="muted" style="word-break:break-all;flex:1;min-width:160px">${esc(epUrl)}</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn-secondary" type="button" onclick="cycleAlternativeSlug(${malId})">
-                ⚡ Corrigir 404 / Slug
-              </button>
-              <a href="${esc(pageUrl)}" target="_blank" rel="noopener noreferrer" class="btn-secondary">
-                Lista do Anime ↗
-              </a>
-              <a href="${esc(epUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding:8px 12px;font-size:12px">
-                Abrir Ep ↗
-              </a>
-            </div>
+            <div style="height:100%;display:grid;place-items:center" class="muted">Carregando link...</div>
           </div>
 
           <div class="eps-heading">Episódios (${totalEps})</div>
-          <div class="eps-grid">
-            ${epButtons}
-          </div>
+          <div class="eps-grid">${epButtons}</div>
         </div>
       `;
 
-      replayBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+      const epUrl = typeof resolveWorkingEpisodeUrl === "function"
+        ? await resolveWorkingEpisodeUrl(anime, epNum, currentAudio)
+        : `https://animesonlines.cc/episodio/${String(anime.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-episodio-${epNum}/`;
 
-    function selectEpisode(malId, epNum) {
-      openReplayScreen(malId, epNum);
+      const frame = document.getElementById("videoFrame");
+      if (!frame) return;
+
+      const isDirect = /\.(mp4|webm|m3u8)(\?.*)?$/i.test(epUrl);
+      frame.innerHTML = isDirect
+        ? `<video controls autoplay playsinline src="${esc(epUrl)}"></video>`
+        : `<iframe src="${esc(epUrl)}" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe>`;
+
+      replayBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function toggleFavorite(malId) {
@@ -1412,7 +1162,6 @@
     }
 
     function closeModal() {
-      onlyPlayMode = false;
       animeModal.classList.remove("show");
       modalContent.innerHTML = "";
     }
@@ -1438,12 +1187,8 @@
       };
     });
     document.getElementById("closeModalBtn").onclick = closeModal;
-    animeModal.onclick = e => {
-      if (e.target === animeModal) closeModal();
-    };
-    document.getElementById("btnProfile").onclick = () => {
-      showToast(`ZERYX · ${favs.length} favoritos · ${hist.length} vistos`);
-    };
+    animeModal.onclick = e => { if (e.target === animeModal) closeModal(); };
+    document.getElementById("btnProfile").onclick = () => showToast(`ZERYX · ${favs.length} favoritos · ${hist.length} vistos`);
 
     let searchDebounce;
     topSearch.oninput = () => {
