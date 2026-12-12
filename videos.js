@@ -1,23 +1,41 @@
-// Banco de links de vídeo por ID do MyAnimeList (MAL ID)
-// Como descobrir o ID? Basta abrir o anime no NEKO PLAY, o ID aparece logo abaixo do título!
-// Você pode colocar links diretos (.mp4 / .m3u8) ou links de embed/iframe de players externos.
+const ANIMES_ONLINE_BASE = "https://animesonlines.cc";
 
-const VIDEO_DB = {
-  // Exemplo: Solo Leveling (MAL ID: 52299)
-  52299: {
-    1: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-    2: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
-  },
-  // Exemplo: Sousou no Frieren (MAL ID: 52991)
-  52991: {
-    1: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
-  },
-  // Exemplo: One Piece (MAL ID: 21)
-  21: {
-    1: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
-  }
+// Mapeamento opcional para casos onde o slug do anime no animesonlines.cc
+// difere do título padrão gerado automaticamente (ex: "-dublado", "-3-dublado", etc.)
+// Chave: MAL ID | Valor: { slug: "slug-exato-no-site", episodes: 24 (opcional) }
+const ANIMES_ONLINE_OVERRIDES = {
+  // Exemplo:
+  // 52299: { slug: "solo-leveling-dublado", episodes: 12 }
 };
 
-// Link padrão de fallback caso você ainda não tenha cadastrado o link daquele episódio específico
-// Deixe "" (vazio) para exibir o aviso de episódio indisponível, ou coloque um vídeo de demonstração.
-const DEFAULT_DEMO_VIDEO = "";
+// Converte o título do anime para o formato de slug usado nas URLs
+function titleToSlug(title) {
+  return String(title || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // remove acentos
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")    // troca espaços e símbolos por hífen
+    .replace(/^-+|-+$/g, "");       // remove hífens nas pontas
+}
+
+// Retorna o slug final do anime (usa override se existir, senão gera pelo título)
+function getAnimeOnlineSlug(anime) {
+  const override = anime && ANIMES_ONLINE_OVERRIDES[anime.mal_id];
+  if (override && override.slug) return override.slug;
+  return titleToSlug(anime?.title || "");
+}
+
+// Monta a URL da página de episódios do anime
+function getAnimeOnlinePageUrl(anime) {
+  const slug = getAnimeOnlineSlug(anime);
+  if (!slug) return `${ANIMES_ONLINE_BASE}/`;
+  return `${ANIMES_ONLINE_BASE}/anime/${slug}/#anime-episodes`;
+}
+
+// Monta a URL direta do episódio no padrão do animesonlines.cc
+function getEpisodeStreamUrl(anime, epNum) {
+  const slug = getAnimeOnlineSlug(anime);
+  const n = Number(epNum) || 1;
+  if (!slug) return "";
+  return `${ANIMES_ONLINE_BASE}/episodio/${slug}-episodio-${n}/`;
+}
