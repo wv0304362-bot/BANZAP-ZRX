@@ -423,10 +423,42 @@
 
     .player-shell iframe {
       width: 100%;
-      height: calc(100% + 140px);
-      margin-top: -140px;
+      height: calc(100% + 220px);
+      margin-top: -220px;
       border: 0;
       display: block;
+    }
+
+    .player-shell.landscape-rotate {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      width: 100vw;
+      height: 100vh;
+      aspect-ratio: auto;
+      border-radius: 0;
+      border: 0;
+      transform: rotate(90deg);
+      transform-origin: center center;
+    }
+
+    .exit-land-btn {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 65;
+      background: rgba(17, 8, 18, 0.9);
+      border: 1px solid var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    .exit-land-btn.show {
+      display: inline-flex;
     }
 
     .link-strip {
@@ -435,16 +467,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
-    }
-
-    .link-strip span {
-      flex: 1;
-      min-width: 120px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     .eps-heading { margin: 14px 0 8px; font-size: 14px; font-weight: 800; }
@@ -485,7 +509,7 @@
         <div class="hero">
           <div class="eyebrow">ZERYX PLAY · MOBILE</div>
           <h1>ZERYX <span>ANIME</span></h1>
-          <p>Extração limpa do player via /api/embed com Legendado/Dublado.</p>
+          <p>Player limpo sem link exposto, corte superior e tela cheia de lado.</p>
           <button class="btn-primary" id="heroCatalogBtn" type="button">▶ Ver Catálogo</button>
         </div>
 
@@ -548,6 +572,8 @@
     </nav>
   </div>
 
+  <button class="exit-land-btn" id="exitLandBtn" type="button" onclick="toggleLandscapeFullscreen()">✕ Sair da tela cheia</button>
+
   <div class="modal-backdrop" id="animeModal" role="dialog" aria-modal="true">
     <div class="sheet">
       <div class="sheet-head">
@@ -586,6 +612,7 @@
     let currentEp = 1;
     let urlCandidates = [];
     let urlIndex = 0;
+    let isLandscapeMode = false;
 
     let catalog = {
       page: 1,
@@ -608,6 +635,7 @@
     const modalContent = document.getElementById("modalContent");
     const topSearch = document.getElementById("topSearch");
     const toastEl = document.getElementById("toast");
+    const exitLandBtn = document.getElementById("exitLandBtn");
 
     function loadStorage(key, fallback) {
       try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -700,6 +728,33 @@
       } catch (_) {
         return "";
       }
+    }
+
+    async function toggleLandscapeFullscreen() {
+      const shell = document.getElementById("playerShell");
+      if (!shell) return;
+
+      isLandscapeMode = !isLandscapeMode;
+      shell.classList.toggle("landscape-rotate", isLandscapeMode);
+      exitLandBtn.classList.toggle("show", isLandscapeMode);
+
+      try {
+        if (isLandscapeMode) {
+          if (shell.requestFullscreen && !document.fullscreenElement) {
+            await shell.requestFullscreen().catch(() => {});
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape").catch(() => {});
+          }
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen().catch(() => {});
+          }
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+        }
+      } catch (_) {}
     }
 
     function getCoverUrl(anime) {
@@ -1120,15 +1175,15 @@
 
     async function renderCurrentEpisodeFrame(malId) {
       const shell = document.getElementById("playerShell");
-      const urlText = document.getElementById("currentUrlLabel");
+      const counterText = document.getElementById("linkCounterLabel");
       if (!shell) return;
 
       const pageUrl = urlCandidates[urlIndex] || "";
       const extracted = await fetchCleanEmbedUrl(pageUrl);
       const targetSrc = extracted || pageUrl;
 
-      if (urlText) {
-        urlText.textContent = `${urlIndex + 1}/${urlCandidates.length} · ${targetSrc}`;
+      if (counterText) {
+        counterText.textContent = `Fonte ${urlIndex + 1}/${urlCandidates.length}`;
       }
 
       if (/\.(mp4|webm|m3u8)(\?.*)?$/i.test(targetSrc)) {
@@ -1185,11 +1240,12 @@
       replayBox.innerHTML = `
         <div class="replay-top">
           <span class="replay-label">Replay · Ep ${epNum} (${currentAudio === "dub" ? "Dublado" : "Legendado"})</span>
-          <div style="display:flex;gap:6px;align-items:center">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
             <div class="audio-switch" role="group" aria-label="Áudio">
               <button type="button" class="${currentAudio === "sub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'sub')">LEG</button>
               <button type="button" class="${currentAudio === "dub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'dub')">DUB</button>
             </div>
+            <button class="btn-secondary" type="button" onclick="toggleLandscapeFullscreen()">⛶ Tela de lado</button>
             <button class="btn-secondary" type="button" onclick="openReplayScreen(${malId}, ${epNum})">↻ Replay</button>
           </div>
         </div>
@@ -1197,7 +1253,7 @@
         <div class="player-shell" id="playerShell"></div>
 
         <div class="link-strip">
-          <span id="currentUrlLabel"></span>
+          <span id="linkCounterLabel"></span>
           <button class="btn-secondary" type="button" onclick="nextLinkCandidate(${malId})">Próximo link ↻</button>
         </div>
 
@@ -1241,6 +1297,7 @@
     }
 
     function closeModal() {
+      if (isLandscapeMode) toggleLandscapeFullscreen();
       animeModal.classList.remove("show");
       modalContent.innerHTML = "";
     }
