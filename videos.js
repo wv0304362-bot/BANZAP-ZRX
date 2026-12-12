@@ -1,50 +1,58 @@
 const ANIMES_ONLINE_BASE = "https://animesonlines.cc";
 
-// Slugs confirmados do site (opcional)
-const ZERYX_SLUGS = {
-  // Exemplo:
-  // 21: { sub: "one-piece", dub: "one-piece-dublado" },
-  // 1535: { sub: "death-note", dub: "death-note-dublado" }
-};
+// Mapeamento exato opcional para animes onde o slug difere do título
+// Exemplo: 1535: { sub: "death-note", dub: "death-note-dublado" }
+const ANIMES_ONLINE_EXACT = {};
 
-// Links diretos de vídeo (.mp4, .m3u8, .webm) por mal_id -> episódio -> { sub, dub } ou string
-const VIDEO_DB = {
-  // Exemplo:
-  // 20: {
-  //   1: {
-  //     sub: "https://exemplo.com/naruto-ep1-leg.mp4",
-  //     dub: "https://exemplo.com/naruto-ep1-dub.mp4"
-  //   }
-  // }
-};
-
-function makeSlug(text) {
-  return String(text || "")
+function toSlug(str) {
+  return String(str || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
+    .replace(/\b(season|temporada|part|cour|tv)\s*\d+\b/gi, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
 
-function getDirectVideoUrl(anime, epNum = 1, audioMode = "sub") {
-  const n = Number(epNum) || 1;
-  const epEntry = VIDEO_DB?.[anime?.mal_id]?.[n];
-  if (!epEntry) return "";
-  if (typeof epEntry === "string") return epEntry;
-  return epEntry[audioMode] || epEntry.sub || epEntry.dub || "";
-}
+function getCandidateSlugs(anime, audioMode = "sub") {
+  const exact = ANIMES_ONLINE_EXACT?.[anime?.mal_id];
+  const titles = [anime?.title_romaji, anime?.title].filter(Boolean);
+  const slugs = [];
 
-function getAnimeSafePageUrl(anime, audioMode = "sub") {
-  const mapped = ZERYX_SLUGS?.[anime?.mal_id];
-  const baseSlug = makeSlug(anime?.title_romaji || anime?.title || "");
-  let slug = baseSlug;
-
-  if (mapped) {
-    slug = audioMode === "dub" ? (mapped.dub || mapped.sub || baseSlug) : (mapped.sub || mapped.dub || baseSlug);
-  } else if (audioMode === "dub" && baseSlug) {
-    slug = `${baseSlug}-dublado`;
+  if (exact) {
+    if (audioMode === "dub" && exact.dub) slugs.push(exact.dub);
+    if (audioMode === "sub" && exact.sub) slugs.push(exact.sub);
+    if (exact.sub) slugs.push(exact.sub);
+    if (exact.dub) slugs.push(exact.dub);
   }
 
-  return slug ? `${ANIMES_ONLINE_BASE}/anime/${slug}/` : ANIMES_ONLINE_BASE;
+  for (const t of titles) {
+    const clean = toSlug(t);
+    const shortTitle = toSlug(String(t).split(/[:\-–—(]/)[0]);
+    for (const base of [clean, shortTitle]) {
+      if (!base) continue;
+      if (audioMode === "dub") {
+        slugs.push(`${base}-dublado`);
+        slugs.push(base);
+      } else {
+        slugs.push(base);
+        slugs.push(`${base}-legendado`);
+        slugs.push(`${base}-dublado`);
+      }
+    }
+  }
+
+  return [...new Set(slugs.filter(Boolean))];
+}
+
+function buildEpisodeUrlList(anime, epNum = 1, audioMode = "sub") {
+  const n = Number(epNum) || 1;
+  const slugs = getCandidateSlugs(anime, audioMode);
+  const urls = [];
+
+  for (const slug of slugs) {
+    urls.push(`${ANIMES_ONLINE_BASE}/episodio/${slug}-episodio-${n}/`);
+  }
+
+  return [...new Set(urls)];
 }
