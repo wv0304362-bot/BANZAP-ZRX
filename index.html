@@ -83,9 +83,7 @@
       gap: 6px;
     }
 
-    .brand .gate, .brand span {
-      color: var(--accent);
-    }
+    .brand .gate, .brand span { color: var(--accent); }
 
     .search-box {
       flex: 1;
@@ -98,9 +96,7 @@
       outline: none;
     }
 
-    .search-box:focus {
-      border-color: var(--accent);
-    }
+    .search-box:focus { border-color: var(--accent); }
 
     .profile-pill {
       width: 36px;
@@ -114,9 +110,7 @@
       flex-shrink: 0;
     }
 
-    main {
-      padding: 14px;
-    }
+    main { padding: 14px; }
 
     .hero {
       border: 1px solid var(--line);
@@ -128,31 +122,10 @@
       margin-bottom: 18px;
     }
 
-    .eyebrow {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--accent);
-      text-transform: uppercase;
-    }
-
-    .hero h1 {
-      margin: 6px 0;
-      font-size: 30px;
-      line-height: 1.05;
-      font-weight: 900;
-      letter-spacing: -0.5px;
-    }
-
-    .hero h1 span {
-      color: var(--accent);
-    }
-
-    .hero p {
-      margin: 0 0 14px;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; }
+    .hero h1 { margin: 6px 0; font-size: 30px; line-height: 1.05; font-weight: 900; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
 
     .btn-primary {
       background: linear-gradient(90deg, var(--accent), var(--crimson-dark));
@@ -165,7 +138,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35);
+      text-decoration: none;
     }
 
     .btn-secondary {
@@ -180,6 +153,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      text-decoration: none;
     }
 
     .section { margin-bottom: 22px; }
@@ -199,13 +173,7 @@
       flex-direction: column;
     }
 
-    .cover-wrap {
-      position: relative;
-      aspect-ratio: 2 / 3;
-      background: var(--surface-2);
-      overflow: hidden;
-    }
-
+    .cover-wrap { position: relative; aspect-ratio: 2 / 3; background: var(--surface-2); overflow: hidden; }
     .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .badge {
@@ -423,49 +391,96 @@
       color: #fff;
     }
 
-    .replay-box {
-      margin-top: 8px;
+    /* ZERYX PLAY NATIVO */
+    .zeryx-player-box {
+      background: #08040b;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
     }
 
-    .replay-top {
+    .zeryx-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050207;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .zeryx-screen video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #000;
+    }
+
+    .zeryx-poster-layer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 16px;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(180deg, rgba(7, 4, 9, 0.55), rgba(7, 4, 9, 0.88));
+    }
+
+    .zeryx-big-play {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--crimson-dark));
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 28px rgba(255, 42, 85, 0.55);
+    }
+
+    .zeryx-controls {
+      padding: 10px 12px 12px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+    }
+
+    .seek-bar {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .ctrl-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
       flex-wrap: wrap;
+      font-size: 12px;
     }
 
-    .replay-label {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--accent);
+    .ctrl-left, .ctrl-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    /* Quadro focado no player */
-    .video-frame {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
-      border-radius: 14px;
-      overflow: hidden;
+    .ctrl-btn {
+      background: var(--surface);
       border: 1px solid var(--line);
-      position: relative;
-    }
-
-    .video-frame video {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-    }
-
-    .video-frame iframe {
-      width: 100%;
-      height: calc(100% + 72px);
-      margin-top: -72px;
-      border: 0;
-      display: block;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 800;
     }
 
     .eps-heading { margin: 14px 0 8px; font-size: 14px; font-weight: 800; }
@@ -504,9 +519,9 @@
     <main>
       <section id="page-home">
         <div class="hero">
-          <div class="eyebrow">ZERYX STREAM · MOBILE</div>
+          <div class="eyebrow">ZERYX PLAY · MOBILE</div>
           <h1>ZERYX <span>ANIME</span></h1>
-          <p>Capas em HD, Legendado/Dublado e episódios no celular.</p>
+          <p>Player próprio da ZERYX com Legendado/Dublado e episódios sem erro 404.</p>
           <button class="btn-primary" id="heroCatalogBtn" type="button">▶ Ver Catálogo</button>
         </div>
 
@@ -603,6 +618,7 @@
     let currentAnime = null;
     let currentAudio = "sub";
     let currentEp = 1;
+    let hlsInstance = null;
 
     let catalog = {
       page: 1,
@@ -649,8 +665,15 @@
       window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2000);
     }
 
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
     function getAudioAvailability(anime) {
-      const entry = (typeof ANIMES_ONLINE_MAP === "object" && ANIMES_ONLINE_MAP) ? ANIMES_ONLINE_MAP[anime.mal_id] : null;
+      const entry = (typeof ZERYX_SLUGS === "object" && ZERYX_SLUGS) ? ZERYX_SLUGS[anime.mal_id] : null;
       if (entry?.dub) return { code: "LEG / DUB", label: "LEG / DUB", css: "dub" };
       const dubHint = /naruto|one piece|dragon ball|demon slayer|jujutsu|attack on titan|sword art|tokyo ghoul|my hero|spy x family|chainsaw|bleach|hunter x hunter|solo leveling|black clover/i.test(anime.title || "");
       return dubHint
@@ -1037,7 +1060,7 @@
             <span class="badge">${esc(audioInfo.label)}</span>
             <img class="bg-poster" src="${esc(cover || fb)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
             <img class="front-poster" src="${esc(cover || fb)}" alt="${esc(anime.title)}" onerror="this.onerror=null;this.src='${fb}'">
-            <button class="play-overlay-btn" id="startReplayBtn" type="button" onclick="openReplayScreen(${anime.mal_id}, 1)">
+            <button class="play-overlay-btn" id="startReplayBtn" type="button" onclick="openZeryxPlay(${anime.mal_id}, 1)">
               ▶ Play
             </button>
           </div>
@@ -1065,16 +1088,16 @@
 
     function setAudioMode(malId, mode) {
       currentAudio = mode;
-      openReplayScreen(malId, currentEp);
+      openZeryxPlay(malId, currentEp);
     }
 
-    async function openReplayScreen(malId, epNum = 1) {
+    function openZeryxPlay(malId, epNum = 1) {
       const anime = cache[malId] || currentAnime;
       if (!anime) return;
       currentAnime = anime;
       currentEp = epNum;
 
-      // Modo "Só Play" automático: oculta capa/sinopse para focar no player
+      // Só o nosso Play: esconde capa e sinopse automaticamente
       const coverBlock = document.getElementById("coverInfoBlock");
       if (coverBlock) coverBlock.classList.add("hidden");
 
@@ -1083,51 +1106,162 @@
 
       const totalEps = anime.episodes || 12;
       const maxEps = Math.min(totalEps, 100);
+      const videoUrl = typeof getDirectVideoUrl === "function"
+        ? getDirectVideoUrl(anime, epNum, currentAudio)
+        : "";
+      const safePageUrl = typeof getAnimeSafePageUrl === "function"
+        ? getAnimeSafePageUrl(anime, currentAudio)
+        : "https://animesonlines.cc";
+      const cover = getCoverUrl(anime) || fallbackCover(anime.title);
 
       let epButtons = "";
       for (let i = 1; i <= maxEps; i++) {
         epButtons += `
-          <button class="ep-btn ${i === epNum ? "active" : ""}" type="button" onclick="openReplayScreen(${malId}, ${i})">
+          <button class="ep-btn ${i === epNum ? "active" : ""}" type="button" onclick="openZeryxPlay(${malId}, ${i})">
             Ep ${i}
           </button>
         `;
       }
 
       replayBox.innerHTML = `
-        <div class="replay-box">
-          <div class="replay-top">
-            <span class="replay-label">Replay · Ep ${epNum} (${currentAudio === "dub" ? "Dublado" : "Legendado"})</span>
-            <div style="display:flex;gap:6px;align-items:center">
-              <div class="audio-switch" role="group" aria-label="Áudio">
-                <button type="button" class="${currentAudio === "sub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'sub')">LEG</button>
-                <button type="button" class="${currentAudio === "dub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'dub')">DUB</button>
-              </div>
-              <button class="btn-secondary" type="button" onclick="openReplayScreen(${malId}, ${epNum})">↻ Replay</button>
+        <div class="replay-top">
+          <span class="replay-label">ZERYX PLAY · Ep ${epNum} (${currentAudio === "dub" ? "Dublado" : "Legendado"})</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <div class="audio-switch" role="group" aria-label="Áudio">
+              <button type="button" class="${currentAudio === "sub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'sub')">LEG</button>
+              <button type="button" class="${currentAudio === "dub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'dub')">DUB</button>
+            </div>
+            <button class="btn-secondary" type="button" id="btnReplayEp">↻ Replay</button>
+          </div>
+        </div>
+
+        <div class="zeryx-player-box">
+          <div class="zeryx-screen" id="zeryxScreen">
+            <video id="zeryxVideo" playsinline preload="metadata" poster="${esc(cover)}"></video>
+            <div class="zeryx-poster-layer" id="zeryxPosterLayer">
+              <button class="zeryx-big-play" type="button" id="zeryxCenterPlay" title="Play">▶</button>
+              <div style="font-size:12px;font-weight:800">${esc(anime.title)} · Ep ${epNum}</div>
+              ${!videoUrl ? `
+                <div class="muted" style="max-width:340px">
+                  Sem link direto no videos.js para este episódio (evita erro 404).
+                </div>
+                <a class="btn-secondary" href="${esc(safePageUrl)}" target="_blank" rel="noopener noreferrer">
+                  Abrir página do anime sem 404 ↗
+                </a>
+              ` : ""}
             </div>
           </div>
 
-          <div class="video-frame" id="videoFrame">
-            <div style="height:100%;display:grid;place-items:center" class="muted">Carregando link...</div>
+          <div class="zeryx-controls">
+            <input class="seek-bar" id="zeryxSeek" type="range" min="0" max="100" value="0" step="0.1">
+            <div class="ctrl-row">
+              <div class="ctrl-left">
+                <button class="ctrl-btn" type="button" id="zeryxPlayToggle">▶ Play</button>
+                <span class="muted" id="zeryxTime">0:00 / 0:00</span>
+              </div>
+              <div class="ctrl-right">
+                <button class="ctrl-btn" type="button" id="zeryxSpeed">1x</button>
+                <button class="ctrl-btn" type="button" id="zeryxFs">⛶</button>
+              </div>
+            </div>
           </div>
-
-          <div class="eps-heading">Episódios (${totalEps})</div>
-          <div class="eps-grid">${epButtons}</div>
         </div>
+
+        <div class="eps-heading">Episódios (${totalEps})</div>
+        <div class="eps-grid">${epButtons}</div>
       `;
 
-      const epUrl = typeof resolveWorkingEpisodeUrl === "function"
-        ? await resolveWorkingEpisodeUrl(anime, epNum, currentAudio)
-        : `https://animesonlines.cc/episodio/${String(anime.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-episodio-${epNum}/`;
+      setupNativeZeryxPlayer(videoUrl);
+    }
 
-      const frame = document.getElementById("videoFrame");
-      if (!frame) return;
+    function setupNativeZeryxPlayer(videoUrl) {
+      const video = document.getElementById("zeryxVideo");
+      const layer = document.getElementById("zeryxPosterLayer");
+      const centerPlay = document.getElementById("zeryxCenterPlay");
+      const toggleBtn = document.getElementById("zeryxPlayToggle");
+      const replayBtn = document.getElementById("btnReplayEp");
+      const seek = document.getElementById("zeryxSeek");
+      const timeLabel = document.getElementById("zeryxTime");
+      const speedBtn = document.getElementById("zeryxSpeed");
+      const fsBtn = document.getElementById("zeryxFs");
+      const screen = document.getElementById("zeryxScreen");
 
-      const isDirect = /\.(mp4|webm|m3u8)(\?.*)?$/i.test(epUrl);
-      frame.innerHTML = isDirect
-        ? `<video controls autoplay playsinline src="${esc(epUrl)}"></video>`
-        : `<iframe src="${esc(epUrl)}" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe>`;
+      if (!video) return;
 
-      replayBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (videoUrl) {
+        video.src = videoUrl;
+      }
+
+      function syncPlayUi() {
+        const playing = !video.paused && !video.ended;
+        toggleBtn.textContent = playing ? "❚❚ Pause" : "▶ Play";
+        if (playing) layer.classList.add("hidden");
+      }
+
+      function playNow() {
+        if (!videoUrl) {
+          showToast("Adicione o link direto no videos.js");
+          return;
+        }
+        layer.classList.add("hidden");
+        video.play().then(syncPlayUi).catch(() => {
+          layer.classList.remove("hidden");
+          showToast("Toque novamente para reproduzir");
+        });
+      }
+
+      centerPlay.onclick = playNow;
+      toggleBtn.onclick = () => {
+        if (!videoUrl) {
+          showToast("Sem link direto no videos.js");
+          return;
+        }
+        if (video.paused) {
+          playNow();
+        } else {
+          video.pause();
+          syncPlayUi();
+        }
+      };
+
+      replayBtn.onclick = () => {
+        if (!videoUrl) {
+          showToast("Sem link direto no videos.js");
+          return;
+        }
+        video.currentTime = 0;
+        playNow();
+      };
+
+      video.addEventListener("timeupdate", () => {
+        if (!video.duration) return;
+        seek.value = (video.currentTime / video.duration) * 100;
+        timeLabel.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+      });
+
+      seek.addEventListener("input", () => {
+        if (!video.duration) return;
+        video.currentTime = (Number(seek.value) / 100) * video.duration;
+      });
+
+      video.addEventListener("ended", () => {
+        layer.classList.remove("hidden");
+        syncPlayUi();
+      });
+
+      const speeds = [1, 1.25, 1.5, 2];
+      let sIdx = 0;
+      speedBtn.onclick = () => {
+        sIdx = (sIdx + 1) % speeds.length;
+        video.playbackRate = speeds[sIdx];
+        speedBtn.textContent = `${speeds[sIdx]}x`;
+      };
+
+      fsBtn.onclick = () => {
+        const el = screen || video;
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      };
     }
 
     function toggleFavorite(malId) {
@@ -1162,6 +1296,8 @@
     }
 
     function closeModal() {
+      const v = document.getElementById("zeryxVideo");
+      if (v) v.pause();
       animeModal.classList.remove("show");
       modalContent.innerHTML = "";
     }
