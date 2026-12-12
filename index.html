@@ -429,35 +429,6 @@
       display: block;
     }
 
-    .save-box {
-      margin-top: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px;
-      display: grid;
-      gap: 8px;
-    }
-
-    .save-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .save-input {
-      flex: 1;
-      min-width: 0;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 12px;
-      outline: none;
-    }
-
-    .save-input:focus { border-color: var(--accent); }
-
     .link-strip {
       margin-top: 8px;
       display: flex;
@@ -514,7 +485,7 @@
         <div class="hero">
           <div class="eyebrow">ZERYX PLAY · MOBILE</div>
           <h1>ZERYX <span>ANIME</span></h1>
-          <p>Baixa e exibe no nosso Play com Legendado/Dublado e sem propaganda.</p>
+          <p>Download automático no aparelho e exibição direta no nosso Play.</p>
           <button class="btn-primary" id="heroCatalogBtn" type="button">▶ Ver Catálogo</button>
         </div>
 
@@ -608,7 +579,6 @@
 
     let favs = loadStorage("zeryx_favs", []);
     let hist = loadStorage("zeryx_hist", []);
-    let savedLinks = loadStorage("zeryx_saved_links", {});
     let cache = {};
     let currentAnime = null;
     let currentAudio = "sub";
@@ -648,7 +618,6 @@
     function saveStorage() {
       localStorage.setItem("zeryx_favs", JSON.stringify(favs));
       localStorage.setItem("zeryx_hist", JSON.stringify(hist));
-      localStorage.setItem("zeryx_saved_links", JSON.stringify(savedLinks));
     }
 
     function openVideoDb() {
@@ -698,10 +667,13 @@
       }
     }
 
-    async function downloadAndSaveDirectVideo(videoUrl, key) {
+    async function autoDownloadVideo(videoUrl, key) {
       const res = await fetch(videoUrl);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const blob = await res.blob();
+      if (!blob.type || blob.type.includes("text/html")) {
+        throw new Error("Não é arquivo de vídeo direto");
+      }
       await saveEpisodeBlob(key, blob);
       return blob;
     }
@@ -741,20 +713,14 @@
         : { code: "LEG", label: "LEGENDADO", css: "sub" };
     }
 
-    function getConfiguredDirectVideo(anime, epNum, audioMode) {
-      const key = episodeStorageKey(anime.mal_id, epNum, audioMode);
-      if (savedLinks[key]) return savedLinks[key];
-      if (typeof getDirectVideoFromDb === "function") {
-        const fromDb = getDirectVideoFromDb(anime, epNum, audioMode);
-        if (fromDb) return fromDb;
-      }
-      return "";
-    }
-
     function buildEpisodeCandidates(anime, epNum = 1, audioMode = "sub") {
       const n = Number(epNum) || 1;
-      const direct = getConfiguredDirectVideo(anime, n, audioMode);
-      const urls = direct ? [direct] : [];
+      const urls = [];
+
+      if (typeof getDirectVideoFromDb === "function") {
+        const direct = getDirectVideoFromDb(anime, n, audioMode);
+        if (direct) urls.push(direct);
+      }
 
       if (typeof buildEpisodeUrlList === "function") {
         urls.push(...buildEpisodeUrlList(anime, n, audioMode));
@@ -1197,29 +1163,6 @@
       renderCurrentEpisodeFrame(malId);
     }
 
-    async function saveAndPlayDirectLink(malId, epNum, audioMode) {
-      const input = document.getElementById("directVideoInput");
-      const rawUrl = (input?.value || "").trim();
-      if (!rawUrl) {
-        showToast("Cole o link direto do vídeo (.mp4 / .m3u8)");
-        return;
-      }
-
-      const key = episodeStorageKey(malId, epNum, audioMode);
-      savedLinks[key] = rawUrl;
-      saveStorage();
-
-      showToast("Baixando e salvando no nosso Play...");
-      try {
-        await downloadAndSaveDirectVideo(rawUrl, key);
-        showToast("Salvo no ZERYX Play!");
-      } catch (_) {
-        showToast("Link salvo para tocar no nosso Play");
-      }
-
-      openReplayScreen(malId, epNum);
-    }
-
     async function renderCurrentEpisodeFrame(malId) {
       const anime = cache[malId] || currentAnime;
       const shell = document.getElementById("playerShell");
@@ -1239,19 +1182,25 @@
         if (cachedBlob) {
           activeBlobUrl = URL.createObjectURL(cachedBlob);
           shell.innerHTML = `<video controls autoplay playsinline src="${esc(activeBlobUrl)}"></video>`;
-          if (urlText) urlText.textContent = `SALVO · ${anime.title} Ep ${currentEp} (${currentAudio.toUpperCase()})`;
+          if (urlText) urlText.textContent = `BAIXADO · ${anime.title} Ep ${currentEp} (${currentAudio.toUpperCase()})`;
           return;
         }
       } catch (_) {}
 
       const isDirectVideo = /\.(mp4|webm|m3u8)(\?.*)?$/i.test(url);
       if (isDirectVideo) {
-        shell.innerHTML = `<video controls autoplay playsinline src="${esc(url)}"></video>`;
+        showToast("Baixando episódio automaticamente...");
         try {
-          await downloadAndSaveDirectVideo(url, epKey);
-          showToast("Episódio salvo automaticamente no Play");
-        } catch (_) {}
-        return;
+          const downloadedBlob = await autoDownloadVideo(url, epKey);
+          activeBlobUrl = URL.createObjectURL(downloadedBlob);
+          shell.innerHTML = `<video controls autoplay playsinline src="${esc(activeBlobUrl)}"></video>`;
+          if (urlText) urlText.textContent = `BAIXADO · ${anime.title} Ep ${currentEp} (${currentAudio.toUpperCase()})`;
+          showToast("Salvo e pronto no nosso Play!");
+          return;
+        } catch (_) {
+          shell.innerHTML = `<video controls autoplay playsinline src="${esc(url)}"></video>`;
+          return;
+        }
       }
 
       shell.innerHTML = `
@@ -1290,7 +1239,6 @@
 
       const totalEps = anime.episodes || 12;
       const maxEps = Math.min(totalEps, 100);
-      const existingDirect = getConfiguredDirectVideo(anime, epNum, currentAudio);
 
       let epButtons = "";
       for (let i = 1; i <= maxEps; i++) {
@@ -1318,14 +1266,6 @@
         <div class="link-strip">
           <span id="currentUrlLabel"></span>
           <button class="btn-secondary" type="button" onclick="nextLinkCandidate(${malId})">Próximo link ↻</button>
-        </div>
-
-        <div class="save-box">
-          <div class="muted">Salvar link direto do episódio para abrir direto no nosso Play:</div>
-          <div class="save-row">
-            <input class="save-input" id="directVideoInput" type="url" placeholder="Cole link direto (.mp4 / .m3u8)..." value="${esc(existingDirect)}">
-            <button class="btn-primary" type="button" onclick="saveAndPlayDirectLink(${malId}, ${epNum}, '${currentAudio}')">Salvar & Play</button>
-          </div>
         </div>
 
         <div class="eps-heading">Episódios (${totalEps})</div>
