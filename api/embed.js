@@ -30,8 +30,8 @@ export default async function handler(req, res) {
       .map(m => m[1])
       .filter(src => src && !/google|facebook|twitter|doubleclick|googletagmanager|analytics|ads/i.test(src));
 
-    const playerUrlMatch = html.match(/https?:\/\/[^\s"'<>]+(?:embed|player|stream|video)[^\s"'<>]*/i);
     const mediaMatch = html.match(/https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)(?:\?[^\s"'<>]*)?/i);
+    const playerUrlMatch = html.match(/https?:\/\/[^\s"'<>]+(?:embed|player|stream|video)[^\s"'<>]*/i);
 
     const embedUrl = candidateIframes[0] || (mediaMatch ? mediaMatch[0] : "") || (playerUrlMatch ? playerUrlMatch[0] : "");
     return res.status(200).json({ embedUrl });
