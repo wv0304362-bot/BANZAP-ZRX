@@ -1,88 +1,50 @@
 const ANIMES_ONLINE_BASE = "https://animesonlines.cc";
 
-const ANIMES_ONLINE_MAP = {
-  // Opcional: mapeamento exato por mal_id
-  // 34572: { sub: "black-clover", dub: "black-clover-dublado" },
-  // 11757: { sub: "sword-art-online", dub: "sword-art-online-dublado" }
+// Slugs confirmados do site (opcional)
+const ZERYX_SLUGS = {
+  // Exemplo:
+  // 21: { sub: "one-piece", dub: "one-piece-dublado" },
+  // 1535: { sub: "death-note", dub: "death-note-dublado" }
 };
 
-function cleanSlug(text) {
+// Links diretos de vídeo (.mp4, .m3u8, .webm) por mal_id -> episódio -> { sub, dub } ou string
+const VIDEO_DB = {
+  // Exemplo:
+  // 20: {
+  //   1: {
+  //     sub: "https://exemplo.com/naruto-ep1-leg.mp4",
+  //     dub: "https://exemplo.com/naruto-ep1-dub.mp4"
+  //   }
+  // }
+};
+
+function makeSlug(text) {
   return String(text || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/\b(season|temporada|part|cour)\s*\d+\b/gi, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
 
-function getSlugCandidates(anime, audioMode = "sub") {
-  const mapped = anime && ANIMES_ONLINE_MAP[anime.mal_id];
-  const titles = [anime?.title, anime?.title_romaji].filter(Boolean);
-  const rawSlugs = [];
+function getDirectVideoUrl(anime, epNum = 1, audioMode = "sub") {
+  const n = Number(epNum) || 1;
+  const epEntry = VIDEO_DB?.[anime?.mal_id]?.[n];
+  if (!epEntry) return "";
+  if (typeof epEntry === "string") return epEntry;
+  return epEntry[audioMode] || epEntry.sub || epEntry.dub || "";
+}
+
+function getAnimeSafePageUrl(anime, audioMode = "sub") {
+  const mapped = ZERYX_SLUGS?.[anime?.mal_id];
+  const baseSlug = makeSlug(anime?.title_romaji || anime?.title || "");
+  let slug = baseSlug;
 
   if (mapped) {
-    if (audioMode === "dub" && mapped.dub) rawSlugs.push(mapped.dub);
-    if (audioMode === "sub" && mapped.sub) rawSlugs.push(mapped.sub);
-    if (mapped.sub) rawSlugs.push(mapped.sub);
-    if (mapped.dub) rawSlugs.push(mapped.dub);
+    slug = audioMode === "dub" ? (mapped.dub || mapped.sub || baseSlug) : (mapped.sub || mapped.dub || baseSlug);
+  } else if (audioMode === "dub" && baseSlug) {
+    slug = `${baseSlug}-dublado`;
   }
 
-  for (const t of titles) {
-    const full = cleanSlug(t);
-    const noSeason = cleanSlug(String(t).replace(/[:\-–—].*$/, ""));
-    for (const base of [full, noSeason]) {
-      if (!base) continue;
-      if (audioMode === "dub") {
-        rawSlugs.push(`${base}-dublado`);
-        rawSlugs.push(base);
-      } else {
-        rawSlugs.push(base);
-        rawSlugs.push(`${base}-legendado`);
-        rawSlugs.push(`${base}-dublado`);
-      }
-    }
-  }
-
-  return [...new Set(rawSlugs.filter(Boolean))];
-}
-
-function getCandidateEpisodeUrls(anime, epNum = 1, audioMode = "sub") {
-  const n = Number(epNum) || 1;
-  const urls = [];
-
-  if (typeof VIDEO_DB === "object" && VIDEO_DB && VIDEO_DB[anime.mal_id]?.[n]) {
-    const entry = VIDEO_DB[anime.mal_id][n];
-    if (typeof entry === "string") urls.push(entry);
-    else if (entry[audioMode]) urls.push(entry[audioMode]);
-    else if (entry.sub) urls.push(entry.sub);
-  }
-
-  const slugs = getSlugCandidates(anime, audioMode);
-  for (const slug of slugs) {
-    urls.push(`${ANIMES_ONLINE_BASE}/episodio/${slug}-episodio-${n}/`);
-  }
-  for (const slug of slugs) {
-    urls.push(`${ANIMES_ONLINE_BASE}/anime/${slug}/#anime-episodes`);
-  }
-
-  return [...new Set(urls)];
-}
-
-async function resolveWorkingEpisodeUrl(anime, epNum = 1, audioMode = "sub") {
-  const candidates = getCandidateEpisodeUrls(anime, epNum, audioMode);
-  for (const url of candidates) {
-    if (/\.(mp4|webm|m3u8)(\?.*)?$/i.test(url)) return url;
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2200);
-      const res = await fetch(url, { method: "HEAD", mode: "cors", signal: controller.signal });
-      clearTimeout(timer);
-      if (res.ok) return url;
-    } catch (_) {
-      // Se o servidor bloquear HEAD/CORS, retorna a primeira candidata principal
-      return candidates[0];
-    }
-  }
-  return candidates[0] || "";
+  return slug ? `${ANIMES_ONLINE_BASE}/anime/${slug}/` : ANIMES_ONLINE_BASE;
 }
