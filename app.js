@@ -1,6 +1,6 @@
-const API_BASE = "https://api.jikan.moe/v4";
+const JIKAN_API = "https://api.jikan.moe/v4";
+const ANILIST_API = "https://graphql.anilist.co";
 
-// Gêneros oficiais da API Jikan (MyAnimeList)
 const CATEGORIES = [
   { id: 1, name: "Ação", icon: "🥷" },
   { id: 2, name: "Aventura", icon: "🚀" },
@@ -12,11 +12,10 @@ const CATEGORIES = [
   { id: 30, name: "Esportes", icon: "⚽" }
 ];
 
-// Estado da aplicação
 let favs = read("np_favs", []);
 let hist = read("np_hist", []);
 let isPremium = read("np_premium", false);
-let animeCache = {}; // Guarda detalhes para não repetir requisições
+let animeCache = {};
 let catalogState = {
   page: 1,
   query: "",
@@ -27,7 +26,6 @@ let catalogState = {
   items: []
 };
 
-// Elementos DOM
 const elHome = document.getElementById("home");
 const elOther = document.getElementById("other");
 const elFeatured = document.getElementById("featured");
@@ -57,21 +55,78 @@ function esc(s) {
   }[c]));
 }
 
-// Requisição com fila simples para respeitar o limite de 3 req/seg da Jikan API
-let lastReqTime = 0;
-async function apiFetch(endpoint) {
-  const now = Date.now();
-  const wait = Math.max(0, 380 - (now - lastReqTime));
-  if (wait > 0) await new Promise(r => setTimeout(r, wait));
-  lastReqTime = Date.now();
+// Busca na Jikan com retentativa automática se der erro 429 (rate limit)
+async function apiFetch(endpoint, retries = 3) {
+  for (let attempt = 0; attempt < retries; attempt++) {
+    try {
+      const res = await fetch(`${JIKAN_API}${endpoint}`);
+      if (res.status === 429) {
+        await new Promise(r => setTimeout(r, 1100 * (attempt + 1)));
+        continue;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      if (attempt === retries - 1) throw err;
+      await new Promise(r => setTimeout(r, 800));
+    }
+  }
+}
 
-  const res = await fetch(`${API_BASE}${endpoint}`);
-  if (!res.ok) throw new Error(`Erro na API: ${res.status}`);
-  return res.json();
+// Fallback via AniList GraphQL caso a Jikan esteja fora do ar no momento
+async function fetchAniListFallback(page = 1, perPage = 24, search = "") {
+  const query = `
+    query ($page: Int, $perPage: Int, $search: String) {
+      Page(page: $page, perPage: $perPage) {
+        pageInfo { hasNextPage total }
+        media(type: ANIME, sort: POPULARITY_DESC, search: $search, isAdult: false) {
+          idMal
+          title { romaji english }
+          coverImage { extraLarge large }
+          genres
+          episodes
+          averageScore
+          description(asHtml: false)
+          seasonYear
+        }
+      }
+    }`;
+  const variables = { page, perPage };
+  if (search) variables.search = search;
+
+  const res = await fetch(ANILIST_API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query, variables })
+  });
+  const json = await res.json();
+  const pageData = json?.data?.Page;
+  return {
+    data: (pageData?.media || []).map(m => ({
+      mal_id: m.idMal || Math.floor(Math.random() * 900000),
+      title: m.title.english || m.title.romaji,
+      images: { jpg: { large_image_url: m.coverImage.extraLarge || m.coverImage.large, small_image_url: m.coverImage.large } },
+      genres: (m.genres || []).map(name => ({ name })),
+      episodes: m.episodes,
+      score: m.averageScore ? (m.averageScore / 10).toFixed(1) : "N/A",
+      synopsis: m.description || "Sem sinopse.",
+      year: m.seasonYear
+    })),
+    pagination: {
+      has_next_page: pageData?.pageInfo?.hasNextPage || false,
+      items: { total: pageData?.pageInfo?.total || 10000 }
+    }
+  };
 }
 
 function getCover(a) {
-  return a.images?.webp?.large_image_url || a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || "";
+  return (
+    a.images?.jpg?.large_image_url ||
+    a.images?.webp?.large_image_url ||
+    a.images?.jpg?.image_url ||
+    a.images?.webp?.image_url ||
+    ""
+  );
 }
 
 function cardHTML(a, badgeText = "") {
@@ -84,7 +139,8 @@ function cardHTML(a, badgeText = "") {
     <article class="card" onclick="openAnime(${a.mal_id})">
       <div class="poster">
         ${badgeText ? `<small>${esc(badgeText)}</small>` : `<small>${esc(epsCount)}</small>`}
-        <img src="${esc(img)}" alt="${esc(a.title)}" loading="lazy">
+        <img src="${esc(img)}" alt="${esc(a.title)}" referrerpolicy="no-referrer" loading="lazy"
+             onerror="this.src='https://placehold.co/300x450/1b112c/ff287b?text=${encodeURIComponent(a.title.slice(0, 12))}'">
       </div>
       <div class="info">
         <b title="${esc(a.title)}">${esc(a.title)}</b>
@@ -102,7 +158,7 @@ function skeletonCards(count = 6) {
     </article>`).join("");
 }
 
-// Carrega a página inicial com dados reais da API
+// Tela inicial otimizada: carrega tudo rapidamente sem estourar o limite da API
 async function initHome() {
   elCats.innerHTML = CATEGORIES.map(c =>
     `<button class="cat" onclick="openGenre(${c.id})"><span>${c.icon}</span>${c.name}</button>`
@@ -113,54 +169,62 @@ async function initHome() {
   elRanking.innerHTML = `<p class="muted">Carregando ranking...</p>`;
 
   try {
-    // 1. Populares / Destaques
-    const topPop = await apiFetch("/top/anime?filter=bypopularity&limit=6");
-    elFeatured.innerHTML = (topPop.data || []).map(a => cardHTML(a)).join("");
+    // 1ª chamada única traz 24 animes (preenche Destaques + Top 10 sem fazer 2 requisições)
+    let topRes;
+    try {
+      topRes = await apiFetch("/top/anime?filter=bypopularity&limit=18");
+    } catch (e) {
+      topRes = await fetchAniListFallback(1, 18);
+    }
 
-    // 2. Lançamentos da Temporada Atual
-    const airing = await apiFetch("/seasons/now?limit=6");
-    elNew.innerHTML = (airing.data || []).map(a => cardHTML(a, "NOVO")).join("");
+    const list = topRes.data || [];
+    elFeatured.innerHTML = list.slice(0, 6).map(a => cardHTML(a)).join("");
+    elNew.innerHTML = list.slice(6, 12).map(a => cardHTML(a, "POPULAR")).join("");
 
-    // 3. Top 10 da Semana (Mais bem avaliados)
-    const topScore = await apiFetch("/top/anime?limit=10");
-    elRanking.innerHTML = (topScore.data || []).map((a, i) => {
+    // Top 10 da Semana usando os 10 mais bem avaliados da lista
+    const top10 = list
+      .slice()
+      .sort((a, b) => (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0))
+      .slice(0, 10);
+
+    elRanking.innerHTML = top10.map((a, i) => {
       animeCache[a.mal_id] = a;
+      const thumb = a.images?.jpg?.small_image_url || getCover(a);
       return `
         <div class="rankrow" onclick="openAnime(${a.mal_id})">
           <b class="num">${i + 1}</b>
-          <img src="${esc(a.images?.jpg?.small_image_url || "")}" alt="">
+          <img src="${esc(thumb)}" referrerpolicy="no-referrer" alt="">
           <span>${esc(a.title)}</span>
         </div>`;
     }).join("");
+
+    // Atualiza "Temporada Atual" em segundo plano após 1 segundo
+    setTimeout(async () => {
+      try {
+        const airing = await apiFetch("/seasons/now?limit=6");
+        if (airing?.data?.length) {
+          elNew.innerHTML = airing.data.map(a => cardHTML(a, "NOVO")).join("");
+        }
+      } catch (e) { /* Mantém os populares já carregados */ }
+    }, 1200);
+
   } catch (err) {
-    toast("Falha ao conectar com a API de animes. Tente recarregar.");
+    elFeatured.innerHTML = `<p class="muted wide">Não foi possível carregar os animes. <button class="see" onclick="initHome()">Tentar novamente</button></p>`;
+    elNew.innerHTML = "";
+    elRanking.innerHTML = "";
   }
 }
 
-// Navegação entre abas
 function go(page) {
   document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
   elHome.classList.toggle("hidden", page !== "home");
   elOther.classList.toggle("hidden", page === "home");
 
   if (page === "home") return;
+  if (page === "favorites") return renderSavedList("♥ Meus Favoritos", favs);
+  if (page === "history") return renderSavedList("◷ Histórico de Visualização", hist, true);
+  if (page === "genres") return renderCatalogView("◆ Explore por Gênero", true);
 
-  if (page === "favorites") {
-    renderSavedList("♥ Meus Favoritos", favs);
-    return;
-  }
-
-  if (page === "history") {
-    renderSavedList("◷ Histórico de Visualização", hist, true);
-    return;
-  }
-
-  if (page === "genres") {
-    renderCatalogView("◆ Explore por Gênero", true);
-    return;
-  }
-
-  // Catálogo Completo (Todos os animes da API)
   renderCatalogView("▦ Catálogo Completo de Animes", false);
 }
 
@@ -209,7 +273,7 @@ function renderCatalogView(title, showGenreGrid) {
     debounceTimer = setTimeout(() => {
       catalogState.query = e.target.value.trim();
       loadCatalogPage(true);
-    }, 450);
+    }, 500);
   };
 
   document.getElementById("catGenre").onchange = e => {
@@ -244,17 +308,23 @@ async function loadCatalogPage(reset = false) {
   }
 
   try {
-    const params = new URLSearchParams({
-      page: catalogState.page,
-      limit: 24,
-      sfw: "true",
-      order_by: catalogState.orderBy,
-      sort: catalogState.orderBy === "title" ? "asc" : "desc"
-    });
-    if (catalogState.query) params.set("q", catalogState.query);
-    if (catalogState.genreId) params.set("genres", catalogState.genreId);
+    let res;
+    try {
+      const params = new URLSearchParams({
+        page: catalogState.page,
+        limit: 24,
+        sfw: "true",
+        order_by: catalogState.orderBy,
+        sort: catalogState.orderBy === "title" ? "asc" : "desc"
+      });
+      if (catalogState.query) params.set("q", catalogState.query);
+      if (catalogState.genreId) params.set("genres", catalogState.genreId);
 
-    const res = await apiFetch(`/anime?${params.toString()}`);
+      res = await apiFetch(`/anime?${params.toString()}`);
+    } catch (e) {
+      res = await fetchAniListFallback(catalogState.page, 24, catalogState.query);
+    }
+
     const newItems = res.data || [];
     catalogState.hasNextPage = Boolean(res.pagination?.has_next_page);
     catalogState.items = reset ? newItems : [...catalogState.items, ...newItems];
@@ -279,7 +349,7 @@ async function loadCatalogPage(reset = false) {
       btnMore.classList.add("hidden");
     }
   } catch (e) {
-    toast("Erro ao carregar animes. Aguarde um instante e tente novamente.");
+    grid.innerHTML = `<p class="muted wide">Erro ao carregar catálogo. <button class="see" onclick="loadCatalogPage(true)">Tentar novamente</button></p>`;
   } finally {
     catalogState.loading = false;
   }
@@ -299,7 +369,6 @@ function openGenre(id) {
   go("catalog");
 }
 
-// Modal do Anime + Lista Dinâmica de Episódios + Player
 async function openAnime(malId) {
   elModal.classList.add("show");
   elMtitle.textContent = "Carregando...";
@@ -313,7 +382,6 @@ async function openAnime(malId) {
       animeCache[malId] = a;
     }
 
-    // Salva no histórico
     const summaryObj = {
       mal_id: a.mal_id,
       title: a.title,
@@ -326,13 +394,13 @@ async function openAnime(malId) {
     save();
 
     const isFav = favs.some(x => x.mal_id === malId);
-    const totalEps = a.episodes || 12; // Se ainda estiver em exibição sem total fixo, exibe 12 botões iniciais
-    const maxButtons = Math.min(totalEps, 100); // Limite visual inicial com botão para expandir se tiver +100 eps
+    const totalEps = a.episodes || 12;
+    const maxButtons = Math.min(totalEps, 100);
 
     elMtitle.textContent = a.title;
     elMbody.innerHTML = `
       <div class="anime-header">
-        <img class="modal-cover" src="${esc(getCover(a))}" alt="${esc(a.title)}">
+        <img class="modal-cover" src="${esc(getCover(a))}" referrerpolicy="no-referrer" alt="${esc(a.title)}">
         <div>
           <p class="muted" style="margin-top:0">
             <b>ID: #${a.mal_id}</b> · ${a.year || "Anime"} · ★ ${a.score || "N/A"} · ${a.episodes ? a.episodes + " Episódios" : "Em lançamento"}
@@ -379,7 +447,6 @@ function expandAllEpisodes(malId, totalEps) {
   document.getElementById("epGrid").innerHTML = renderEpisodeButtons(malId, 1, totalEps);
 }
 
-// Reproduz o vídeo a partir do arquivo videos.js (sem proxy)
 function playEpisode(malId, epNum) {
   document.querySelectorAll(".epbtn").forEach(b => b.classList.remove("active"));
   const activeBtn = document.getElementById(`epbtn-${epNum}`);
@@ -398,7 +465,6 @@ function playEpisode(malId, epNum) {
     return;
   }
 
-  // Detecta se é um arquivo de vídeo direto (.mp4, .webm, .ogg) ou um link de player/embed (iframe)
   const isDirectVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(videoUrl);
 
   playerArea.innerHTML = `
@@ -490,7 +556,6 @@ function toast(s) {
   window.tt = setTimeout(() => { elToast.style.display = "none"; }, 2400);
 }
 
-// Eventos globais
 document.getElementById("brandBtn").onclick = () => go("home");
 document.querySelectorAll(".nav button").forEach(b => b.onclick = () => go(b.dataset.page));
 document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => go(b.dataset.goto));
@@ -511,8 +576,7 @@ elSearch.oninput = () => {
     catalogState.query = elSearch.value.trim();
     catalogState.genreId = "";
     go("catalog");
-  }, 450);
+  }, 500);
 };
 
-// Inicia o site
 initHome();
