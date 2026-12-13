@@ -423,8 +423,8 @@
 
     .player-shell iframe {
       width: 100%;
-      height: calc(100% + 260px);
-      margin-top: 0;
+      height: calc(100% + 340px);
+      margin-top: -115px;
       border: 0;
       display: block;
     }
@@ -443,6 +443,25 @@
       aspect-ratio: auto !important;
       border-radius: 0 !important;
       border: 0 !important;
+    }
+
+    .exit-land-btn {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 10000;
+      background: rgba(17, 8, 18, 0.94);
+      border: 1px solid var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    .exit-land-btn.show {
+      display: inline-flex;
     }
 
     .link-strip {
@@ -493,7 +512,7 @@
         <div class="hero">
           <div class="eyebrow">ZERYX PLAY · MOBILE</div>
           <h1>ZERYX <span>ANIME</span></h1>
-          <p>Corte inferior de episódios e giro automático ao entrar em tela cheia.</p>
+          <p>Corte de topo e base no quadro e giro de tela pelo player.</p>
           <button class="btn-primary" id="heroCatalogBtn" type="button">▶ Ver Catálogo</button>
         </div>
 
@@ -556,6 +575,8 @@
     </nav>
   </div>
 
+  <button class="exit-land-btn" id="exitLandBtn" type="button" onclick="toggleLandscape()">✕ Sair da tela de lado</button>
+
   <div class="modal-backdrop" id="animeModal" role="dialog" aria-modal="true">
     <div class="sheet">
       <div class="sheet-head">
@@ -594,6 +615,7 @@
     let currentEp = 1;
     let urlCandidates = [];
     let urlIndex = 0;
+    let isLandscape = false;
 
     let catalog = {
       page: 1,
@@ -616,6 +638,7 @@
     const modalContent = document.getElementById("modalContent");
     const topSearch = document.getElementById("topSearch");
     const toastEl = document.getElementById("toast");
+    const exitLandBtn = document.getElementById("exitLandBtn");
 
     function loadStorage(key, fallback) {
       try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -710,33 +733,22 @@
       }
     }
 
-    async function onFullscreenChange() {
-      const fsEl = document.fullscreenElement || document.webkitFullscreenElement || null;
+    function toggleLandscape() {
       const shell = document.getElementById("playerShell");
+      if (!shell) return;
 
-      document.querySelectorAll(".landscape-rotate").forEach(el => {
-        if (el !== fsEl && el !== shell) el.classList.remove("landscape-rotate");
-      });
+      isLandscape = !isLandscape;
+      shell.classList.toggle("landscape-rotate", isLandscape);
+      exitLandBtn.classList.toggle("show", isLandscape);
 
-      if (fsEl) {
-        fsEl.classList.add("landscape-rotate");
-        try {
-          if (screen.orientation && screen.orientation.lock) {
-            await screen.orientation.lock("landscape").catch(() => {});
-          }
-        } catch (_) {}
-      } else {
-        if (shell) shell.classList.remove("landscape-rotate");
-        try {
-          if (screen.orientation && screen.orientation.unlock) {
-            screen.orientation.unlock();
-          }
-        } catch (_) {}
-      }
+      try {
+        if (isLandscape && screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock("landscape").catch(() => {});
+        } else if (!isLandscape && screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+      } catch (_) {}
     }
-
-    document.addEventListener("fullscreenchange", onFullscreenChange);
-    document.addEventListener("webkitfullscreenchange", onFullscreenChange);
 
     function getCoverUrl(anime) {
       return (
@@ -1228,6 +1240,7 @@
               <button type="button" class="${currentAudio === "sub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'sub')">LEG</button>
               <button type="button" class="${currentAudio === "dub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'dub')">DUB</button>
             </div>
+            <button class="btn-secondary" type="button" onclick="toggleLandscape()">⛶ Tela de lado</button>
             <button class="btn-secondary" type="button" onclick="openReplayScreen(${malId}, ${epNum})">↻ Replay</button>
           </div>
         </div>
@@ -1279,7 +1292,7 @@
     }
 
     function closeModal() {
-      document.querySelectorAll(".landscape-rotate").forEach(el => el.classList.remove("landscape-rotate"));
+      if (isLandscape) toggleLandscape();
       animeModal.classList.remove("show");
       modalContent.innerHTML = "";
     }
