@@ -429,20 +429,20 @@
       display: block;
     }
 
-    .landscape-rotate {
-      position: fixed !important;
-      top: 50% !important;
-      left: 50% !important;
-      transform: translate(-50%, -50%) rotate(90deg) !important;
-      transform-origin: center center !important;
-      z-index: 9999 !important;
-      width: 100vh !important;
-      height: 100vw !important;
-      max-width: none !important;
-      max-height: none !important;
-      aspect-ratio: auto !important;
-      border-radius: 0 !important;
-      border: 0 !important;
+    .player-shell.landscape-rotate {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+      z-index: 9999;
+      width: 100vh;
+      height: 100vw;
+      max-width: none;
+      max-height: none;
+      aspect-ratio: auto;
+      border-radius: 0;
+      border: 0;
     }
 
     .exit-land-btn {
@@ -512,7 +512,7 @@
         <div class="hero">
           <div class="eyebrow">ZERYX PLAY · MOBILE</div>
           <h1>ZERYX <span>ANIME</span></h1>
-          <p>Corte de topo e base no quadro e giro de tela pelo player.</p>
+          <p>Corte de topo e base no quadro e botão de tela de lado.</p>
           <button class="btn-primary" id="heroCatalogBtn" type="button">▶ Ver Catálogo</button>
         </div>
 
@@ -740,14 +740,6 @@
       isLandscape = !isLandscape;
       shell.classList.toggle("landscape-rotate", isLandscape);
       exitLandBtn.classList.toggle("show", isLandscape);
-
-      try {
-        if (isLandscape && screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock("landscape").catch(() => {});
-        } else if (!isLandscape && screen.orientation && screen.orientation.unlock) {
-          screen.orientation.unlock();
-        }
-      } catch (_) {}
     }
 
     function getCoverUrl(anime) {
