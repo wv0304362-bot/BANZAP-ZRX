@@ -422,10 +422,9 @@
     }
 
     .player-shell iframe {
-      width: 108%;
-      margin-left: -4%;
-      height: calc(100% + 420px);
-      margin-top: -128px;
+      width: 100%;
+      height: calc(100% + 360px);
+      margin-top: -64px;
       border: 0;
       display: block;
     }
@@ -513,7 +512,7 @@
         <div class="hero">
           <div class="eyebrow">ZERYX PLAY · MOBILE</div>
           <h1>ZERYX <span>ANIME</span></h1>
-          <p>Corte de topo e base no quadro e botão de tela de lado.</p>
+          <p>Player recortado e travado sem rolagem interna.</p>
           <button class="btn-primary" id="heroCatalogBtn" type="button">▶ Ver Catálogo</button>
         </div>
 
@@ -1181,6 +1180,7 @@
         <iframe
           id="epFrame"
           src="${esc(targetSrc)}"
+          scrolling="no"
           sandbox="allow-scripts allow-same-origin allow-presentation allow-fullscreen"
           allowfullscreen
           webkitallowfullscreen
