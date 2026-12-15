@@ -1,6 +1,6 @@
 const ANIMES_ONLINE_BASE = "https://animesonlines.cc";
 
-// Mapeamento exato opcional para animes onde o slug difere do título
+// Mapeamento exato opcional para animes ou filmes onde o slug difere do título
 // Exemplo: 1002: { sub: "jujutsu-kaisen", dub: "jujutsu-kaisen-dublado" }
 const ANIMES_ONLINE_EXACT = {
   1001: { sub: "solo-leveling", dub: "solo-leveling-dublado" },
@@ -35,12 +35,13 @@ function makeRange(start, end) {
   return arr;
 }
 
-// Catálogo exclusivo do Animes Online com os episódios de cada anime
+// Catálogo base do Animes Online com episódios e filmes
 const ANIMES_ONLINE_CATALOG = [
   {
     id: 1001,
     slug: "solo-leveling",
     title: "Solo Leveling",
+    type: "TV",
     genre: "Action",
     score: "9.4",
     dub: true,
@@ -51,6 +52,7 @@ const ANIMES_ONLINE_CATALOG = [
     id: 1002,
     slug: "jujutsu-kaisen",
     title: "Jujutsu Kaisen",
+    type: "TV",
     genre: "Supernatural",
     score: "9.2",
     dub: true,
@@ -61,6 +63,7 @@ const ANIMES_ONLINE_CATALOG = [
     id: 1003,
     slug: "demon-slayer-kimetsu-no-yaiba",
     title: "Demon Slayer: Kimetsu no Yaiba",
+    type: "TV",
     genre: "Action",
     score: "9.3",
     dub: true,
@@ -71,6 +74,7 @@ const ANIMES_ONLINE_CATALOG = [
     id: 1004,
     slug: "naruto-shippuden",
     title: "Naruto Shippuden",
+    type: "TV",
     genre: "Adventure",
     score: "9.1",
     dub: true,
@@ -81,6 +85,7 @@ const ANIMES_ONLINE_CATALOG = [
     id: 1005,
     slug: "one-piece",
     title: "One Piece",
+    type: "TV",
     genre: "Adventure",
     score: "9.5",
     dub: true,
@@ -91,6 +96,7 @@ const ANIMES_ONLINE_CATALOG = [
     id: 1006,
     slug: "chainsaw-man",
     title: "Chainsaw Man",
+    type: "TV",
     genre: "Supernatural",
     score: "8.9",
     dub: true,
@@ -101,6 +107,7 @@ const ANIMES_ONLINE_CATALOG = [
     id: 1007,
     slug: "bleach-thousand-year-blood-war",
     title: "Bleach: Thousand-Year Blood War",
+    type: "TV",
     genre: "Action",
     score: "9.2",
     dub: true,
@@ -111,6 +118,7 @@ const ANIMES_ONLINE_CATALOG = [
     id: 1008,
     slug: "frieren-beyond-journeys-end",
     title: "Frieren: Beyond Journey's End",
+    type: "TV",
     genre: "Fantasy",
     score: "9.3",
     dub: false,
@@ -121,6 +129,7 @@ const ANIMES_ONLINE_CATALOG = [
     id: 1009,
     slug: "spy-x-family",
     title: "Spy x Family",
+    type: "TV",
     genre: "Comedy",
     score: "8.7",
     dub: true,
@@ -131,6 +140,7 @@ const ANIMES_ONLINE_CATALOG = [
     id: 1010,
     slug: "kaguya-sama-love-is-war",
     title: "Kaguya-sama: Love Is War",
+    type: "TV",
     genre: "Romance",
     score: "8.9",
     dub: false,
@@ -141,6 +151,7 @@ const ANIMES_ONLINE_CATALOG = [
     id: 1011,
     slug: "blue-lock",
     title: "Blue Lock",
+    type: "TV",
     genre: "Sports",
     score: "8.6",
     dub: false,
@@ -151,6 +162,7 @@ const ANIMES_ONLINE_CATALOG = [
     id: 1012,
     slug: "vinland-saga",
     title: "Vinland Saga",
+    type: "TV",
     genre: "Drama",
     score: "9.1",
     dub: false,
@@ -169,13 +181,20 @@ function toSlug(str) {
     .replace(/^-+|-+$/g, "");
 }
 
-function getAnimeKey(anime) {
-  return anime?.id ?? anime?.mal_id;
+function getAnimeKeys(anime) {
+  return [anime?.id, anime?.mal_id].filter(v => v !== undefined && v !== null);
 }
 
 function getCandidateSlugs(anime, audioMode = "sub") {
-  const key = getAnimeKey(anime);
-  const exact = ANIMES_ONLINE_EXACT?.[key];
+  const keys = getAnimeKeys(anime);
+  let exact = null;
+  for (const k of keys) {
+    if (ANIMES_ONLINE_EXACT?.[k]) {
+      exact = ANIMES_ONLINE_EXACT[k];
+      break;
+    }
+  }
+
   const titles = [anime?.slug, anime?.title_romaji, anime?.title].filter(Boolean);
   const slugs = [];
 
@@ -206,20 +225,30 @@ function getCandidateSlugs(anime, audioMode = "sub") {
 }
 
 function getDirectVideoFromDb(anime, epNum = 1, audioMode = "sub") {
-  const key = getAnimeKey(anime);
+  const keys = getAnimeKeys(anime);
   const n = Number(epNum) || 1;
-  const epObj = DIRECT_VIDEO_DB?.[key]?.[n];
-  if (!epObj) return "";
-  if (typeof epObj === "string") return epObj;
-  return epObj[audioMode] || epObj.sub || epObj.dub || "";
+
+  for (const k of keys) {
+    const epObj = DIRECT_VIDEO_DB?.[k]?.[n];
+    if (!epObj) continue;
+    if (typeof epObj === "string") return epObj;
+    return epObj[audioMode] || epObj.sub || epObj.dub || "";
+  }
+
+  return "";
 }
 
 function buildEpisodeUrlList(anime, epNum = 1, audioMode = "sub") {
-  const n = Number(epNum) || 1;
+  const isMovie = String(anime?.type || "").toLowerCase() === "movie" || String(anime?.type || "").toLowerCase() === "filme";
+  const n = isMovie ? 1 : (Number(epNum) || 1);
   const slugs = getCandidateSlugs(anime, audioMode);
   const urls = [];
 
   for (const slug of slugs) {
+    if (isMovie) {
+      urls.push(`${ANIMES_ONLINE_BASE}/filme/${slug}/`);
+      urls.push(`${ANIMES_ONLINE_BASE}/episodio/${slug}-filme/`);
+    }
     urls.push(`${ANIMES_ONLINE_BASE}/episodio/${slug}-episodio-${n}/`);
   }
 
