@@ -485,7 +485,7 @@
       bottom: 78px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 50;
+      z-index: 95;
       background: var(--surface-2);
       border: 1px solid var(--accent);
       color: #fff;
@@ -496,9 +496,145 @@
       display: none;
       white-space: nowrap;
     }
+
+    /* TELAS DE CADASTRO E PLANOS VIP */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(225, 29, 72, 0.28), transparent 45%),
+        rgba(7, 4, 9, 0.98);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .gate-card h2 {
+      margin: 6px 0 6px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .gate-card p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .id-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .id-input:focus {
+      border-color: var(--accent);
+    }
+
+    .plans-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin: 12px 0 14px;
+    }
+
+    .plan-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 12px 10px;
+      text-align: left;
+      transition: 0.15s;
+    }
+
+    .plan-card.selected {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(255, 42, 85, 0.24), rgba(136, 11, 38, 0.28));
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .plan-price {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .plan-days {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .tg-link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      text-decoration: none;
+      background: linear-gradient(90deg, #0088cc, #005f99);
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
+  <!-- TELA 1: CADASTRO INICIAL DO @ID (7 DIAS GRÁTIS) -->
+  <div class="gate-overlay hidden" id="registerScreen">
+    <div class="gate-card">
+      <div class="eyebrow">⛩️ ZERYX ANIME · ACESSO VIP</div>
+      <h2>Crie seu ID de Usuário</h2>
+      <p>Cadastre seu ID começando com <b>@</b> para liberar automaticamente <b>💎 R$00,00 · 7 dias grátis</b>.</p>
+      <input class="id-input" id="userIdInput" type="text" placeholder="@seu_id" autocomplete="off">
+      <button class="btn-primary" id="saveUserIdBtn" type="button" style="width:100%">💎 Resgatar 7 Dias Grátis</button>
+      <p class="muted" id="registerStatus" style="margin-top:10px;text-align:center"></p>
+    </div>
+  </div>
+
+  <!-- TELA 2: PLANOS QUANDO OS 7 DIAS ACABAM -->
+  <div class="gate-overlay hidden" id="paywallScreen">
+    <div class="gate-card">
+      <div class="eyebrow">⏳ SEU PERÍODO EXPIROU</div>
+      <h2>Escolha seu Plano VIP</h2>
+      <p>ID: <b id="paywallUserId" style="color:var(--accent)">@usuario</b> · Toque em um plano abaixo para ativar via Telegram automático.</p>
+
+      <div class="plans-list" id="plansGrid"></div>
+
+      <div id="telegramActionBox" class="hidden">
+        <a class="tg-link-btn" id="telegramBotLink" href="https://t.me/VEXATIO_bot" target="_blank" rel="noopener">
+          ✈️ Ir para o Telegram (@VEXATIO_bot)
+        </a>
+        <button class="btn-secondary" id="checkRenewalBtn" type="button" style="width:100%;margin-top:8px">
+          ↻ Já paguei! Verificar liberação
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="mobile-shell">
     <header class="topbar">
       <button class="brand" id="brandHome" type="button">
@@ -513,7 +649,7 @@
         <div class="hero">
           <div class="eyebrow">ZERYX PLAY · MOBILE</div>
           <h1>ZERYX <span>ANIME</span></h1>
-          <p>Player recortado direto no vídeo, travado sem rolagem interna.</p>
+          <p id="subStatusBanner">Verificando assinatura...</p>
           <button class="btn-primary" id="heroCatalogBtn" type="button">▶ Ver Catálogo</button>
         </div>
 
@@ -592,6 +728,20 @@
 
   <script src="videos.js"></script>
   <script>
+    const FIREBASE_DB_URL = "https://zrx-destroyer-3b6c7-default-rtdb.firebaseio.com";
+    const TELEGRAM_BOT_USERNAME = "VEXATIO_bot";
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const PAID_PLANS = [
+      { id: "p15", price: "R$15,00", label: "20 dias", days: 20 },
+      { id: "p20", price: "R$20,00", label: "30 dias", days: 30 },
+      { id: "p30", price: "R$30,00", label: "35 dias", days: 35 },
+      { id: "p47", price: "R$47,00", label: "2 meses", days: 60 },
+      { id: "p50", price: "R$50,99", label: "4 meses", days: 120 },
+      { id: "p80", price: "R$80,00", label: "6 meses", days: 180 },
+      { id: "p120", price: "R$120,00", label: "8 meses", days: 240 }
+    ];
+
     const ANILIST_URL = "https://graphql.anilist.co";
     const JIKAN_URL = "https://api.jikan.moe/v4";
     const ANIMES_ONLINE_DOMAIN = "https://animesonlines.cc";
@@ -610,6 +760,9 @@
 
     let favs = loadStorage("zeryx_favs", []);
     let hist = loadStorage("zeryx_hist", []);
+    let savedUserId = localStorage.getItem("zeryx_user_id") || "";
+    let userSubData = null;
+
     let cache = {};
     let currentAnime = null;
     let currentAudio = "sub";
@@ -661,9 +814,170 @@
       toastEl.textContent = msg;
       toastEl.style.display = "block";
       clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2200);
+      window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2600);
     }
 
+    /* ================= SISTEMA FIREBASE + 7 DIAS GRÁTIS + PLANOS ================= */
+    function normalizeUserId(raw) {
+      let clean = String(raw || "").trim().toLowerCase();
+      if (!clean.startsWith("@")) clean = "@" + clean;
+      return clean.replace(/[^@a-z0-9_]/g, "");
+    }
+
+    function fbKeyFromId(userId) {
+      return userId.replace(/^@/, "");
+    }
+
+    async function fbGetUser(userId) {
+      const key = fbKeyFromId(userId);
+      const res = await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(key)}.json`);
+      if (!res.ok) throw new Error("Erro ao consultar Firebase");
+      return res.json();
+    }
+
+    async function fbCreateFreeTrialUser(userId) {
+      const key = fbKeyFromId(userId);
+      const now = Date.now();
+      const payload = {
+        userId: userId,
+        plan: "7 dias grátis",
+        trialUsed: true,
+        createdAt: now,
+        expiresAt: now + (7 * DAY_MS)
+      };
+      const res = await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(key)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("Erro ao salvar no Firebase");
+      return payload;
+    }
+
+    function updateSubscriptionUI(userObj) {
+      userSubData = userObj;
+      const now = Date.now();
+      const remainingMs = (userObj?.expiresAt || 0) - now;
+      const banner = document.getElementById("subStatusBanner");
+
+      if (remainingMs > 0) {
+        const daysLeft = Math.ceil(remainingMs / DAY_MS);
+        document.getElementById("registerScreen").classList.add("hidden");
+        document.getElementById("paywallScreen").classList.add("hidden");
+        if (banner) {
+          banner.innerHTML = `ID: <b style="color:#fff">${esc(userObj.userId)}</b> · <span style="color:var(--accent)">${daysLeft} dia(s) restante(s)</span>`;
+        }
+      } else {
+        openPaywallScreen(userObj);
+      }
+    }
+
+    function openPaywallScreen(userObj) {
+      const paywall = document.getElementById("paywallScreen");
+      const grid = document.getElementById("plansGrid");
+      const actionBox = document.getElementById("telegramActionBox");
+      const tgLink = document.getElementById("telegramBotLink");
+
+      document.getElementById("paywallUserId").textContent = userObj?.userId || savedUserId;
+      actionBox.classList.add("hidden");
+      paywall.classList.remove("hidden");
+
+      grid.innerHTML = PAID_PLANS.map(p => `
+        <button class="plan-card" type="button" data-plan="${p.id}">
+          <div class="plan-price">💎 ${esc(p.price)}</div>
+          <div class="plan-days">${esc(p.label)}</div>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".plan-card").forEach(btn => {
+        btn.onclick = () => {
+          grid.querySelectorAll(".plan-card").forEach(x => x.classList.remove("selected"));
+          btn.classList.add("selected");
+
+          const planId = btn.dataset.plan;
+          const cleanId = fbKeyFromId(userObj?.userId || savedUserId);
+          tgLink.href = `https://t.me/${TELEGRAM_BOT_USERNAME}?start=${planId}_${cleanId}`;
+          actionBox.classList.remove("hidden");
+        };
+      });
+    }
+
+    async function initAuthAndSubscription() {
+      const regScreen = document.getElementById("registerScreen");
+      const inputEl = document.getElementById("userIdInput");
+      const saveBtn = document.getElementById("saveUserIdBtn");
+      const statusEl = document.getElementById("registerStatus");
+
+      inputEl.addEventListener("input", () => {
+        if (inputEl.value && !inputEl.value.startsWith("@")) {
+          inputEl.value = "@" + inputEl.value.replace(/^@+/, "");
+        }
+      });
+
+      saveBtn.onclick = async () => {
+        const raw = inputEl.value.trim();
+        if (!raw.startsWith("@") || raw.length < 4) {
+          statusEl.textContent = "Digite um ID válido começando com @ (mínimo 3 letras).";
+          return;
+        }
+        const normalized = normalizeUserId(raw);
+        saveBtn.disabled = true;
+        statusEl.textContent = "Conectando ao Firebase...";
+
+        try {
+          let existing = await fbGetUser(normalized);
+          if (!existing) {
+            existing = await fbCreateFreeTrialUser(normalized);
+            showToast("💎 7 dias grátis ativados!");
+          } else {
+            showToast(`Bem-vindo de volta, ${normalized}!`);
+          }
+          savedUserId = normalized;
+          localStorage.setItem("zeryx_user_id", savedUserId);
+          updateSubscriptionUI(existing);
+        } catch (err) {
+          statusEl.textContent = "Falha de conexão. Tente novamente.";
+        } finally {
+          saveBtn.disabled = false;
+        }
+      };
+
+      document.getElementById("checkRenewalBtn").onclick = async () => {
+        if (!savedUserId) return;
+        showToast("Verificando pagamento no servidor...");
+        try {
+          const fresh = await fbGetUser(savedUserId);
+          if (fresh && fresh.expiresAt > Date.now()) {
+            showToast("✅ Plano ativado com sucesso!");
+            updateSubscriptionUI(fresh);
+          } else {
+            showToast("⏳ Ainda não liberado. Envie o comprovante no bot!");
+          }
+        } catch (_) {
+          showToast("Erro ao verificar.");
+        }
+      };
+
+      if (!savedUserId) {
+        regScreen.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const userData = await fbGetUser(savedUserId);
+        if (!userData) {
+          localStorage.removeItem("zeryx_user_id");
+          savedUserId = "";
+          regScreen.classList.remove("hidden");
+        } else {
+          updateSubscriptionUI(userData);
+        }
+      } catch (_) {
+        showToast("Erro ao sincronizar assinatura.");
+      }
+    }
+
+    /* ================= PLAYER E CATÁLOGO ================= */
     function cleanSlug(text) {
       return String(text || "")
         .normalize("NFD")
@@ -1090,6 +1404,11 @@
     }
 
     async function openCoverScreen(malId) {
+      if (userSubData && userSubData.expiresAt <= Date.now()) {
+        openPaywallScreen(userSubData);
+        return;
+      }
+
       const anime = cache[malId];
       if (!anime) return;
       currentAnime = anime;
@@ -1313,7 +1632,14 @@
     });
     document.getElementById("closeModalBtn").onclick = closeModal;
     animeModal.onclick = e => { if (e.target === animeModal) closeModal(); };
-    document.getElementById("btnProfile").onclick = () => showToast(`ZERYX · ${favs.length} favoritos · ${hist.length} vistos`);
+    document.getElementById("btnProfile").onclick = () => {
+      if (userSubData) {
+        const days = Math.max(0, Math.ceil((userSubData.expiresAt - Date.now()) / DAY_MS));
+        showToast(`${userSubData.userId} · ${days} dia(s) VIP`);
+      } else {
+        showToast(`ZERYX · ${favs.length} favoritos`);
+      }
+    };
 
     let searchDebounce;
     topSearch.oninput = () => {
@@ -1325,6 +1651,7 @@
       }, 450);
     };
 
+    initAuthAndSubscription();
     loadHome();
   </script>
 </body>
