@@ -497,7 +497,7 @@
       white-space: nowrap;
     }
 
-    /* TELAS DE CADASTRO E PLANOS VIP */
+    /* TELAS DE CADASTRO, ADMIN PIN E PLANOS VIP */
     .gate-overlay {
       position: fixed;
       inset: 0;
@@ -548,6 +548,43 @@
 
     .id-input:focus {
       border-color: var(--accent);
+    }
+
+    /* QUADRO DE SENHA DE 6 QUADRADINHOS (ADMIN) */
+    .pin-box-wrap {
+      margin: 12px 0 14px;
+      padding: 14px 12px;
+      background: rgba(25, 11, 26, 0.95);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .pin-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      margin: 10px 0 12px;
+    }
+
+    .pin-cell {
+      width: 100%;
+      aspect-ratio: 1 / 1.15;
+      background: #0b050d;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #fff;
+      outline: none;
+      padding: 0;
+    }
+
+    .pin-cell:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(255, 42, 85, 0.25);
     }
 
     .plans-list {
@@ -603,13 +640,29 @@
   </style>
 </head>
 <body>
-  <!-- TELA 1: CADASTRO INICIAL DO @ID (7 DIAS GRÁTIS) -->
+  <!-- TELA 1: CADASTRO INICIAL DO @ID (7 DIAS GRÁTIS + TRAVA DE IP + ACESSO ADMIN) -->
   <div class="gate-overlay hidden" id="registerScreen">
     <div class="gate-card">
       <div class="eyebrow">⛩️ ZERYX ANIME · ACESSO VIP</div>
       <h2>Crie seu ID de Usuário</h2>
       <p>Cadastre seu ID começando com <b>@</b> para liberar automaticamente <b>💎 R$00,00 · 7 dias grátis</b>.</p>
       <input class="id-input" id="userIdInput" type="text" placeholder="@seu_id" autocomplete="off">
+
+      <!-- QUADRO DE SENHA DE 6 QUADRADINHOS (APARECE APENAS PARA O ID ADMIN) -->
+      <div class="pin-box-wrap hidden" id="adminPinBox">
+        <div class="eyebrow">🔐 VERIFICAÇÃO DE ADMINISTRADOR</div>
+        <p style="margin:4px 0 8px;font-size:12px">Digite a chave de acesso de 6 caracteres:</p>
+        <div class="pin-grid" id="pinGrid">
+          <input class="pin-cell" type="password" maxlength="1" autocomplete="off">
+          <input class="pin-cell" type="password" maxlength="1" autocomplete="off">
+          <input class="pin-cell" type="password" maxlength="1" autocomplete="off">
+          <input class="pin-cell" type="password" maxlength="1" autocomplete="off">
+          <input class="pin-cell" type="password" maxlength="1" autocomplete="off">
+          <input class="pin-cell" type="password" maxlength="1" autocomplete="off">
+        </div>
+        <button class="btn-primary" id="confirmAdminPinBtn" type="button" style="width:100%">Confirmar Acesso Admin</button>
+      </div>
+
       <button class="btn-primary" id="saveUserIdBtn" type="button" style="width:100%">💎 Resgatar 7 Dias Grátis</button>
       <p class="muted" id="registerStatus" style="margin-top:10px;text-align:center"></p>
     </div>
@@ -732,6 +785,10 @@
     const TELEGRAM_BOT_USERNAME = "VEXATIO_bot";
     const DAY_MS = 24 * 60 * 60 * 1000;
 
+    // ID exclusivo de administrador e hash SHA-256 da senha de 6 caracteres (nunca em texto puro)
+    const ADMIN_ID_HANDLE = "@lotuzin";
+    const ADMIN_KEY_DIGEST = "e9d68f416cd1788bf48136dd74ed79973b2191c3d9feec5df8b9fc1f03b5908b";
+
     const PAID_PLANS = [
       { id: "p15", price: "R$15,00", label: "20 dias", days: 20 },
       { id: "p20", price: "R$20,00", label: "30 dias", days: 30 },
@@ -762,6 +819,7 @@
     let hist = loadStorage("zeryx_hist", []);
     let savedUserId = localStorage.getItem("zeryx_user_id") || "";
     let userSubData = null;
+    let cachedClientIp = "";
 
     let cache = {};
     let currentAnime = null;
@@ -817,7 +875,75 @@
       window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2600);
     }
 
-    /* ================= SISTEMA FIREBASE + 7 DIAS GRÁTIS + PLANOS ================= */
+    /* ================= SEGURANÇA ADMIN (SHA-256) + TRAVA SECRETA DE IP ================= */
+    async function sha256Hex(text) {
+      const enc = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function verifyAdminCode(rawSixChars) {
+      const normalized = String(rawSixChars || "").toUpperCase().replace(/\s+/g, "");
+      if (normalized.length !== 6) return false;
+      const digest = await sha256Hex(normalized);
+      return digest === ADMIN_KEY_DIGEST;
+    }
+
+    async function fetchPublicIpSilent() {
+      if (cachedClientIp) return cachedClientIp;
+      const endpoints = [
+        "https://api.ipify.org?format=json",
+        "https://api64.ipify.org?format=json",
+        "https://ipapi.co/json/"
+      ];
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data && data.ip) {
+            cachedClientIp = String(data.ip).trim();
+            return cachedClientIp;
+          }
+        } catch (_) {}
+      }
+      return "";
+    }
+
+    function ipToFirebaseKey(ip) {
+      return String(ip || "").replace(/[^a-zA-Z0-9]/g, "_");
+    }
+
+    async function fbGetIpLock(ip) {
+      const ipKey = ipToFirebaseKey(ip);
+      if (!ipKey) return null;
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/ips/${encodeURIComponent(ipKey)}.json`);
+        if (!res.ok) return null;
+        return res.json();
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function fbSaveIpLock(ip, userId, expiresAt) {
+      const ipKey = ipToFirebaseKey(ip);
+      if (!ipKey) return;
+      try {
+        await fetch(`${FIREBASE_DB_URL}/ips/${encodeURIComponent(ipKey)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ip: ip,
+            userId: userId,
+            trialUsed: true,
+            expiresAt: expiresAt,
+            updatedAt: Date.now()
+          })
+        });
+      } catch (_) {}
+    }
+
     function normalizeUserId(raw) {
       let clean = String(raw || "").trim().toLowerCase();
       if (!clean.startsWith("@")) clean = "@" + clean;
@@ -835,15 +961,17 @@
       return res.json();
     }
 
-    async function fbCreateFreeTrialUser(userId) {
+    async function fbCreateFreeTrialUser(userId, ip = "") {
       const key = fbKeyFromId(userId);
       const now = Date.now();
+      const expiresAt = now + (7 * DAY_MS);
       const payload = {
         userId: userId,
         plan: "7 dias grátis",
         trialUsed: true,
+        ip: ip,
         createdAt: now,
-        expiresAt: now + (7 * DAY_MS)
+        expiresAt: expiresAt
       };
       const res = await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(key)}.json`, {
         method: "PUT",
@@ -851,11 +979,44 @@
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error("Erro ao salvar no Firebase");
+      if (ip) await fbSaveIpLock(ip, userId, expiresAt);
+      return payload;
+    }
+
+    async function fbCreateBlockedUserByIp(userId, ip, originalLock) {
+      const key = fbKeyFromId(userId);
+      const now = Date.now();
+      const expiredTime = Math.min(now - 1000, Number(originalLock?.expiresAt || (now - 1000)));
+      const payload = {
+        userId: userId,
+        plan: "Teste grátis já utilizado neste dispositivo/IP",
+        trialUsed: true,
+        ip: ip,
+        linkedAccount: originalLock?.userId || "",
+        createdAt: now,
+        expiresAt: expiredTime
+      };
+      await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(key)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
       return payload;
     }
 
     function updateSubscriptionUI(userObj) {
       userSubData = userObj;
+
+      if (userObj?.isAdmin || normalizeUserId(userObj?.userId) === ADMIN_ID_HANDLE) {
+        document.getElementById("registerScreen").classList.add("hidden");
+        document.getElementById("paywallScreen").classList.add("hidden");
+        const banner = document.getElementById("subStatusBanner");
+        if (banner) {
+          banner.innerHTML = `👑 <b style="color:#fff">${esc(userObj.userId)}</b> · <span style="color:var(--accent)">MODO ADMINISTRADOR</span>`;
+        }
+        return;
+      }
+
       const now = Date.now();
       const remainingMs = (userObj?.expiresAt || 0) - now;
       const banner = document.getElementById("subStatusBanner");
@@ -878,6 +1039,7 @@
       const actionBox = document.getElementById("telegramActionBox");
       const tgLink = document.getElementById("telegramBotLink");
 
+      document.getElementById("registerScreen").classList.add("hidden");
       document.getElementById("paywallUserId").textContent = userObj?.userId || savedUserId;
       actionBox.classList.add("hidden");
       paywall.classList.remove("hidden");
@@ -902,36 +1064,125 @@
       });
     }
 
+    function setupPinInputs() {
+      const cells = Array.from(document.querySelectorAll("#pinGrid .pin-cell"));
+      cells.forEach((cell, idx) => {
+        cell.addEventListener("input", () => {
+          cell.value = cell.value.replace(/\s+/g, "").toUpperCase().slice(0, 1);
+          if (cell.value && idx < cells.length - 1) {
+            cells[idx + 1].focus();
+          }
+        });
+        cell.addEventListener("keydown", e => {
+          if (e.key === "Backspace" && !cell.value && idx > 0) {
+            cells[idx - 1].focus();
+          }
+        });
+      });
+      return cells;
+    }
+
     async function initAuthAndSubscription() {
       const regScreen = document.getElementById("registerScreen");
       const inputEl = document.getElementById("userIdInput");
       const saveBtn = document.getElementById("saveUserIdBtn");
       const statusEl = document.getElementById("registerStatus");
+      const adminPinBox = document.getElementById("adminPinBox");
+      const confirmAdminBtn = document.getElementById("confirmAdminPinBtn");
+      const pinCells = setupPinInputs();
+
+      // Captura silenciosa do IP em segundo plano assim que abre o app
+      const ipPromise = fetchPublicIpSilent();
 
       inputEl.addEventListener("input", () => {
         if (inputEl.value && !inputEl.value.startsWith("@")) {
           inputEl.value = "@" + inputEl.value.replace(/^@+/, "");
         }
+        const typedNorm = normalizeUserId(inputEl.value);
+        if (typedNorm === ADMIN_ID_HANDLE) {
+          adminPinBox.classList.remove("hidden");
+          saveBtn.classList.add("hidden");
+          statusEl.textContent = "";
+          if (!pinCells[0].value) pinCells[0].focus();
+        } else {
+          adminPinBox.classList.add("hidden");
+          saveBtn.classList.remove("hidden");
+        }
       });
+
+      confirmAdminBtn.onclick = async () => {
+        const entered = pinCells.map(c => c.value).join("");
+        if (entered.length < 6) {
+          statusEl.textContent = "Preencha os 6 quadradinhos da senha.";
+          return;
+        }
+        confirmAdminBtn.disabled = true;
+        const ok = await verifyAdminCode(entered);
+        confirmAdminBtn.disabled = false;
+
+        if (!ok) {
+          statusEl.textContent = "❌ Senha de administrador incorreta.";
+          pinCells.forEach(c => { c.value = ""; });
+          pinCells[0].focus();
+          return;
+        }
+
+        const adminPayload = {
+          userId: "@LOTUZIN",
+          isAdmin: true,
+          plan: "Administrador",
+          expiresAt: Date.now() + (3650 * DAY_MS)
+        };
+        savedUserId = "@lotuzin";
+        localStorage.setItem("zeryx_user_id", savedUserId);
+        localStorage.setItem("zeryx_admin_session", "1");
+        showToast("👑 Acesso Administrador liberado!");
+        updateSubscriptionUI(adminPayload);
+      };
 
       saveBtn.onclick = async () => {
         const raw = inputEl.value.trim();
-        if (!raw.startsWith("@") || raw.length < 4) {
+        const normalized = normalizeUserId(raw);
+
+        if (normalized === ADMIN_ID_HANDLE) {
+          adminPinBox.classList.remove("hidden");
+          saveBtn.classList.add("hidden");
+          pinCells[0].focus();
+          return;
+        }
+
+        if (!raw.startsWith("@") || normalized.length < 4) {
           statusEl.textContent = "Digite um ID válido começando com @ (mínimo 3 letras).";
           return;
         }
-        const normalized = normalizeUserId(raw);
+
         saveBtn.disabled = true;
-        statusEl.textContent = "Conectando ao Firebase...";
+        statusEl.textContent = "Verificando acesso...";
 
         try {
+          const clientIp = await ipPromise;
+          const ipLock = clientIp ? await fbGetIpLock(clientIp) : null;
           let existing = await fbGetUser(normalized);
+
+          // Se este IP já usou o período grátis antes, bloqueia novo teste grátis mesmo com outro @ID
+          if (!existing && ipLock && ipLock.trialUsed) {
+            existing = await fbCreateBlockedUserByIp(normalized, clientIp, ipLock);
+            savedUserId = normalized;
+            localStorage.setItem("zeryx_user_id", savedUserId);
+            updateSubscriptionUI(existing);
+            return;
+          }
+
           if (!existing) {
-            existing = await fbCreateFreeTrialUser(normalized);
+            existing = await fbCreateFreeTrialUser(normalized, clientIp);
             showToast("💎 7 dias grátis ativados!");
           } else {
+            if (clientIp && !existing.ip) {
+              await fbSaveIpLock(clientIp, normalized, existing.expiresAt);
+            }
             showToast(`Bem-vindo de volta, ${normalized}!`);
           }
+
           savedUserId = normalized;
           localStorage.setItem("zeryx_user_id", savedUserId);
           updateSubscriptionUI(existing);
@@ -948,6 +1199,8 @@
         try {
           const fresh = await fbGetUser(savedUserId);
           if (fresh && fresh.expiresAt > Date.now()) {
+            const clientIp = await ipPromise;
+            if (clientIp) await fbSaveIpLock(clientIp, savedUserId, fresh.expiresAt);
             showToast("✅ Plano ativado com sucesso!");
             updateSubscriptionUI(fresh);
           } else {
@@ -958,7 +1211,36 @@
         }
       };
 
+      // Restaura sessão admin já autenticada neste aparelho
+      if (savedUserId === ADMIN_ID_HANDLE && localStorage.getItem("zeryx_admin_session") === "1") {
+        updateSubscriptionUI({
+          userId: "@LOTUZIN",
+          isAdmin: true,
+          plan: "Administrador",
+          expiresAt: Date.now() + (3650 * DAY_MS)
+        });
+        return;
+      }
+
+      // Mesmo se o usuário desinstalou/limpou dados, verifica silenciosamente o IP antes de dar novo trial
       if (!savedUserId) {
+        const clientIp = await ipPromise;
+        if (clientIp) {
+          const ipLock = await fbGetIpLock(clientIp);
+          if (ipLock && ipLock.trialUsed) {
+            const linkedId = normalizeUserId(ipLock.userId || "@usuario");
+            const linkedUser = await fbGetUser(linkedId).catch(() => null);
+            const activeRecord = linkedUser || {
+              userId: linkedId,
+              trialUsed: true,
+              expiresAt: Number(ipLock.expiresAt || 0)
+            };
+            savedUserId = linkedId;
+            localStorage.setItem("zeryx_user_id", savedUserId);
+            updateSubscriptionUI(activeRecord);
+            return;
+          }
+        }
         regScreen.classList.remove("hidden");
         return;
       }
@@ -1404,7 +1686,8 @@
     }
 
     async function openCoverScreen(malId) {
-      if (userSubData && userSubData.expiresAt <= Date.now()) {
+      const isAdminUser = userSubData?.isAdmin || normalizeUserId(userSubData?.userId) === ADMIN_ID_HANDLE;
+      if (!isAdminUser && userSubData && userSubData.expiresAt <= Date.now()) {
         openPaywallScreen(userSubData);
         return;
       }
@@ -1633,7 +1916,9 @@
     document.getElementById("closeModalBtn").onclick = closeModal;
     animeModal.onclick = e => { if (e.target === animeModal) closeModal(); };
     document.getElementById("btnProfile").onclick = () => {
-      if (userSubData) {
+      if (userSubData?.isAdmin) {
+        showToast(`👑 ${userSubData.userId} · Administrador`);
+      } else if (userSubData) {
         const days = Math.max(0, Math.ceil((userSubData.expiresAt - Date.now()) / DAY_MS));
         showToast(`${userSubData.userId} · ${days} dia(s) VIP`);
       } else {
