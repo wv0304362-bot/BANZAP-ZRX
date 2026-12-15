@@ -4,7 +4,104 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#070409">
+  <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+  <meta http-equiv="X-Frame-Options" content="DENY">
   <title>ZERYX ANIME</title>
+  <script>
+    /* ================= ESCUDO ANTI-BOT, ANTI-CLONE & ANTI-INSPEÇÃO (EXECUÇÃO IMEDIATA) ================= */
+    (function () {
+      "use strict";
+
+      // Domínios autorizados (deixe vazio [] se ainda estiver testando em arquivo local/APK)
+      const ALLOWED_HOSTS = [];
+
+      function lockApp(reason) {
+        try {
+          window.stop();
+        } catch (_) {}
+        document.documentElement.innerHTML =
+          '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+          '<body style="margin:0;background:#070409;color:#ff2a55;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px">' +
+          '<div><div style="font-size:38px">🛡️</div><h2 style="margin:10px 0 6px;color:#fff">Acesso Bloqueado</h2>' +
+          '<p style="margin:0;color:#b59aa4;font-size:13px">Proteção ZERYX Shield ativa (' + reason + ').</p></div></body>';
+        throw new Error("ZERYX_SHIELD_BLOCK");
+      }
+
+      // 1. Anti-Iframe / Anti-Clickjacking
+      try {
+        if (window.top !== window.self) {
+          window.top.location = window.self.location;
+        }
+      } catch (_) {
+        lockApp("FRAME_DENIED");
+      }
+
+      // 2. Trava de domínio contra clonagem de site
+      if (ALLOWED_HOSTS.length > 0 && location.protocol.startsWith("http")) {
+        const host = location.hostname.toLowerCase();
+        if (!ALLOWED_HOSTS.includes(host)) {
+          lockApp("CLONE_DOMAIN");
+        }
+      }
+
+      // 3. Detecção de Bots, Crawlers, Headless Browsers e Ferramentas de Clonagem (HTTrack, Curl, Puppeteer, Selenium)
+      const ua = navigator.userAgent || "";
+      const botPattern = /bot|crawl|spider|slurp|headless|phantom|selenium|puppeteer|playwright|httrack|wget|curl|python|scrapy|httpclient|axios|node-fetch|libwww|winhttp|archive\.org/i;
+      if (
+        navigator.webdriver === true ||
+        botPattern.test(ua) ||
+        window._phantom ||
+        window.__nightmare ||
+        window.callPhantom ||
+        document.__selenium_unwrapped ||
+        document.__webdriver_evaluate ||
+        document.__driver_evaluate
+      ) {
+        lockApp("BOT_DETECTED");
+      }
+
+      // 4. Bloqueio de atalhos de DevTools, Ver Código-Fonte e Salvar Página
+      document.addEventListener("keydown", function (e) {
+        const k = (e.key || "").toUpperCase();
+        const ctrl = e.ctrlKey || e.metaKey;
+        if (
+          k === "F12" ||
+          (ctrl && e.shiftKey && (k === "I" || k === "J" || k === "C" || k === "K")) ||
+          (ctrl && (k === "U" || k === "S" || k === "P"))
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
+      }, true);
+
+      // 5. Bloqueio de clique direito, arrastar e cópia fora de inputs
+      document.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+      }, true);
+
+      document.addEventListener("dragstart", function (e) {
+        e.preventDefault();
+      }, true);
+
+      document.addEventListener("copy", function (e) {
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag !== "INPUT" && tag !== "TEXTAREA") {
+          e.preventDefault();
+        }
+      }, true);
+
+      // 6. Sensor de abertura de DevTools em navegadores desktop
+      setInterval(function () {
+        const widthDiff = window.outerWidth - window.innerWidth > 170;
+        const heightDiff = window.outerHeight - window.innerHeight > 170;
+        const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+        if (!isMobile && (widthDiff || heightDiff)) {
+          lockApp("INSPECT_GUARD");
+        }
+      }, 1500);
+    })();
+  </script>
   <style>
     :root {
       --bg: #070409;
@@ -21,6 +118,13 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
     }
 
     html, body {
@@ -172,7 +276,7 @@
     }
 
     .cover-wrap { position: relative; aspect-ratio: 2 / 3; background: var(--surface-2); overflow: hidden; }
-    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 
     .badge {
       position: absolute;
@@ -214,7 +318,7 @@
     .rank-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid rgba(60, 18, 34, 0.55); text-align: left; }
     .rank-item:last-child { border-bottom: 0; }
     .rank-pos { width: 20px; font-weight: 900; color: var(--accent); font-size: 13px; }
-    .rank-item img { width: 30px; height: 42px; object-fit: cover; border-radius: 5px; flex-shrink: 0; }
+    .rank-item img { width: 30px; height: 42px; object-fit: cover; border-radius: 5px; flex-shrink: 0; pointer-events: none; }
     .rank-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .page-title { margin: 0 0 12px; font-size: 20px; font-weight: 900; }
@@ -333,6 +437,7 @@
       object-fit: cover;
       filter: blur(3px) brightness(0.45);
       transform: scale(1.06);
+      pointer-events: none;
     }
 
     .cover-stage img.front-poster {
@@ -344,6 +449,7 @@
       object-fit: cover;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.14);
+      pointer-events: none;
     }
 
     .play-overlay-btn {
@@ -550,7 +656,7 @@
       border-color: var(--accent);
     }
 
-    /* QUADRO DE SENHA DE 6 QUADRADINHOS (ADMIN) */
+    /* QUADRO DE SENHA DE 6 QUADRADINHOS (ADMIN - OCULTA NA TELA) */
     .pin-box-wrap {
       margin: 12px 0 14px;
       padding: 14px 12px;
@@ -574,12 +680,12 @@
       border: 1.5px solid var(--line);
       border-radius: 10px;
       text-align: center;
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 900;
-      text-transform: uppercase;
       color: #fff;
       outline: none;
       padding: 0;
+      -webkit-text-security: disc;
     }
 
     .pin-cell:focus {
@@ -648,17 +754,17 @@
       <p>Cadastre seu ID começando com <b>@</b> para liberar automaticamente <b>💎 R$00,00 · 7 dias grátis</b>.</p>
       <input class="id-input" id="userIdInput" type="text" placeholder="@seu_id" autocomplete="off">
 
-      <!-- QUADRO DE SENHA DE 6 QUADRADINHOS (APARECE APENAS PARA O ID ADMIN) -->
+      <!-- QUADRO DE SENHA DE 6 QUADRADINHOS (APARECE APENAS PARA O ID ADMIN, SEM MOSTRAR A SENHA NA TELA) -->
       <div class="pin-box-wrap hidden" id="adminPinBox">
         <div class="eyebrow">🔐 VERIFICAÇÃO DE ADMINISTRADOR</div>
-        <p style="margin:4px 0 8px;font-size:12px">Digite ou cole a chave de acesso de 6 caracteres:</p>
+        <p style="margin:4px 0 8px;font-size:12px">Digite ou cole a senha de acesso nos 6 campos:</p>
         <div class="pin-grid" id="pinGrid">
-          <input class="pin-cell" type="password" inputmode="text" autocomplete="off">
-          <input class="pin-cell" type="password" inputmode="text" autocomplete="off">
-          <input class="pin-cell" type="password" inputmode="text" autocomplete="off">
-          <input class="pin-cell" type="password" inputmode="text" autocomplete="off">
-          <input class="pin-cell" type="password" inputmode="text" autocomplete="off">
-          <input class="pin-cell" type="password" inputmode="text" autocomplete="off">
+          <input class="pin-cell" type="password" inputmode="text" autocomplete="off" aria-label="Caractere 1">
+          <input class="pin-cell" type="password" inputmode="text" autocomplete="off" aria-label="Caractere 2">
+          <input class="pin-cell" type="password" inputmode="text" autocomplete="off" aria-label="Caractere 3">
+          <input class="pin-cell" type="password" inputmode="text" autocomplete="off" aria-label="Caractere 4">
+          <input class="pin-cell" type="password" inputmode="text" autocomplete="off" aria-label="Caractere 5">
+          <input class="pin-cell" type="password" inputmode="text" autocomplete="off" aria-label="Caractere 6">
         </div>
         <button class="btn-primary" id="confirmAdminPinBtn" type="button" style="width:100%">Confirmar Acesso Admin</button>
       </div>
@@ -781,1123 +887,955 @@
 
   <script src="videos.js"></script>
   <script>
-    const FIREBASE_DB_URL = "https://zrx-destroyer-3b6c7-default-rtdb.firebaseio.com";
-    const TELEGRAM_BOT_USERNAME = "VEXATIO_bot";
-    const DAY_MS = 24 * 60 * 60 * 1000;
+    (function () {
+      "use strict";
 
-    // ID exclusivo de administrador e vetor numérico ofuscado (sem a chave em texto no código)
-    const ADMIN_ID_HANDLE = "@lotuzin";
-    const ADMIN_KEY_VEC = [107, 100, 107, 109, 102, 86];
+      const FIREBASE_DB_URL = "https://zrx-destroyer-3b6c7-default-rtdb.firebaseio.com";
+      const TELEGRAM_BOT_USERNAME = "VEXATIO_bot";
+      const DAY_MS = 24 * 60 * 60 * 1000;
 
-    const PAID_PLANS = [
-      { id: "p15", price: "R$15,00", label: "20 dias", days: 20 },
-      { id: "p20", price: "R$20,00", label: "30 dias", days: 30 },
-      { id: "p30", price: "R$30,00", label: "35 dias", days: 35 },
-      { id: "p47", price: "R$47,00", label: "2 meses", days: 60 },
-      { id: "p50", price: "R$50,99", label: "4 meses", days: 120 },
-      { id: "p80", price: "R$80,00", label: "6 meses", days: 180 },
-      { id: "p120", price: "R$120,00", label: "8 meses", days: 240 }
-    ];
+      // ID exclusivo de administrador e senha em escrito (nunca exibida na tela)
+      const ADMIN_ID_HANDLE = "@lotuzin";
+      const ADMIN_KEY_PLAIN = "ZRXVK5";
 
-    const ANILIST_URL = "https://graphql.anilist.co";
-    const JIKAN_URL = "https://api.jikan.moe/v4";
-    const ANIMES_ONLINE_DOMAIN = "https://animesonlines.cc";
-    const EMBED_API = "/api/embed";
-
-    const GENRES = [
-      { id: "Action", label: "Ação", icon: "⚔️" },
-      { id: "Adventure", label: "Aventura", icon: "🧭" },
-      { id: "Comedy", label: "Comédia", icon: "🎭" },
-      { id: "Drama", label: "Drama", icon: "🌧️" },
-      { id: "Fantasy", label: "Fantasia", icon: "🔮" },
-      { id: "Romance", label: "Romance", icon: "🥀" },
-      { id: "Supernatural", label: "Sobrenatural", icon: "👁️" },
-      { id: "Sports", label: "Esportes", icon: "🏆" }
-    ];
-
-    let favs = loadStorage("zeryx_favs", []);
-    let hist = loadStorage("zeryx_hist", []);
-    let savedUserId = localStorage.getItem("zeryx_user_id") || "";
-    let userSubData = null;
-    let cachedClientIp = "";
-
-    let cache = {};
-    let currentAnime = null;
-    let currentAudio = "sub";
-    let currentEp = 1;
-    let urlCandidates = [];
-    let urlIndex = 0;
-    let isLandscape = false;
-
-    let catalog = {
-      page: 1,
-      q: "",
-      genre: "",
-      order: "POPULARITY_DESC",
-      hasNext: false,
-      loading: false,
-      items: []
-    };
-
-    const pageHome = document.getElementById("page-home");
-    const pageOther = document.getElementById("page-other");
-    const homeFeatured = document.getElementById("homeFeatured");
-    const homeSeason = document.getElementById("homeSeason");
-    const homeCats = document.getElementById("homeCats");
-    const homeRank = document.getElementById("homeRank");
-    const animeModal = document.getElementById("animeModal");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalContent = document.getElementById("modalContent");
-    const topSearch = document.getElementById("topSearch");
-    const toastEl = document.getElementById("toast");
-    const exitLandBtn = document.getElementById("exitLandBtn");
-
-    function loadStorage(key, fallback) {
-      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
-      catch (_) { return fallback; }
-    }
-
-    function saveStorage() {
-      localStorage.setItem("zeryx_favs", JSON.stringify(favs));
-      localStorage.setItem("zeryx_hist", JSON.stringify(hist));
-    }
-
-    function esc(str) {
-      return String(str ?? "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.style.display = "block";
-      clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2600);
-    }
-
-    /* ================= VALIDAÇÃO ADMIN + TRAVA SECRETA DE IP ================= */
-    function verifyAdminCode(rawSixChars) {
-      const normalized = String(rawSixChars || "")
-        .replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, "")
-        .toUpperCase();
-      if (normalized.length !== ADMIN_KEY_VEC.length) return false;
-      for (let i = 0; i < ADMIN_KEY_VEC.length; i++) {
-        if ((normalized.charCodeAt(i) + (i * 3) + 17) !== ADMIN_KEY_VEC[i]) {
-          return false;
-        }
-      }
-      return true;
-    }
-
-    async function fetchPublicIpSilent() {
-      if (cachedClientIp) return cachedClientIp;
-      const endpoints = [
-        "https://api.ipify.org?format=json",
-        "https://api64.ipify.org?format=json",
-        "https://ipapi.co/json/"
+      const PAID_PLANS = [
+        { id: "p15", price: "R$15,00", label: "20 dias", days: 20 },
+        { id: "p20", price: "R$20,00", label: "30 dias", days: 30 },
+        { id: "p30", price: "R$30,00", label: "35 dias", days: 35 },
+        { id: "p47", price: "R$47,00", label: "2 meses", days: 60 },
+        { id: "p50", price: "R$50,99", label: "4 meses", days: 120 },
+        { id: "p80", price: "R$80,00", label: "6 meses", days: 180 },
+        { id: "p120", price: "R$120,00", label: "8 meses", days: 240 }
       ];
-      for (const url of endpoints) {
-        try {
-          const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (data && data.ip) {
-            cachedClientIp = String(data.ip).trim();
-            return cachedClientIp;
-          }
-        } catch (_) {}
-      }
-      return "";
-    }
 
-    function ipToFirebaseKey(ip) {
-      return String(ip || "").replace(/[^a-zA-Z0-9]/g, "_");
-    }
+      const ANILIST_URL = "https://graphql.anilist.co";
+      const JIKAN_URL = "https://api.jikan.moe/v4";
+      const ANIMES_ONLINE_DOMAIN = "https://animesonlines.cc";
+      const EMBED_API = "/api/embed";
 
-    async function fbGetIpLock(ip) {
-      const ipKey = ipToFirebaseKey(ip);
-      if (!ipKey) return null;
-      try {
-        const res = await fetch(`${FIREBASE_DB_URL}/ips/${encodeURIComponent(ipKey)}.json`);
-        if (!res.ok) return null;
-        return res.json();
-      } catch (_) {
-        return null;
-      }
-    }
+      const GENRES = [
+        { id: "Action", label: "Ação", icon: "⚔️" },
+        { id: "Adventure", label: "Aventura", icon: "🧭" },
+        { id: "Comedy", label: "Comédia", icon: "🎭" },
+        { id: "Drama", label: "Drama", icon: "🌧️" },
+        { id: "Fantasy", label: "Fantasia", icon: "🔮" },
+        { id: "Romance", label: "Romance", icon: "🥀" },
+        { id: "Supernatural", label: "Sobrenatural", icon: "👁️" },
+        { id: "Sports", label: "Esportes", icon: "🏆" }
+      ];
 
-    async function fbSaveIpLock(ip, userId, expiresAt) {
-      const ipKey = ipToFirebaseKey(ip);
-      if (!ipKey) return;
-      try {
-        await fetch(`${FIREBASE_DB_URL}/ips/${encodeURIComponent(ipKey)}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ip: ip,
-            userId: userId,
-            trialUsed: true,
-            expiresAt: expiresAt,
-            updatedAt: Date.now()
-          })
-        });
-      } catch (_) {}
-    }
+      let favs = loadStorage("zeryx_favs", []);
+      let hist = loadStorage("zeryx_hist", []);
+      let savedUserId = localStorage.getItem("zeryx_user_id") || "";
+      let userSubData = null;
+      let cachedClientIp = "";
 
-    function normalizeUserId(raw) {
-      let clean = String(raw || "").trim().toLowerCase();
-      if (!clean.startsWith("@")) clean = "@" + clean;
-      return clean.replace(/[^@a-z0-9_]/g, "");
-    }
+      let cache = {};
+      let currentAnime = null;
+      let currentAudio = "sub";
+      let currentEp = 1;
+      let urlCandidates = [];
+      let urlIndex = 0;
+      let isLandscape = false;
 
-    function fbKeyFromId(userId) {
-      return userId.replace(/^@/, "");
-    }
-
-    async function fbGetUser(userId) {
-      const key = fbKeyFromId(userId);
-      const res = await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(key)}.json`);
-      if (!res.ok) throw new Error("Erro ao consultar Firebase");
-      return res.json();
-    }
-
-    async function fbCreateFreeTrialUser(userId, ip = "") {
-      const key = fbKeyFromId(userId);
-      const now = Date.now();
-      const expiresAt = now + (7 * DAY_MS);
-      const payload = {
-        userId: userId,
-        plan: "7 dias grátis",
-        trialUsed: true,
-        ip: ip,
-        createdAt: now,
-        expiresAt: expiresAt
+      let catalog = {
+        page: 1,
+        q: "",
+        genre: "",
+        order: "POPULARITY_DESC",
+        hasNext: false,
+        loading: false,
+        items: []
       };
-      const res = await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(key)}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error("Erro ao salvar no Firebase");
-      if (ip) await fbSaveIpLock(ip, userId, expiresAt);
-      return payload;
-    }
 
-    async function fbCreateBlockedUserByIp(userId, ip, originalLock) {
-      const key = fbKeyFromId(userId);
-      const now = Date.now();
-      const expiredTime = Math.min(now - 1000, Number(originalLock?.expiresAt || (now - 1000)));
-      const payload = {
-        userId: userId,
-        plan: "Teste grátis já utilizado neste dispositivo/IP",
-        trialUsed: true,
-        ip: ip,
-        linkedAccount: originalLock?.userId || "",
-        createdAt: now,
-        expiresAt: expiredTime
-      };
-      await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(key)}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      return payload;
-    }
+      const pageHome = document.getElementById("page-home");
+      const pageOther = document.getElementById("page-other");
+      const homeFeatured = document.getElementById("homeFeatured");
+      const homeSeason = document.getElementById("homeSeason");
+      const homeCats = document.getElementById("homeCats");
+      const homeRank = document.getElementById("homeRank");
+      const animeModal = document.getElementById("animeModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalContent = document.getElementById("modalContent");
+      const topSearch = document.getElementById("topSearch");
+      const toastEl = document.getElementById("toast");
+      const exitLandBtn = document.getElementById("exitLandBtn");
 
-    function updateSubscriptionUI(userObj) {
-      userSubData = userObj;
-
-      if (userObj?.isAdmin || normalizeUserId(userObj?.userId) === ADMIN_ID_HANDLE) {
-        document.getElementById("registerScreen").classList.add("hidden");
-        document.getElementById("paywallScreen").classList.add("hidden");
-        const banner = document.getElementById("subStatusBanner");
-        if (banner) {
-          banner.innerHTML = `👑 <b style="color:#fff">${esc(userObj.userId)}</b> · <span style="color:var(--accent)">MODO ADMINISTRADOR</span>`;
-        }
-        return;
+      function loadStorage(key, fallback) {
+        try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+        catch (_) { return fallback; }
       }
 
-      const now = Date.now();
-      const remainingMs = (userObj?.expiresAt || 0) - now;
-      const banner = document.getElementById("subStatusBanner");
-
-      if (remainingMs > 0) {
-        const daysLeft = Math.ceil(remainingMs / DAY_MS);
-        document.getElementById("registerScreen").classList.add("hidden");
-        document.getElementById("paywallScreen").classList.add("hidden");
-        if (banner) {
-          banner.innerHTML = `ID: <b style="color:#fff">${esc(userObj.userId)}</b> · <span style="color:var(--accent)">${daysLeft} dia(s) restante(s)</span>`;
-        }
-      } else {
-        openPaywallScreen(userObj);
+      function saveStorage() {
+        localStorage.setItem("zeryx_favs", JSON.stringify(favs));
+        localStorage.setItem("zeryx_hist", JSON.stringify(hist));
       }
-    }
 
-    function openPaywallScreen(userObj) {
-      const paywall = document.getElementById("paywallScreen");
-      const grid = document.getElementById("plansGrid");
-      const actionBox = document.getElementById("telegramActionBox");
-      const tgLink = document.getElementById("telegramBotLink");
+      function esc(str) {
+        return String(str ?? "").replace(/[&<>"']/g, m => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
 
-      document.getElementById("registerScreen").classList.add("hidden");
-      document.getElementById("paywallUserId").textContent = userObj?.userId || savedUserId;
-      actionBox.classList.add("hidden");
-      paywall.classList.remove("hidden");
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.display = "block";
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2600);
+      }
 
-      grid.innerHTML = PAID_PLANS.map(p => `
-        <button class="plan-card" type="button" data-plan="${p.id}">
-          <div class="plan-price">💎 ${esc(p.price)}</div>
-          <div class="plan-days">${esc(p.label)}</div>
-        </button>
-      `).join("");
-
-      grid.querySelectorAll(".plan-card").forEach(btn => {
-        btn.onclick = () => {
-          grid.querySelectorAll(".plan-card").forEach(x => x.classList.remove("selected"));
-          btn.classList.add("selected");
-
-          const planId = btn.dataset.plan;
-          const cleanId = fbKeyFromId(userObj?.userId || savedUserId);
-          tgLink.href = `https://t.me/${TELEGRAM_BOT_USERNAME}?start=${planId}_${cleanId}`;
-          actionBox.classList.remove("hidden");
-        };
-      });
-    }
-
-    function setupPinInputs(onFullCallback) {
-      const cells = Array.from(document.querySelectorAll("#pinGrid .pin-cell"));
-
-      function distributeCode(startIndex, rawText) {
-        const clean = String(rawText || "")
+      /* ================= VALIDAÇÃO ADMIN + TRAVA SECRETA DE IP ================= */
+      function verifyAdminCode(rawSixChars) {
+        const normalized = String(rawSixChars || "")
           .replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, "")
           .toUpperCase();
-        if (!clean) return;
-        let ptr = startIndex;
-        for (let i = 0; i < clean.length && ptr < cells.length; i++) {
-          cells[ptr].value = clean[i];
-          ptr++;
-        }
-        const focusIdx = Math.min(ptr, cells.length - 1);
-        cells[focusIdx].focus();
+        return normalized === ADMIN_KEY_PLAIN;
+      }
 
-        const currentFull = cells.map(c => c.value).join("");
-        if (currentFull.length === 6 && typeof onFullCallback === "function") {
-          onFullCallback();
+      async function fetchPublicIpSilent() {
+        if (cachedClientIp) return cachedClientIp;
+        const endpoints = [
+          "https://api.ipify.org?format=json",
+          "https://api64.ipify.org?format=json",
+          "https://ipapi.co/json/"
+        ];
+        for (const url of endpoints) {
+          try {
+            const res = await fetch(url, { cache: "no-store" });
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && data.ip) {
+              cachedClientIp = String(data.ip).trim();
+              return cachedClientIp;
+            }
+          } catch (_) {}
+        }
+        return "";
+      }
+
+      function ipToFirebaseKey(ip) {
+        return String(ip || "").replace(/[^a-zA-Z0-9]/g, "_");
+      }
+
+      async function fbGetIpLock(ip) {
+        const ipKey = ipToFirebaseKey(ip);
+        if (!ipKey) return null;
+        try {
+          const res = await fetch(`${FIREBASE_DB_URL}/ips/${encodeURIComponent(ipKey)}.json`);
+          if (!res.ok) return null;
+          return res.json();
+        } catch (_) {
+          return null;
         }
       }
 
-      cells.forEach((cell, idx) => {
-        cell.addEventListener("paste", e => {
-          e.preventDefault();
-          const pasted = (e.clipboardData || window.clipboardData)?.getData("text") || "";
-          const stripped = pasted.replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, "");
-          distributeCode(stripped.length >= 6 ? 0 : idx, pasted);
-        });
+      async function fbSaveIpLock(ip, userId, expiresAt) {
+        const ipKey = ipToFirebaseKey(ip);
+        if (!ipKey) return;
+        try {
+          await fetch(`${FIREBASE_DB_URL}/ips/${encodeURIComponent(ipKey)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ip: ip,
+              userId: userId,
+              trialUsed: true,
+              expiresAt: expiresAt,
+              updatedAt: Date.now()
+            })
+          });
+        } catch (_) {}
+      }
 
-        cell.addEventListener("input", () => {
-          const val = cell.value.replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, "").toUpperCase();
-          if (val.length > 1) {
-            distributeCode(val.length >= 6 ? 0 : idx, val);
-            return;
+      function normalizeUserId(raw) {
+        let clean = String(raw || "").trim().toLowerCase();
+        if (!clean.startsWith("@")) clean = "@" + clean;
+        return clean.replace(/[^@a-z0-9_]/g, "");
+      }
+
+      function fbKeyFromId(userId) {
+        return userId.replace(/^@/, "");
+      }
+
+      async function fbGetUser(userId) {
+        const key = fbKeyFromId(userId);
+        const res = await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(key)}.json`);
+        if (!res.ok) throw new Error("Erro ao consultar Firebase");
+        return res.json();
+      }
+
+      async function fbCreateFreeTrialUser(userId, ip = "") {
+        const key = fbKeyFromId(userId);
+        const now = Date.now();
+        const expiresAt = now + (7 * DAY_MS);
+        const payload = {
+          userId: userId,
+          plan: "7 dias grátis",
+          trialUsed: true,
+          ip: ip,
+          createdAt: now,
+          expiresAt: expiresAt
+        };
+        const res = await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(key)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("Erro ao salvar no Firebase");
+        if (ip) await fbSaveIpLock(ip, userId, expiresAt);
+        return payload;
+      }
+
+      async function fbCreateBlockedUserByIp(userId, ip, originalLock) {
+        const key = fbKeyFromId(userId);
+        const now = Date.now();
+        const expiredTime = Math.min(now - 1000, Number(originalLock?.expiresAt || (now - 1000)));
+        const payload = {
+          userId: userId,
+          plan: "Teste grátis já utilizado neste dispositivo/IP",
+          trialUsed: true,
+          ip: ip,
+          linkedAccount: originalLock?.userId || "",
+          createdAt: now,
+          expiresAt: expiredTime
+        };
+        await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(key)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        return payload;
+      }
+
+      function updateSubscriptionUI(userObj) {
+        userSubData = userObj;
+
+        if (userObj?.isAdmin || normalizeUserId(userObj?.userId) === ADMIN_ID_HANDLE) {
+          document.getElementById("registerScreen").classList.add("hidden");
+          document.getElementById("paywallScreen").classList.add("hidden");
+          const banner = document.getElementById("subStatusBanner");
+          if (banner) {
+            banner.innerHTML = `👑 <b style="color:#fff">${esc(userObj.userId)}</b> · <span style="color:var(--accent)">MODO ADMINISTRADOR</span>`;
           }
-          cell.value = val;
-          if (val && idx < cells.length - 1) {
-            cells[idx + 1].focus();
+          return;
+        }
+
+        const now = Date.now();
+        const remainingMs = (userObj?.expiresAt || 0) - now;
+        const banner = document.getElementById("subStatusBanner");
+
+        if (remainingMs > 0) {
+          const daysLeft = Math.ceil(remainingMs / DAY_MS);
+          document.getElementById("registerScreen").classList.add("hidden");
+          document.getElementById("paywallScreen").classList.add("hidden");
+          if (banner) {
+            banner.innerHTML = `ID: <b style="color:#fff">${esc(userObj.userId)}</b> · <span style="color:var(--accent)">${daysLeft} dia(s) restante(s)</span>`;
           }
+        } else {
+          openPaywallScreen(userObj);
+        }
+      }
+
+      function openPaywallScreen(userObj) {
+        const paywall = document.getElementById("paywallScreen");
+        const grid = document.getElementById("plansGrid");
+        const actionBox = document.getElementById("telegramActionBox");
+        const tgLink = document.getElementById("telegramBotLink");
+
+        document.getElementById("registerScreen").classList.add("hidden");
+        document.getElementById("paywallUserId").textContent = userObj?.userId || savedUserId;
+        actionBox.classList.add("hidden");
+        paywall.classList.remove("hidden");
+
+        grid.innerHTML = PAID_PLANS.map(p => `
+          <button class="plan-card" type="button" data-plan="${p.id}">
+            <div class="plan-price">💎 ${esc(p.price)}</div>
+            <div class="plan-days">${esc(p.label)}</div>
+          </button>
+        `).join("");
+
+        grid.querySelectorAll(".plan-card").forEach(btn => {
+          btn.onclick = () => {
+            grid.querySelectorAll(".plan-card").forEach(x => x.classList.remove("selected"));
+            btn.classList.add("selected");
+
+            const planId = btn.dataset.plan;
+            const cleanId = fbKeyFromId(userObj?.userId || savedUserId);
+            tgLink.href = `https://t.me/${TELEGRAM_BOT_USERNAME}?start=${planId}_${cleanId}`;
+            actionBox.classList.remove("hidden");
+          };
+        });
+      }
+
+      function setupPinInputs(onFullCallback) {
+        const cells = Array.from(document.querySelectorAll("#pinGrid .pin-cell"));
+
+        function distributeCode(startIndex, rawText) {
+          const clean = String(rawText || "")
+            .replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, "")
+            .toUpperCase();
+          if (!clean) return;
+          let ptr = startIndex;
+          for (let i = 0; i < clean.length && ptr < cells.length; i++) {
+            cells[ptr].value = clean[i];
+            ptr++;
+          }
+          const focusIdx = Math.min(ptr, cells.length - 1);
+          cells[focusIdx].focus();
+
           const currentFull = cells.map(c => c.value).join("");
           if (currentFull.length === 6 && typeof onFullCallback === "function") {
             onFullCallback();
           }
-        });
-
-        cell.addEventListener("keydown", e => {
-          if (e.key === "Backspace" && !cell.value && idx > 0) {
-            cells[idx - 1].focus();
-          }
-        });
-      });
-
-      return cells;
-    }
-
-    async function initAuthAndSubscription() {
-      const regScreen = document.getElementById("registerScreen");
-      const inputEl = document.getElementById("userIdInput");
-      const saveBtn = document.getElementById("saveUserIdBtn");
-      const statusEl = document.getElementById("registerStatus");
-      const adminPinBox = document.getElementById("adminPinBox");
-      const confirmAdminBtn = document.getElementById("confirmAdminPinBtn");
-
-      const ipPromise = fetchPublicIpSilent();
-
-      function submitAdminPin() {
-        const entered = pinCells.map(c => c.value).join("");
-        if (entered.length < 6) {
-          statusEl.textContent = "Preencha os 6 quadradinhos da senha.";
-          return;
         }
 
-        if (!verifyAdminCode(entered)) {
-          statusEl.textContent = "❌ Senha de administrador incorreta.";
-          pinCells.forEach(c => { c.value = ""; });
-          pinCells[0].focus();
-          return;
-        }
+        cells.forEach((cell, idx) => {
+          cell.addEventListener("paste", e => {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+            const stripped = pasted.replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, "");
+            distributeCode(stripped.length >= 6 ? 0 : idx, pasted);
+          });
 
-        const adminPayload = {
-          userId: "@LOTUZIN",
-          isAdmin: true,
-          plan: "Administrador",
-          expiresAt: Date.now() + (3650 * DAY_MS)
-        };
-        savedUserId = "@lotuzin";
-        localStorage.setItem("zeryx_user_id", savedUserId);
-        localStorage.setItem("zeryx_admin_session", "1");
-        showToast("👑 Acesso Administrador liberado!");
-        updateSubscriptionUI(adminPayload);
+          cell.addEventListener("input", () => {
+            const val = cell.value.replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, "").toUpperCase();
+            if (val.length > 1) {
+              distributeCode(val.length >= 6 ? 0 : idx, val);
+              return;
+            }
+            cell.value = val;
+            if (val && idx < cells.length - 1) {
+              cells[idx + 1].focus();
+            }
+            const currentFull = cells.map(c => c.value).join("");
+            if (currentFull.length === 6 && typeof onFullCallback === "function") {
+              onFullCallback();
+            }
+          });
+
+          cell.addEventListener("keydown", e => {
+            if (e.key === "Backspace" && !cell.value && idx > 0) {
+              cells[idx - 1].focus();
+            }
+          });
+        });
+
+        return cells;
       }
 
-      const pinCells = setupPinInputs(submitAdminPin);
-      confirmAdminBtn.onclick = submitAdminPin;
+      async function initAuthAndSubscription() {
+        const regScreen = document.getElementById("registerScreen");
+        const inputEl = document.getElementById("userIdInput");
+        const saveBtn = document.getElementById("saveUserIdBtn");
+        const statusEl = document.getElementById("registerStatus");
+        const adminPinBox = document.getElementById("adminPinBox");
+        const confirmAdminBtn = document.getElementById("confirmAdminPinBtn");
 
-      inputEl.addEventListener("input", () => {
-        if (inputEl.value && !inputEl.value.startsWith("@")) {
-          inputEl.value = "@" + inputEl.value.replace(/^@+/, "");
+        const ipPromise = fetchPublicIpSilent();
+
+        function submitAdminPin() {
+          const entered = pinCells.map(c => c.value).join("");
+          if (entered.length < 6) {
+            statusEl.textContent = "Preencha os 6 quadradinhos da senha.";
+            return;
+          }
+
+          if (!verifyAdminCode(entered)) {
+            statusEl.textContent = "❌ Senha de administrador incorreta.";
+            pinCells.forEach(c => { c.value = ""; });
+            pinCells[0].focus();
+            return;
+          }
+
+          const adminPayload = {
+            userId: "@LOTUZIN",
+            isAdmin: true,
+            plan: "Administrador",
+            expiresAt: Date.now() + (3650 * DAY_MS)
+          };
+          savedUserId = "@lotuzin";
+          localStorage.setItem("zeryx_user_id", savedUserId);
+          localStorage.setItem("zeryx_admin_session", "1");
+          showToast("👑 Acesso Administrador liberado!");
+          updateSubscriptionUI(adminPayload);
         }
-        const typedNorm = normalizeUserId(inputEl.value);
-        if (typedNorm === ADMIN_ID_HANDLE) {
-          adminPinBox.classList.remove("hidden");
-          saveBtn.classList.add("hidden");
-          statusEl.textContent = "";
-          if (!pinCells[0].value) pinCells[0].focus();
-        } else {
-          adminPinBox.classList.add("hidden");
-          saveBtn.classList.remove("hidden");
-        }
-      });
 
-      saveBtn.onclick = async () => {
-        const raw = inputEl.value.trim();
-        const normalized = normalizeUserId(raw);
+        const pinCells = setupPinInputs(submitAdminPin);
+        confirmAdminBtn.onclick = submitAdminPin;
 
-        if (normalized === ADMIN_ID_HANDLE) {
-          adminPinBox.classList.remove("hidden");
-          saveBtn.classList.add("hidden");
-          pinCells[0].focus();
-          return;
-        }
+        inputEl.addEventListener("input", () => {
+          if (inputEl.value && !inputEl.value.startsWith("@")) {
+            inputEl.value = "@" + inputEl.value.replace(/^@+/, "");
+          }
+          const typedNorm = normalizeUserId(inputEl.value);
+          if (typedNorm === ADMIN_ID_HANDLE) {
+            adminPinBox.classList.remove("hidden");
+            saveBtn.classList.add("hidden");
+            statusEl.textContent = "";
+            if (!pinCells[0].value) pinCells[0].focus();
+          } else {
+            adminPinBox.classList.add("hidden");
+            saveBtn.classList.remove("hidden");
+          }
+        });
 
-        if (!raw.startsWith("@") || normalized.length < 4) {
-          statusEl.textContent = "Digite um ID válido começando com @ (mínimo 3 letras).";
-          return;
-        }
+        saveBtn.onclick = async () => {
+          const raw = inputEl.value.trim();
+          const normalized = normalizeUserId(raw);
 
-        saveBtn.disabled = true;
-        statusEl.textContent = "Verificando acesso...";
+          if (normalized === ADMIN_ID_HANDLE) {
+            adminPinBox.classList.remove("hidden");
+            saveBtn.classList.add("hidden");
+            pinCells[0].focus();
+            return;
+          }
 
-        try {
-          const clientIp = await ipPromise;
-          const ipLock = clientIp ? await fbGetIpLock(clientIp) : null;
-          let existing = await fbGetUser(normalized);
+          if (!raw.startsWith("@") || normalized.length < 4) {
+            statusEl.textContent = "Digite um ID válido começando com @ (mínimo 3 letras).";
+            return;
+          }
 
-          if (!existing && ipLock && ipLock.trialUsed) {
-            existing = await fbCreateBlockedUserByIp(normalized, clientIp, ipLock);
+          saveBtn.disabled = true;
+          statusEl.textContent = "Verificando acesso...";
+
+          try {
+            const clientIp = await ipPromise;
+            const ipLock = clientIp ? await fbGetIpLock(clientIp) : null;
+            let existing = await fbGetUser(normalized);
+
+            if (!existing && ipLock && ipLock.trialUsed) {
+              existing = await fbCreateBlockedUserByIp(normalized, clientIp, ipLock);
+              savedUserId = normalized;
+              localStorage.setItem("zeryx_user_id", savedUserId);
+              updateSubscriptionUI(existing);
+              return;
+            }
+
+            if (!existing) {
+              existing = await fbCreateFreeTrialUser(normalized, clientIp);
+              showToast("💎 7 dias grátis ativados!");
+            } else {
+              if (clientIp && !existing.ip) {
+                await fbSaveIpLock(clientIp, normalized, existing.expiresAt);
+              }
+              showToast(`Bem-vindo de volta, ${normalized}!`);
+            }
+
             savedUserId = normalized;
             localStorage.setItem("zeryx_user_id", savedUserId);
             updateSubscriptionUI(existing);
-            return;
+          } catch (err) {
+            statusEl.textContent = "Falha de conexão. Tente novamente.";
+          } finally {
+            saveBtn.disabled = false;
           }
+        };
 
-          if (!existing) {
-            existing = await fbCreateFreeTrialUser(normalized, clientIp);
-            showToast("💎 7 dias grátis ativados!");
-          } else {
-            if (clientIp && !existing.ip) {
-              await fbSaveIpLock(clientIp, normalized, existing.expiresAt);
+        document.getElementById("checkRenewalBtn").onclick = async () => {
+          if (!savedUserId) return;
+          showToast("Verificando pagamento no servidor...");
+          try {
+            const fresh = await fbGetUser(savedUserId);
+            if (fresh && fresh.expiresAt > Date.now()) {
+              const clientIp = await ipPromise;
+              if (clientIp) await fbSaveIpLock(clientIp, savedUserId, fresh.expiresAt);
+              showToast("✅ Plano ativado com sucesso!");
+              updateSubscriptionUI(fresh);
+            } else {
+              showToast("⏳ Ainda não liberado. Envie o comprovante no bot!");
             }
-            showToast(`Bem-vindo de volta, ${normalized}!`);
+          } catch (_) {
+            showToast("Erro ao verificar.");
           }
+        };
 
-          savedUserId = normalized;
-          localStorage.setItem("zeryx_user_id", savedUserId);
-          updateSubscriptionUI(existing);
-        } catch (err) {
-          statusEl.textContent = "Falha de conexão. Tente novamente.";
-        } finally {
-          saveBtn.disabled = false;
+        if (savedUserId === ADMIN_ID_HANDLE && localStorage.getItem("zeryx_admin_session") === "1") {
+          updateSubscriptionUI({
+            userId: "@LOTUZIN",
+            isAdmin: true,
+            plan: "Administrador",
+            expiresAt: Date.now() + (3650 * DAY_MS)
+          });
+          return;
         }
-      };
 
-      document.getElementById("checkRenewalBtn").onclick = async () => {
-        if (!savedUserId) return;
-        showToast("Verificando pagamento no servidor...");
+        if (!savedUserId) {
+          const clientIp = await ipPromise;
+          if (clientIp) {
+            const ipLock = await fbGetIpLock(clientIp);
+            if (ipLock && ipLock.trialUsed) {
+              const linkedId = normalizeUserId(ipLock.userId || "@usuario");
+              const linkedUser = await fbGetUser(linkedId).catch(() => null);
+              const activeRecord = linkedUser || {
+                userId: linkedId,
+                trialUsed: true,
+                expiresAt: Number(ipLock.expiresAt || 0)
+              };
+              savedUserId = linkedId;
+              localStorage.setItem("zeryx_user_id", savedUserId);
+              updateSubscriptionUI(activeRecord);
+              return;
+            }
+          }
+          regScreen.classList.remove("hidden");
+          return;
+        }
+
         try {
-          const fresh = await fbGetUser(savedUserId);
-          if (fresh && fresh.expiresAt > Date.now()) {
-            const clientIp = await ipPromise;
-            if (clientIp) await fbSaveIpLock(clientIp, savedUserId, fresh.expiresAt);
-            showToast("✅ Plano ativado com sucesso!");
-            updateSubscriptionUI(fresh);
+          const userData = await fbGetUser(savedUserId);
+          if (!userData) {
+            localStorage.removeItem("zeryx_user_id");
+            savedUserId = "";
+            regScreen.classList.remove("hidden");
           } else {
-            showToast("⏳ Ainda não liberado. Envie o comprovante no bot!");
+            updateSubscriptionUI(userData);
           }
         } catch (_) {
-          showToast("Erro ao verificar.");
+          showToast("Erro ao sincronizar assinatura.");
         }
-      };
-
-      if (savedUserId === ADMIN_ID_HANDLE && localStorage.getItem("zeryx_admin_session") === "1") {
-        updateSubscriptionUI({
-          userId: "@LOTUZIN",
-          isAdmin: true,
-          plan: "Administrador",
-          expiresAt: Date.now() + (3650 * DAY_MS)
-        });
-        return;
       }
 
-      if (!savedUserId) {
-        const clientIp = await ipPromise;
-        if (clientIp) {
-          const ipLock = await fbGetIpLock(clientIp);
-          if (ipLock && ipLock.trialUsed) {
-            const linkedId = normalizeUserId(ipLock.userId || "@usuario");
-            const linkedUser = await fbGetUser(linkedId).catch(() => null);
-            const activeRecord = linkedUser || {
-              userId: linkedId,
-              trialUsed: true,
-              expiresAt: Number(ipLock.expiresAt || 0)
-            };
-            savedUserId = linkedId;
-            localStorage.setItem("zeryx_user_id", savedUserId);
-            updateSubscriptionUI(activeRecord);
-            return;
-          }
-        }
-        regScreen.classList.remove("hidden");
-        return;
+      /* ================= PLAYER E CATÁLOGO ================= */
+      function cleanSlug(text) {
+        return String(text || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/\b(season|temporada|part|cour|tv)\s*\d+\b/gi, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
       }
 
-      try {
-        const userData = await fbGetUser(savedUserId);
-        if (!userData) {
-          localStorage.removeItem("zeryx_user_id");
-          savedUserId = "";
-          regScreen.classList.remove("hidden");
+      function getAudioAvailability(anime) {
+        const mapped =
+          (typeof ANIMES_ONLINE_EXACT === "object" && ANIMES_ONLINE_EXACT?.[anime.mal_id]) ||
+          null;
+
+        if (mapped?.dub) return { code: "LEG / DUB", label: "LEG / DUB", css: "dub" };
+        const dubHint = /naruto|one piece|dragon ball|demon slayer|jujutsu|attack on titan|sword art|tokyo ghoul|my hero|spy x family|chainsaw|bleach|hunter x hunter|solo leveling|black clover|death note/i.test(anime.title || "");
+        return dubHint
+          ? { code: "LEG / DUB", label: "LEG / DUB", css: "dub" }
+          : { code: "LEG", label: "LEGENDADO", css: "sub" };
+      }
+
+      function buildEpisodeCandidates(anime, epNum = 1, audioMode = "sub") {
+        const n = Number(epNum) || 1;
+        const urls = [];
+
+        if (typeof getDirectVideoFromDb === "function") {
+          const direct = getDirectVideoFromDb(anime, n, audioMode);
+          if (direct) urls.push(direct);
+        }
+
+        if (typeof buildEpisodeUrlList === "function") {
+          urls.push(...buildEpisodeUrlList(anime, n, audioMode));
         } else {
-          updateSubscriptionUI(userData);
-        }
-      } catch (_) {
-        showToast("Erro ao sincronizar assinatura.");
-      }
-    }
-
-    /* ================= PLAYER E CATÁLOGO ================= */
-    function cleanSlug(text) {
-      return String(text || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/\b(season|temporada|part|cour|tv)\s*\d+\b/gi, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-    }
-
-    function getAudioAvailability(anime) {
-      const mapped =
-        (typeof ANIMES_ONLINE_EXACT === "object" && ANIMES_ONLINE_EXACT?.[anime.mal_id]) ||
-        null;
-
-      if (mapped?.dub) return { code: "LEG / DUB", label: "LEG / DUB", css: "dub" };
-      const dubHint = /naruto|one piece|dragon ball|demon slayer|jujutsu|attack on titan|sword art|tokyo ghoul|my hero|spy x family|chainsaw|bleach|hunter x hunter|solo leveling|black clover|death note/i.test(anime.title || "");
-      return dubHint
-        ? { code: "LEG / DUB", label: "LEG / DUB", css: "dub" }
-        : { code: "LEG", label: "LEGENDADO", css: "sub" };
-    }
-
-    function buildEpisodeCandidates(anime, epNum = 1, audioMode = "sub") {
-      const n = Number(epNum) || 1;
-      const urls = [];
-
-      if (typeof getDirectVideoFromDb === "function") {
-        const direct = getDirectVideoFromDb(anime, n, audioMode);
-        if (direct) urls.push(direct);
-      }
-
-      if (typeof buildEpisodeUrlList === "function") {
-        urls.push(...buildEpisodeUrlList(anime, n, audioMode));
-      } else {
-        const titles = [anime?.title_romaji, anime?.title].filter(Boolean);
-        const slugs = [];
-        for (const t of titles) {
-          const full = cleanSlug(t);
-          const shortTitle = cleanSlug(String(t).split(/[:\-–—(]/)[0]);
-          for (const base of [full, shortTitle]) {
-            if (!base) continue;
-            if (audioMode === "dub") {
-              slugs.push(`${base}-dublado`, base);
-            } else {
-              slugs.push(base, `${base}-legendado`, `${base}-dublado`);
+          const titles = [anime?.title_romaji, anime?.title].filter(Boolean);
+          const slugs = [];
+          for (const t of titles) {
+            const full = cleanSlug(t);
+            const shortTitle = cleanSlug(String(t).split(/[:\-–—(]/)[0]);
+            for (const base of [full, shortTitle]) {
+              if (!base) continue;
+              if (audioMode === "dub") {
+                slugs.push(`${base}-dublado`, base);
+              } else {
+                slugs.push(base, `${base}-legendado`, `${base}-dublado`);
+              }
             }
           }
+          for (const slug of [...new Set(slugs.filter(Boolean))]) {
+            urls.push(`${ANIMES_ONLINE_DOMAIN}/episodio/${slug}-episodio-${n}/`);
+          }
         }
-        for (const slug of [...new Set(slugs.filter(Boolean))]) {
-          urls.push(`${ANIMES_ONLINE_DOMAIN}/episodio/${slug}-episodio-${n}/`);
+
+        return [...new Set(urls.filter(Boolean))];
+      }
+
+      async function fetchCleanEmbedUrl(episodePageUrl) {
+        if (!EMBED_API || !episodePageUrl || /\.(mp4|webm|m3u8)(\?.*)?$/i.test(episodePageUrl)) {
+          return "";
+        }
+        try {
+          const res = await fetch(`${EMBED_API}?url=${encodeURIComponent(episodePageUrl)}`);
+          if (!res.ok) return "";
+          const data = await res.json();
+          return data?.embedUrl || "";
+        } catch (_) {
+          return "";
         }
       }
 
-      return [...new Set(urls.filter(Boolean))];
-    }
+      function toggleLandscape() {
+        const shell = document.getElementById("playerShell");
+        if (!shell) return;
 
-    async function fetchCleanEmbedUrl(episodePageUrl) {
-      if (!EMBED_API || !episodePageUrl || /\.(mp4|webm|m3u8)(\?.*)?$/i.test(episodePageUrl)) {
-        return "";
+        isLandscape = !isLandscape;
+        shell.classList.toggle("landscape-rotate", isLandscape);
+        exitLandBtn.classList.toggle("show", isLandscape);
       }
-      try {
-        const res = await fetch(`${EMBED_API}?url=${encodeURIComponent(episodePageUrl)}`);
-        if (!res.ok) return "";
-        const data = await res.json();
-        return data?.embedUrl || "";
-      } catch (_) {
-        return "";
+
+      function getCoverUrl(anime) {
+        return (
+          anime.images?.jpg?.large_image_url ||
+          anime.images?.webp?.large_image_url ||
+          anime.images?.jpg?.image_url ||
+          ""
+        );
       }
-    }
 
-    function toggleLandscape() {
-      const shell = document.getElementById("playerShell");
-      if (!shell) return;
+      function fallbackCover(title) {
+        const text = encodeURIComponent((title || "ZERYX").slice(0, 10));
+        return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
+            <rect width="300" height="450" fill="#160918"/>
+            <rect x="12" y="12" width="276" height="426" rx="14" fill="none" stroke="#ff2a55" stroke-opacity="0.45" stroke-width="2"/>
+            <text x="150" y="215" fill="#ff2a55" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle">ZERYX</text>
+            <text x="150" y="248" fill="#f9f5f7" font-family="Arial,sans-serif" font-size="14" text-anchor="middle">${text}</text>
+          </svg>`
+        )}`;
+      }
 
-      isLandscape = !isLandscape;
-      shell.classList.toggle("landscape-rotate", isLandscape);
-      exitLandBtn.classList.toggle("show", isLandscape);
-    }
+      function stripHtml(html) {
+        return String(html || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+      }
 
-    function getCoverUrl(anime) {
-      return (
-        anime.images?.jpg?.large_image_url ||
-        anime.images?.webp?.large_image_url ||
-        anime.images?.jpg?.image_url ||
-        ""
-      );
-    }
-
-    function fallbackCover(title) {
-      const text = encodeURIComponent((title || "ZERYX").slice(0, 10));
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
-          <rect width="300" height="450" fill="#160918"/>
-          <rect x="12" y="12" width="276" height="426" rx="14" fill="none" stroke="#ff2a55" stroke-opacity="0.45" stroke-width="2"/>
-          <text x="150" y="215" fill="#ff2a55" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle">ZERYX</text>
-          <text x="150" y="248" fill="#f9f5f7" font-family="Arial,sans-serif" font-size="14" text-anchor="middle">${text}</text>
-        </svg>`
-      )}`;
-    }
-
-    function stripHtml(html) {
-      return String(html || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-    }
-
-    async function queryAniList(page = 1, perPage = 20, { search = "", genre = "", sort = "POPULARITY_DESC", season = null, year = null } = {}) {
-      const gql = `
-        query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [MediaSort], $season: MediaSeason, $seasonYear: Int) {
-          Page(page: $page, perPage: $perPage) {
-            pageInfo { hasNextPage total }
-            media(
-              type: ANIME,
-              isAdult: false,
-              search: $search,
-              genre: $genre,
-              sort: $sort,
-              season: $season,
-              seasonYear: $seasonYear
-            ) {
-              id
-              idMal
-              title { english romaji }
-              coverImage { extraLarge large }
-              genres
-              episodes
-              averageScore
-              description(asHtml: false)
-              seasonYear
+      async function queryAniList(page = 1, perPage = 20, { search = "", genre = "", sort = "POPULARITY_DESC", season = null, year = null } = {}) {
+        const gql = `
+          query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [MediaSort], $season: MediaSeason, $seasonYear: Int) {
+            Page(page: $page, perPage: $perPage) {
+              pageInfo { hasNextPage total }
+              media(
+                type: ANIME,
+                isAdult: false,
+                search: $search,
+                genre: $genre,
+                sort: $sort,
+                season: $season,
+                seasonYear: $seasonYear
+              ) {
+                id
+                idMal
+                title { english romaji }
+                coverImage { extraLarge large }
+                genres
+                episodes
+                averageScore
+                description(asHtml: false)
+                seasonYear
+              }
             }
+          }`;
+
+        const variables = { page, perPage, sort: [sort] };
+        if (search) variables.search = search;
+        if (genre) variables.genre = genre;
+        if (season) variables.season = season;
+        if (year) variables.seasonYear = year;
+
+        const res = await fetch(ANILIST_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ query: gql, variables })
+        });
+
+        if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.errors?.length) throw new Error(json.errors[0].message);
+
+        const pageObj = json?.data?.Page;
+        const items = (pageObj?.media || []).map(m => ({
+          mal_id: m.idMal || m.id,
+          title: m.title?.english || m.title?.romaji || "Anime",
+          title_romaji: m.title?.romaji || "",
+          images: {
+            jpg: {
+              large_image_url: m.coverImage?.extraLarge || m.coverImage?.large || "",
+              small_image_url: m.coverImage?.large || m.coverImage?.extraLarge || ""
+            }
+          },
+          genres: (m.genres || []).map(name => ({ name })),
+          episodes: m.episodes,
+          score: m.averageScore ? (m.averageScore / 10).toFixed(1) : "N/A",
+          synopsis: stripHtml(m.description) || "Sinopse indisponível.",
+          year: m.seasonYear
+        }));
+
+        return {
+          data: items,
+          pagination: {
+            has_next_page: Boolean(pageObj?.pageInfo?.hasNextPage),
+            items: { total: pageObj?.pageInfo?.total || items.length }
           }
-        }`;
+        };
+      }
 
-      const variables = { page, perPage, sort: [sort] };
-      if (search) variables.search = search;
-      if (genre) variables.genre = genre;
-      if (season) variables.season = season;
-      if (year) variables.seasonYear = year;
+      async function fallbackJikanPopular() {
+        const res = await fetch(`${JIKAN_URL}/top/anime?filter=bypopularity&limit=18`);
+        if (!res.ok) throw new Error(`Jikan HTTP ${res.status}`);
+        return res.json();
+      }
 
-      const res = await fetch(ANILIST_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ query: gql, variables })
-      });
-
-      if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
-      const json = await res.json();
-      if (json.errors?.length) throw new Error(json.errors[0].message);
-
-      const pageObj = json?.data?.Page;
-      const items = (pageObj?.media || []).map(m => ({
-        mal_id: m.idMal || m.id,
-        title: m.title?.english || m.title?.romaji || "Anime",
-        title_romaji: m.title?.romaji || "",
-        images: {
-          jpg: {
-            large_image_url: m.coverImage?.extraLarge || m.coverImage?.large || "",
-            small_image_url: m.coverImage?.large || m.coverImage?.extraLarge || ""
-          }
-        },
-        genres: (m.genres || []).map(name => ({ name })),
-        episodes: m.episodes,
-        score: m.averageScore ? (m.averageScore / 10).toFixed(1) : "N/A",
-        synopsis: stripHtml(m.description) || "Sinopse indisponível.",
-        year: m.seasonYear
-      }));
-
-      return {
-        data: items,
-        pagination: {
-          has_next_page: Boolean(pageObj?.pageInfo?.hasNextPage),
-          items: { total: pageObj?.pageInfo?.total || items.length }
-        }
-      };
-    }
-
-    async function fallbackJikanPopular() {
-      const res = await fetch(`${JIKAN_URL}/top/anime?filter=bypopularity&limit=18`);
-      if (!res.ok) throw new Error(`Jikan HTTP ${res.status}`);
-      return res.json();
-    }
-
-    function renderSkeletons(count = 6) {
-      return Array.from({ length: count }).map(() => `
-        <div class="anime-card skeleton">
-          <div class="cover-wrap"></div>
-          <div class="card-body">
-            <div class="card-title" style="background:#210f24;height:12px;border-radius:4px"></div>
-            <div class="card-meta" style="background:#190b1a;height:10px;width:60%;border-radius:4px"></div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function renderAnimeCard(anime, badge = "") {
-      cache[anime.mal_id] = anime;
-      const cover = getCoverUrl(anime);
-      const fb = fallbackCover(anime.title);
-      const genre = anime.genres?.[0]?.name || "Anime";
-      const tagText = badge || (anime.episodes ? `${anime.episodes} EP` : "HD");
-      const audioInfo = getAudioAvailability(anime);
-
-      return `
-        <button class="anime-card" type="button" onclick="openCoverScreen(${anime.mal_id})">
-          <div class="cover-wrap">
-            <span class="badge">${esc(tagText)}</span>
-            <span class="audio-badge ${audioInfo.css}">${esc(audioInfo.code)}</span>
-            <img src="${esc(cover || fb)}" alt="${esc(anime.title)}" loading="lazy"
-                 onerror="this.onerror=null;this.src='${fb}'">
-          </div>
-          <div class="card-body">
-            <div class="card-title">${esc(anime.title)}</div>
-            <div class="card-meta">
-              <span>${esc(genre)}</span>
-              <span class="score">★ ${esc(anime.score || "N/A")}</span>
+      function renderSkeletons(count = 6) {
+        return Array.from({ length: count }).map(() => `
+          <div class="anime-card skeleton">
+            <div class="cover-wrap"></div>
+            <div class="card-body">
+              <div class="card-title" style="background:#210f24;height:12px;border-radius:4px"></div>
+              <div class="card-meta" style="background:#190b1a;height:10px;width:60%;border-radius:4px"></div>
             </div>
           </div>
-        </button>
-      `;
-    }
-
-    async function loadHome() {
-      homeCats.innerHTML = GENRES.map(g => `
-        <button class="cat-btn" type="button" onclick="goGenre('${esc(g.id)}')">
-          <span>${g.icon}</span>
-          <span>${esc(g.label)}</span>
-        </button>
-      `).join("");
-
-      homeFeatured.innerHTML = renderSkeletons(6);
-      homeSeason.innerHTML = renderSkeletons(6);
-      homeRank.innerHTML = `<div class="rank-item"><span class="muted">Carregando ranking...</span></div>`;
-
-      try {
-        let popularRes;
-        try {
-          popularRes = await queryAniList(1, 18, { sort: "POPULARITY_DESC" });
-        } catch (_) {
-          popularRes = await fallbackJikanPopular();
-        }
-
-        const list = popularRes.data || [];
-        homeFeatured.innerHTML = list.slice(0, 6).map(a => renderAnimeCard(a, "DESTAQUE")).join("");
-        homeSeason.innerHTML = list.slice(6, 12).map(a => renderAnimeCard(a, "ATUAL")).join("");
-
-        const top10 = list
-          .slice()
-          .sort((a, b) => (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0))
-          .slice(0, 10);
-
-        homeRank.innerHTML = top10.map((a, idx) => {
-          cache[a.mal_id] = a;
-          const thumb = a.images?.jpg?.small_image_url || getCoverUrl(a);
-          const fb = fallbackCover(a.title);
-          return `
-            <button class="rank-item" type="button" onclick="openCoverScreen(${a.mal_id})">
-              <span class="rank-pos">#${idx + 1}</span>
-              <img src="${esc(thumb || fb)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
-              <span class="rank-name">${esc(a.title)}</span>
-              <span class="score">★ ${esc(a.score || "N/A")}</span>
-            </button>
-          `;
-        }).join("");
-
-        try {
-          const seasonRes = await queryAniList(1, 6, { sort: "POPULARITY_DESC", season: "FALL", year: 2026 });
-          if (seasonRes?.data?.length) {
-            homeSeason.innerHTML = seasonRes.data.map(a => renderAnimeCard(a, "NOVO")).join("");
-          }
-        } catch (_) {}
-      } catch (_) {
-        homeFeatured.innerHTML = `<p class="muted">Falha ao carregar capas. <button class="see-all" onclick="loadHome()">Tentar novamente</button></p>`;
-        homeSeason.innerHTML = "";
-        homeRank.innerHTML = "";
-      }
-    }
-
-    function navigate(page) {
-      document.querySelectorAll("#bottomNav button").forEach(b => {
-        b.classList.toggle("active", b.dataset.page === page);
-      });
-
-      const isHome = page === "home";
-      pageHome.classList.toggle("hidden", !isHome);
-      pageOther.classList.toggle("hidden", isHome);
-
-      if (isHome) return;
-      if (page === "favorites") return renderSavedPage("♥ Meus Favoritos", favs, false);
-      if (page === "history") return renderSavedPage("◷ Histórico", hist, true);
-      renderCatalogPage(page === "genres" ? "◆ Gêneros" : "▦ Catálogo Completo", page === "genres");
-    }
-
-    function renderSavedPage(heading, items, allowClear) {
-      pageOther.innerHTML = `
-        <div class="section-head">
-          <h1 class="page-title" style="margin:0">${heading}</h1>
-          ${allowClear && items.length ? `<button class="btn-secondary" onclick="clearHistory()">Limpar</button>` : ""}
-        </div>
-        <div class="grid-2" style="margin-top:12px">
-          ${items.length ? items.map(a => renderAnimeCard(a)).join("") : `<p class="muted">Nenhum anime salvo ainda.</p>`}
-        </div>
-      `;
-    }
-
-    function renderCatalogPage(heading, showGenreCards) {
-      pageOther.innerHTML = `
-        <h1 class="page-title">${heading}</h1>
-        ${showGenreCards ? `
-          <div class="cats-grid" style="margin-bottom:14px">
-            ${GENRES.map(g => `
-              <button class="cat-btn" type="button" onclick="pickCatalogGenre('${esc(g.id)}')">
-                <span>${g.icon}</span>
-                <span>${esc(g.label)}</span>
-              </button>
-            `).join("")}
-          </div>
-        ` : ""}
-        <div class="filters">
-          <input class="full" id="catInput" type="search" placeholder="Pesquisar anime..." value="${esc(catalog.q)}">
-          <select id="catGenreSelect">
-            <option value="">Todos os gêneros</option>
-            ${GENRES.map(g => `<option value="${esc(g.id)}" ${catalog.genre === g.id ? "selected" : ""}>${g.label}</option>`).join("")}
-          </select>
-          <select id="catOrderSelect">
-            <option value="POPULARITY_DESC" ${catalog.order === "POPULARITY_DESC" ? "selected" : ""}>Mais Populares</option>
-            <option value="SCORE_DESC" ${catalog.order === "SCORE_DESC" ? "selected" : ""}>Maior Nota</option>
-            <option value="START_DATE_DESC" ${catalog.order === "START_DATE_DESC" ? "selected" : ""}>Mais Recentes</option>
-          </select>
-        </div>
-        <p class="muted" id="catStatus">Carregando...</p>
-        <div class="grid-2" id="catGrid"></div>
-        <div style="margin-top:16px;text-align:center">
-          <button class="btn-primary hidden" id="moreBtn" type="button" onclick="fetchCatalog(false)">Carregar mais animes</button>
-        </div>
-      `;
-
-      let timer;
-      document.getElementById("catInput").oninput = e => {
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          catalog.q = e.target.value.trim();
-          fetchCatalog(true);
-        }, 450);
-      };
-
-      document.getElementById("catGenreSelect").onchange = e => {
-        catalog.genre = e.target.value;
-        fetchCatalog(true);
-      };
-
-      document.getElementById("catOrderSelect").onchange = e => {
-        catalog.order = e.target.value;
-        fetchCatalog(true);
-      };
-
-      fetchCatalog(true);
-    }
-
-    async function fetchCatalog(reset = false) {
-      if (catalog.loading) return;
-      catalog.loading = true;
-
-      const grid = document.getElementById("catGrid");
-      const status = document.getElementById("catStatus");
-      const moreBtn = document.getElementById("moreBtn");
-
-      if (reset) {
-        catalog.page = 1;
-        catalog.items = [];
-        grid.innerHTML = renderSkeletons(8);
-        moreBtn.classList.add("hidden");
-      } else {
-        moreBtn.textContent = "Carregando...";
-        moreBtn.disabled = true;
+        `).join("");
       }
 
-      try {
-        const res = await queryAniList(catalog.page, 20, {
-          search: catalog.q,
-          genre: catalog.genre,
-          sort: catalog.order
-        });
+      function renderAnimeCard(anime, badge = "") {
+        cache[anime.mal_id] = anime;
+        const cover = getCoverUrl(anime);
+        const fb = fallbackCover(anime.title);
+        const genre = anime.genres?.[0]?.name || "Anime";
+        const tagText = badge || (anime.episodes ? `${anime.episodes} EP` : "HD");
+        const audioInfo = getAudioAvailability(anime);
 
-        const batch = res.data || [];
-        catalog.hasNext = Boolean(res.pagination?.has_next_page);
-        catalog.items = reset ? batch : [...catalog.items, ...batch];
-
-        const total = res.pagination?.items?.total || catalog.items.length;
-        status.textContent = `${catalog.items.length} de ${total.toLocaleString("pt-BR")} animes`;
-
-        if (reset) {
-          grid.innerHTML = batch.length
-            ? batch.map(a => renderAnimeCard(a)).join("")
-            : `<p class="muted">Nenhum anime encontrado.</p>`;
-        } else {
-          grid.insertAdjacentHTML("beforeend", batch.map(a => renderAnimeCard(a)).join(""));
-        }
-
-        if (catalog.hasNext) {
-          moreBtn.classList.remove("hidden");
-          moreBtn.textContent = "Carregar mais animes";
-          moreBtn.disabled = false;
-          catalog.page++;
-        } else {
-          moreBtn.classList.add("hidden");
-        }
-      } catch (_) {
-        grid.innerHTML = `<p class="muted">Falha ao buscar catálogo. <button class="see-all" onclick="fetchCatalog(true)">Tentar novamente</button></p>`;
-      } finally {
-        catalog.loading = false;
-      }
-    }
-
-    function pickCatalogGenre(id) {
-      const sel = document.getElementById("catGenreSelect");
-      if (sel) {
-        sel.value = id;
-        sel.dispatchEvent(new Event("change"));
-      }
-    }
-
-    function goGenre(id) {
-      catalog.genre = id;
-      catalog.q = "";
-      navigate("catalog");
-    }
-
-    async function openCoverScreen(malId) {
-      const isAdminUser = userSubData?.isAdmin || normalizeUserId(userSubData?.userId) === ADMIN_ID_HANDLE;
-      if (!isAdminUser && userSubData && userSubData.expiresAt <= Date.now()) {
-        openPaywallScreen(userSubData);
-        return;
-      }
-
-      const anime = cache[malId];
-      if (!anime) return;
-      currentAnime = anime;
-
-      animeModal.classList.add("show");
-      modalTitle.textContent = anime.title;
-
-      const savedItem = {
-        mal_id: anime.mal_id,
-        title: anime.title,
-        title_romaji: anime.title_romaji,
-        images: anime.images,
-        genres: anime.genres,
-        episodes: anime.episodes,
-        score: anime.score,
-        synopsis: anime.synopsis
-      };
-      hist = [savedItem, ...hist.filter(x => x.mal_id !== malId)].slice(0, 30);
-      saveStorage();
-
-      const cover = getCoverUrl(anime);
-      const fb = fallbackCover(anime.title);
-      const isFav = favs.some(x => x.mal_id === malId);
-      const totalEps = anime.episodes || 12;
-      const audioInfo = getAudioAvailability(anime);
-
-      modalContent.innerHTML = `
-        <div id="coverInfoBlock">
-          <div class="cover-stage">
-            <span class="badge">${esc(audioInfo.label)}</span>
-            <img class="bg-poster" src="${esc(cover || fb)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
-            <img class="front-poster" src="${esc(cover || fb)}" alt="${esc(anime.title)}" onerror="this.onerror=null;this.src='${fb}'">
-            <button class="play-overlay-btn" id="startReplayBtn" type="button" onclick="openReplayScreen(${anime.mal_id}, 1)">
-              ▶ Play
-            </button>
-          </div>
-
-          <div class="meta-row">
-            <span class="tag-chip">${esc(audioInfo.label)}</span>
-            <span>★ ${esc(anime.score || "N/A")}</span>
-            <span>·</span>
-            <span>${totalEps} eps</span>
-            ${(anime.genres || []).slice(0, 2).map(g => `<span class="tag-chip">${esc(g.name)}</span>`).join("")}
-          </div>
-
-          <p class="synopsis">${esc(anime.synopsis || "Sinopse indisponível.")}</p>
-
-          <div class="action-row">
-            <button class="btn-secondary" type="button" onclick="toggleFavorite(${anime.mal_id})">
-              ${isFav ? "♥ Favoritado" : "♡ Favoritar"}
-            </button>
-          </div>
-        </div>
-
-        <div id="replayContainer" class="hidden"></div>
-      `;
-    }
-
-    function setAudioMode(malId, mode) {
-      currentAudio = mode;
-      openReplayScreen(malId, currentEp);
-    }
-
-    function nextLinkCandidate(malId) {
-      if (!urlCandidates.length) return;
-      urlIndex = (urlIndex + 1) % urlCandidates.length;
-      renderCurrentEpisodeFrame(malId);
-    }
-
-    async function renderCurrentEpisodeFrame(malId) {
-      const shell = document.getElementById("playerShell");
-      const counterText = document.getElementById("linkCounterLabel");
-      if (!shell) return;
-
-      const pageUrl = urlCandidates[urlIndex] || "";
-      const extracted = await fetchCleanEmbedUrl(pageUrl);
-      const targetSrc = extracted || pageUrl;
-
-      if (counterText) {
-        counterText.textContent = `Fonte ${urlIndex + 1}/${urlCandidates.length}`;
-      }
-
-      if (/\.(mp4|webm|m3u8)(\?.*)?$/i.test(targetSrc)) {
-        shell.innerHTML = `<video controls autoplay playsinline src="${esc(targetSrc)}"></video>`;
-        return;
-      }
-
-      shell.innerHTML = `
-        <iframe
-          id="epFrame"
-          src="${esc(targetSrc)}"
-          scrolling="no"
-          sandbox="allow-scripts allow-same-origin allow-presentation allow-fullscreen"
-          allowfullscreen
-          webkitallowfullscreen
-          allow="autoplay; fullscreen; encrypted-media"
-          referrerpolicy="no-referrer"
-        ></iframe>
-      `;
-
-      const frame = document.getElementById("epFrame");
-      frame.addEventListener("error", () => {
-        if (urlIndex + 1 < urlCandidates.length) {
-          urlIndex++;
-          renderCurrentEpisodeFrame(malId);
-        }
-      }, { once: true });
-    }
-
-    function openReplayScreen(malId, epNum = 1) {
-      const anime = cache[malId] || currentAnime;
-      if (!anime) return;
-      currentAnime = anime;
-      currentEp = epNum;
-
-      const coverBlock = document.getElementById("coverInfoBlock");
-      if (coverBlock) coverBlock.classList.add("hidden");
-
-      const replayBox = document.getElementById("replayContainer");
-      replayBox.classList.remove("hidden");
-
-      urlCandidates = buildEpisodeCandidates(anime, epNum, currentAudio);
-      urlIndex = 0;
-
-      const totalEps = anime.episodes || 12;
-      const maxEps = Math.min(totalEps, 100);
-
-      let epButtons = "";
-      for (let i = 1; i <= maxEps; i++) {
-        epButtons += `
-          <button class="ep-btn ${i === epNum ? "active" : ""}" type="button" onclick="openReplayScreen(${malId}, ${i})">
-            Ep ${i}
+        return `
+          <button class="anime-card" type="button" onclick="openCoverScreen(${anime.mal_id})">
+            <div class="cover-wrap">
+              <span class="badge">${esc(tagText)}</span>
+              <span class="audio-badge ${audioInfo.css}">${esc(audioInfo.code)}</span>
+              <img src="${esc(cover || fb)}" alt="${esc(anime.title)}" loading="lazy"
+                   onerror="this.onerror=null;this.src='${fb}'">
+            </div>
+            <div class="card-body">
+              <div class="card-title">${esc(anime.title)}</div>
+              <div class="card-meta">
+                <span>${esc(genre)}</span>
+                <span class="score">★ ${esc(anime.score || "N/A")}</span>
+              </div>
+            </div>
           </button>
         `;
       }
 
-      replayBox.innerHTML = `
-        <div class="replay-top">
-          <span class="replay-label">Replay · Ep ${epNum} (${currentAudio === "dub" ? "Dublado" : "Legendado"})</span>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <div class="audio-switch" role="group" aria-label="Áudio">
-              <button type="button" class="${currentAudio === "sub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'sub')">LEG</button>
-              <button type="button" class="${currentAudio === "dub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'dub')">DUB</button>
-            </div>
-            <button class="btn-secondary" type="button" onclick="toggleLandscape()">⛶ Tela de lado</button>
-            <button class="btn-secondary" type="button" onclick="openReplayScreen(${malId}, ${epNum})">↻ Replay</button>
+      async function loadHome() {
+        homeCats.innerHTML = GENRES.map(g => `
+          <button class="cat-btn" type="button" onclick="goGenre('${esc(g.id)}')">
+            <span>${g.icon}</span>
+            <span>${esc(g.label)}</span>
+          </button>
+        `).join("");
+
+        homeFeatured.innerHTML = renderSkeletons(6);
+        homeSeason.innerHTML = renderSkeletons(6);
+        homeRank.innerHTML = `<div class="rank-item"><span class="muted">Carregando ranking...</span></div>`;
+
+        try {
+          let popularRes;
+          try {
+            popularRes = await queryAniList(1, 18, { sort: "POPULARITY_DESC" });
+          } catch (_) {
+            popularRes = await fallbackJikanPopular();
+          }
+
+          const list = popularRes.data || [];
+          homeFeatured.innerHTML = list.slice(0, 6).map(a => renderAnimeCard(a, "DESTAQUE")).join("");
+          homeSeason.innerHTML = list.slice(6, 12).map(a => renderAnimeCard(a, "ATUAL")).join("");
+
+          const top10 = list
+            .slice()
+            .sort((a, b) => (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0))
+            .slice(0, 10);
+
+          homeRank.innerHTML = top10.map((a, idx) => {
+            cache[a.mal_id] = a;
+            const thumb = a.images?.jpg?.small_image_url || getCoverUrl(a);
+            const fb = fallbackCover(a.title);
+            return `
+              <button class="rank-item" type="button" onclick="openCoverScreen(${a.mal_id})">
+                <span class="rank-pos">#${idx + 1}</span>
+                <img src="${esc(thumb || fb)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
+                <span class="rank-name">${esc(a.title)}</span>
+                <span class="score">★ ${esc(a.score || "N/A")}</span>
+              </button>
+            `;
+          }).join("");
+
+          try {
+            const seasonRes = await queryAniList(1, 6, { sort: "POPULARITY_DESC", season: "FALL", year: 2026 });
+            if (seasonRes?.data?.length) {
+              homeSeason.innerHTML = seasonRes.data.map(a => renderAnimeCard(a, "NOVO")).join("");
+            }
+          } catch (_) {}
+        } catch (_) {
+          homeFeatured.innerHTML = `<p class="muted">Falha ao carregar capas. <button class="see-all" onclick="loadHome()">Tentar novamente</button></p>`;
+          homeSeason.innerHTML = "";
+          homeRank.innerHTML = "";
+        }
+      }
+
+      function navigate(page) {
+        document.querySelectorAll("#bottomNav button").forEach(b => {
+          b.classList.toggle("active", b.dataset.page === page);
+        });
+
+        const isHome = page === "home";
+        pageHome.classList.toggle("hidden", !isHome);
+        pageOther.classList.toggle("hidden", isHome);
+
+        if (isHome) return;
+        if (page === "favorites") return renderSavedPage("♥ Meus Favoritos", favs, false);
+        if (page === "history") return renderSavedPage("◷ Histórico", hist, true);
+        renderCatalogPage(page === "genres" ? "◆ Gêneros" : "▦ Catálogo Completo", page === "genres");
+      }
+
+      function renderSavedPage(heading, items, allowClear) {
+        pageOther.innerHTML = `
+          <div class="section-head">
+            <h1 class="page-title" style="margin:0">${heading}</h1>
+            ${allowClear && items.length ? `<button class="btn-secondary" onclick="clearHistory()">Limpar</button>` : ""}
           </div>
-        </div>
+          <div class="grid-2" style="margin-top:12px">
+            ${items.length ? items.map(a => renderAnimeCard(a)).join("") : `<p class="muted">Nenhum anime salvo ainda.</p>`}
+          </div>
+        `;
+      }
 
-        <div class="player-shell" id="playerShell"></div>
+      function renderCatalogPage(heading, showGenreCards) {
+        pageOther.innerHTML = `
+          <h1 class="page-title">${heading}</h1>
+          ${showGenreCards ? `
+            <div class="cats-grid" style="margin-bottom:14px">
+              ${GENRES.map(g => `
+                <button class="cat-btn" type="button" onclick="pickCatalogGenre('${esc(g.id)}')">
+                  <span>${g.icon}</span>
+                  <span>${esc(g.label)}</span>
+                </button>
+              `).join("")}
+            </div>
+          ` : ""}
+          <div class="filters">
+            <input class="full" id="catInput" type="search" placeholder="Pesquisar anime..." value="${esc(catalog.q)}">
+            <select id="catGenreSelect">
+              <option value="">Todos os gêneros</option>
+              ${GENRES.map(g => `<option value="${esc(g.id)}" ${catalog.genre === g.id ? "selected" : ""}>${g.label}</option>`).join("")}
+            </select>
+            <select id="catOrderSelect">
+              <option value="POPULARITY_DESC" ${catalog.order === "POPULARITY_DESC" ? "selected" : ""}>Mais Populares</option>
+              <option value="SCORE_DESC" ${catalog.order === "SCORE_DESC" ? "selected" : ""}>Maior Nota</option>
+              <option value="START_DATE_DESC" ${catalog.order === "START_DATE_DESC" ? "selected" : ""}>Mais Recentes</option>
+            </select>
+          </div>
+          <p class="muted" id="catStatus">Carregando...</p>
+          <div class="grid-2" id="catGrid"></div>
+          <div style="margin-top:16px;text-align:center">
+            <button class="btn-primary hidden" id="moreBtn" type="button" onclick="fetchCatalog(false)">Carregar mais animes</button>
+          </div>
+        `;
 
-        <div class="link-strip">
-          <span id="linkCounterLabel"></span>
-          <button class="btn-secondary" type="button" onclick="nextLinkCandidate(${malId})">Próximo link ↻</button>
-        </div>
+        let timer;
+        document.getElementById("catInput").oninput = e => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            catalog.q = e.target.value.trim();
+            fetchCatalog(true);
+          }, 450);
+        };
 
-        <div class="eps-heading">Episódios (${totalEps})</div>
-        <div class="eps-grid">${epButtons}</div>
-      `;
+        document.getElementById("catGenreSelect").onchange = e => {
+          catalog.genre = e.target.value;
+          fetchCatalog(true);
+        };
 
-      renderCurrentEpisodeFrame(malId);
-      replayBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+        document.getElementById("catOrderSelect").onchange = e => {
+          catalog.order = e.target.value;
+          fetchCatalog(true);
+        };
 
-    function toggleFavorite(malId) {
-      const anime = cache[malId];
-      if (!anime) return;
-      const exists = favs.some(x => x.mal_id === malId);
-      if (exists) {
-        favs = favs.filter(x => x.mal_id !== malId);
-        showToast("Removido dos favoritos");
-      } else {
-        favs.unshift({
+        fetchCatalog(true);
+      }
+
+      async function fetchCatalog(reset = false) {
+        if (catalog.loading) return;
+        catalog.loading = true;
+
+        const grid = document.getElementById("catGrid");
+        const status = document.getElementById("catStatus");
+        const moreBtn = document.getElementById("moreBtn");
+
+        if (reset) {
+          catalog.page = 1;
+          catalog.items = [];
+          grid.innerHTML = renderSkeletons(8);
+          moreBtn.classList.add("hidden");
+        } else {
+          moreBtn.textContent = "Carregando...";
+          moreBtn.disabled = true;
+        }
+
+        try {
+          const res = await queryAniList(catalog.page, 20, {
+            search: catalog.q,
+            genre: catalog.genre,
+            sort: catalog.order
+          });
+
+          const batch = res.data || [];
+          catalog.hasNext = Boolean(res.pagination?.has_next_page);
+          catalog.items = reset ? batch : [...catalog.items, ...batch];
+
+          const total = res.pagination?.items?.total || catalog.items.length;
+          status.textContent = `${catalog.items.length} de ${total.toLocaleString("pt-BR")} animes`;
+
+          if (reset) {
+            grid.innerHTML = batch.length
+              ? batch.map(a => renderAnimeCard(a)).join("")
+              : `<p class="muted">Nenhum anime encontrado.</p>`;
+          } else {
+            grid.insertAdjacentHTML("beforeend", batch.map(a => renderAnimeCard(a)).join(""));
+          }
+
+          if (catalog.hasNext) {
+            moreBtn.classList.remove("hidden");
+            moreBtn.textContent = "Carregar mais animes";
+            moreBtn.disabled = false;
+            catalog.page++;
+          } else {
+            moreBtn.classList.add("hidden");
+          }
+        } catch (_) {
+          grid.innerHTML = `<p class="muted">Falha ao buscar catálogo. <button class="see-all" onclick="fetchCatalog(true)">Tentar novamente</button></p>`;
+        } finally {
+          catalog.loading = false;
+        }
+      }
+
+      function pickCatalogGenre(id) {
+        const sel = document.getElementById("catGenreSelect");
+        if (sel) {
+          sel.value = id;
+          sel.dispatchEvent(new Event("change"));
+        }
+      }
+
+      function goGenre(id) {
+        catalog.genre = id;
+        catalog.q = "";
+        navigate("catalog");
+      }
+
+      async function openCoverScreen(malId) {
+        const isAdminUser = userSubData?.isAdmin || normalizeUserId(userSubData?.userId) === ADMIN_ID_HANDLE;
+        if (!isAdminUser && userSubData && userSubData.expiresAt <= Date.now()) {
+          openPaywallScreen(userSubData);
+          return;
+        }
+
+        const anime = cache[malId];
+        if (!anime) return;
+        currentAnime = anime;
+
+        animeModal.classList.add("show");
+        modalTitle.textContent = anime.title;
+
+        const savedItem = {
           mal_id: anime.mal_id,
           title: anime.title,
           title_romaji: anime.title_romaji,
@@ -1906,71 +1844,250 @@
           episodes: anime.episodes,
           score: anime.score,
           synopsis: anime.synopsis
-        });
-        showToast("Adicionado aos favoritos");
+        };
+        hist = [savedItem, ...hist.filter(x => x.mal_id !== malId)].slice(0, 30);
+        saveStorage();
+
+        const cover = getCoverUrl(anime);
+        const fb = fallbackCover(anime.title);
+        const isFav = favs.some(x => x.mal_id === malId);
+        const totalEps = anime.episodes || 12;
+        const audioInfo = getAudioAvailability(anime);
+
+        modalContent.innerHTML = `
+          <div id="coverInfoBlock">
+            <div class="cover-stage">
+              <span class="badge">${esc(audioInfo.label)}</span>
+              <img class="bg-poster" src="${esc(cover || fb)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
+              <img class="front-poster" src="${esc(cover || fb)}" alt="${esc(anime.title)}" onerror="this.onerror=null;this.src='${fb}'">
+              <button class="play-overlay-btn" id="startReplayBtn" type="button" onclick="openReplayScreen(${anime.mal_id}, 1)">
+                ▶ Play
+              </button>
+            </div>
+
+            <div class="meta-row">
+              <span class="tag-chip">${esc(audioInfo.label)}</span>
+              <span>★ ${esc(anime.score || "N/A")}</span>
+              <span>·</span>
+              <span>${totalEps} eps</span>
+              ${(anime.genres || []).slice(0, 2).map(g => `<span class="tag-chip">${esc(g.name)}</span>`).join("")}
+            </div>
+
+            <p class="synopsis">${esc(anime.synopsis || "Sinopse indisponível.")}</p>
+
+            <div class="action-row">
+              <button class="btn-secondary" type="button" onclick="toggleFavorite(${anime.mal_id})">
+                ${isFav ? "♥ Favoritado" : "♡ Favoritar"}
+              </button>
+            </div>
+          </div>
+
+          <div id="replayContainer" class="hidden"></div>
+        `;
       }
-      saveStorage();
-      openCoverScreen(malId);
-    }
 
-    function clearHistory() {
-      hist = [];
-      saveStorage();
-      navigate("history");
-      showToast("Histórico limpo");
-    }
-
-    function closeModal() {
-      if (isLandscape) toggleLandscape();
-      animeModal.classList.remove("show");
-      modalContent.innerHTML = "";
-    }
-
-    document.getElementById("brandHome").onclick = () => navigate("home");
-    document.getElementById("heroCatalogBtn").onclick = () => {
-      catalog.q = "";
-      catalog.genre = "";
-      navigate("catalog");
-    };
-    document.querySelectorAll("[data-nav]").forEach(btn => {
-      btn.onclick = () => {
-        catalog.q = "";
-        catalog.genre = "";
-        navigate(btn.dataset.nav);
-      };
-    });
-    document.querySelectorAll("#bottomNav button").forEach(btn => {
-      btn.onclick = () => {
-        catalog.q = "";
-        catalog.genre = "";
-        navigate(btn.dataset.page);
-      };
-    });
-    document.getElementById("closeModalBtn").onclick = closeModal;
-    animeModal.onclick = e => { if (e.target === animeModal) closeModal(); };
-    document.getElementById("btnProfile").onclick = () => {
-      if (userSubData?.isAdmin) {
-        showToast(`👑 ${userSubData.userId} · Administrador`);
-      } else if (userSubData) {
-        const days = Math.max(0, Math.ceil((userSubData.expiresAt - Date.now()) / DAY_MS));
-        showToast(`${userSubData.userId} · ${days} dia(s) VIP`);
-      } else {
-        showToast(`ZERYX · ${favs.length} favoritos`);
+      function setAudioMode(malId, mode) {
+        currentAudio = mode;
+        openReplayScreen(malId, currentEp);
       }
-    };
 
-    let searchDebounce;
-    topSearch.oninput = () => {
-      clearTimeout(searchDebounce);
-      searchDebounce = setTimeout(() => {
-        catalog.q = topSearch.value.trim();
+      function nextLinkCandidate(malId) {
+        if (!urlCandidates.length) return;
+        urlIndex = (urlIndex + 1) % urlCandidates.length;
+        renderCurrentEpisodeFrame(malId);
+      }
+
+      async function renderCurrentEpisodeFrame(malId) {
+        const shell = document.getElementById("playerShell");
+        const counterText = document.getElementById("linkCounterLabel");
+        if (!shell) return;
+
+        const pageUrl = urlCandidates[urlIndex] || "";
+        const extracted = await fetchCleanEmbedUrl(pageUrl);
+        const targetSrc = extracted || pageUrl;
+
+        if (counterText) {
+          counterText.textContent = `Fonte ${urlIndex + 1}/${urlCandidates.length}`;
+        }
+
+        if (/\.(mp4|webm|m3u8)(\?.*)?$/i.test(targetSrc)) {
+          shell.innerHTML = `<video controls autoplay playsinline src="${esc(targetSrc)}"></video>`;
+          return;
+        }
+
+        shell.innerHTML = `
+          <iframe
+            id="epFrame"
+            src="${esc(targetSrc)}"
+            scrolling="no"
+            sandbox="allow-scripts allow-same-origin allow-presentation allow-fullscreen"
+            allowfullscreen
+            webkitallowfullscreen
+            allow="autoplay; fullscreen; encrypted-media"
+            referrerpolicy="no-referrer"
+          ></iframe>
+        `;
+
+        const frame = document.getElementById("epFrame");
+        frame.addEventListener("error", () => {
+          if (urlIndex + 1 < urlCandidates.length) {
+            urlIndex++;
+            renderCurrentEpisodeFrame(malId);
+          }
+        }, { once: true });
+      }
+
+      function openReplayScreen(malId, epNum = 1) {
+        const anime = cache[malId] || currentAnime;
+        if (!anime) return;
+        currentAnime = anime;
+        currentEp = epNum;
+
+        const coverBlock = document.getElementById("coverInfoBlock");
+        if (coverBlock) coverBlock.classList.add("hidden");
+
+        const replayBox = document.getElementById("replayContainer");
+        replayBox.classList.remove("hidden");
+
+        urlCandidates = buildEpisodeCandidates(anime, epNum, currentAudio);
+        urlIndex = 0;
+
+        const totalEps = anime.episodes || 12;
+        const maxEps = Math.min(totalEps, 100);
+
+        let epButtons = "";
+        for (let i = 1; i <= maxEps; i++) {
+          epButtons += `
+            <button class="ep-btn ${i === epNum ? "active" : ""}" type="button" onclick="openReplayScreen(${malId}, ${i})">
+              Ep ${i}
+            </button>
+          `;
+        }
+
+        replayBox.innerHTML = `
+          <div class="replay-top">
+            <span class="replay-label">Replay · Ep ${epNum} (${currentAudio === "dub" ? "Dublado" : "Legendado"})</span>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <div class="audio-switch" role="group" aria-label="Áudio">
+                <button type="button" class="${currentAudio === "sub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'sub')">LEG</button>
+                <button type="button" class="${currentAudio === "dub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'dub')">DUB</button>
+              </div>
+              <button class="btn-secondary" type="button" onclick="toggleLandscape()">⛶ Tela de lado</button>
+              <button class="btn-secondary" type="button" onclick="openReplayScreen(${malId}, ${epNum})">↻ Replay</button>
+            </div>
+          </div>
+
+          <div class="player-shell" id="playerShell"></div>
+
+          <div class="link-strip">
+            <span id="linkCounterLabel"></span>
+            <button class="btn-secondary" type="button" onclick="nextLinkCandidate(${malId})">Próximo link ↻</button>
+          </div>
+
+          <div class="eps-heading">Episódios (${totalEps})</div>
+          <div class="eps-grid">${epButtons}</div>
+        `;
+
+        renderCurrentEpisodeFrame(malId);
+        replayBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function toggleFavorite(malId) {
+        const anime = cache[malId];
+        if (!anime) return;
+        const exists = favs.some(x => x.mal_id === malId);
+        if (exists) {
+          favs = favs.filter(x => x.mal_id !== malId);
+          showToast("Removido dos favoritos");
+        } else {
+          favs.unshift({
+            mal_id: anime.mal_id,
+            title: anime.title,
+            title_romaji: anime.title_romaji,
+            images: anime.images,
+            genres: anime.genres,
+            episodes: anime.episodes,
+            score: anime.score,
+            synopsis: anime.synopsis
+          });
+          showToast("Adicionado aos favoritos");
+        }
+        saveStorage();
+        openCoverScreen(malId);
+      }
+
+      function clearHistory() {
+        hist = [];
+        saveStorage();
+        navigate("history");
+        showToast("Histórico limpo");
+      }
+
+      function closeModal() {
+        if (isLandscape) toggleLandscape();
+        animeModal.classList.remove("show");
+        modalContent.innerHTML = "";
+      }
+
+      // Expor apenas as ações usadas pelos botões inline do catálogo
+      window.openCoverScreen = openCoverScreen;
+      window.openReplayScreen = openReplayScreen;
+      window.setAudioMode = setAudioMode;
+      window.nextLinkCandidate = nextLinkCandidate;
+      window.toggleFavorite = toggleFavorite;
+      window.toggleLandscape = toggleLandscape;
+      window.goGenre = goGenre;
+      window.pickCatalogGenre = pickCatalogGenre;
+      window.fetchCatalog = fetchCatalog;
+      window.clearHistory = clearHistory;
+      window.loadHome = loadHome;
+
+      document.getElementById("brandHome").onclick = () => navigate("home");
+      document.getElementById("heroCatalogBtn").onclick = () => {
+        catalog.q = "";
         catalog.genre = "";
         navigate("catalog");
-      }, 450);
-    };
+      };
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        btn.onclick = () => {
+          catalog.q = "";
+          catalog.genre = "";
+          navigate(btn.dataset.nav);
+        };
+      });
+      document.querySelectorAll("#bottomNav button").forEach(btn => {
+        btn.onclick = () => {
+          catalog.q = "";
+          catalog.genre = "";
+          navigate(btn.dataset.page);
+        };
+      });
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      animeModal.onclick = e => { if (e.target === animeModal) closeModal(); };
+      document.getElementById("btnProfile").onclick = () => {
+        if (userSubData?.isAdmin) {
+          showToast(`👑 ${userSubData.userId} · Administrador`);
+        } else if (userSubData) {
+          const days = Math.max(0, Math.ceil((userSubData.expiresAt - Date.now()) / DAY_MS));
+          showToast(`${userSubData.userId} · ${days} dia(s) VIP`);
+        } else {
+          showToast(`ZERYX · ${favs.length} favoritos`);
+        }
+      };
 
-    initAuthAndSubscription();
-    loadHome();
+      let searchDebounce;
+      topSearch.oninput = () => {
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(() => {
+          catalog.q = topSearch.value.trim();
+          catalog.genre = "";
+          navigate("catalog");
+        }, 450);
+      };
+
+      initAuthAndSubscription();
+      loadHome();
+    })();
   </script>
 </body>
 </html>
