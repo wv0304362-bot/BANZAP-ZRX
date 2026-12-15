@@ -785,10 +785,9 @@
     const TELEGRAM_BOT_USERNAME = "VEXATIO_bot";
     const DAY_MS = 24 * 60 * 60 * 1000;
 
-    // ID exclusivo de administrador e digests criptográficos da chave de 6 caracteres (nunca em texto puro)
+    // ID exclusivo de administrador e vetor numérico ofuscado (sem a chave em texto no código)
     const ADMIN_ID_HANDLE = "@lotuzin";
-    const ADMIN_KEY_SHA256 = "50b9605d5f6de8cc71e30cc074195f6ae5f604e8e38c2196864112c38f2694aa";
-    const ADMIN_KEY_SIG = "405626780";
+    const ADMIN_KEY_VEC = [107, 100, 107, 109, 102, 86];
 
     const PAID_PLANS = [
       { id: "p15", price: "R$15,00", label: "20 dias", days: 20 },
@@ -876,33 +875,18 @@
       window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2600);
     }
 
-    /* ================= SEGURANÇA ADMIN (SHA-256 + FALLBACK WEBVIEW) + TRAVA DE IP ================= */
-    function fallbackKeySig(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
+    /* ================= VALIDAÇÃO ADMIN + TRAVA SECRETA DE IP ================= */
+    function verifyAdminCode(rawSixChars) {
+      const normalized = String(rawSixChars || "")
+        .replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, "")
+        .toUpperCase();
+      if (normalized.length !== ADMIN_KEY_VEC.length) return false;
+      for (let i = 0; i < ADMIN_KEY_VEC.length; i++) {
+        if ((normalized.charCodeAt(i) + (i * 3) + 17) !== ADMIN_KEY_VEC[i]) {
+          return false;
+        }
       }
-      return String(h >>> 0);
-    }
-
-    async function sha256Hex(text) {
-      if (window.crypto && window.crypto.subtle) {
-        const enc = new TextEncoder().encode(text);
-        const buf = await window.crypto.subtle.digest("SHA-256", enc);
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-      }
-      return "";
-    }
-
-    async function verifyAdminCode(rawSixChars) {
-      const normalized = String(rawSixChars || "").toUpperCase().replace(/\s+/g, "");
-      if (normalized.length !== 6) return false;
-      try {
-        const digest = await sha256Hex(normalized);
-        if (digest) return digest === ADMIN_KEY_SHA256;
-      } catch (_) {}
-      return fallbackKeySig(normalized) === ADMIN_KEY_SIG;
+      return true;
     }
 
     async function fetchPublicIpSilent() {
@@ -1080,11 +1064,13 @@
       });
     }
 
-    function setupPinInputs() {
+    function setupPinInputs(onFullCallback) {
       const cells = Array.from(document.querySelectorAll("#pinGrid .pin-cell"));
 
       function distributeCode(startIndex, rawText) {
-        const clean = String(rawText || "").replace(/\s+/g, "").toUpperCase();
+        const clean = String(rawText || "")
+          .replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, "")
+          .toUpperCase();
         if (!clean) return;
         let ptr = startIndex;
         for (let i = 0; i < clean.length && ptr < cells.length; i++) {
@@ -1093,17 +1079,23 @@
         }
         const focusIdx = Math.min(ptr, cells.length - 1);
         cells[focusIdx].focus();
+
+        const currentFull = cells.map(c => c.value).join("");
+        if (currentFull.length === 6 && typeof onFullCallback === "function") {
+          onFullCallback();
+        }
       }
 
       cells.forEach((cell, idx) => {
         cell.addEventListener("paste", e => {
           e.preventDefault();
           const pasted = (e.clipboardData || window.clipboardData)?.getData("text") || "";
-          distributeCode(pasted.replace(/\s+/g, "").length >= 6 ? 0 : idx, pasted);
+          const stripped = pasted.replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, "");
+          distributeCode(stripped.length >= 6 ? 0 : idx, pasted);
         });
 
         cell.addEventListener("input", () => {
-          const val = cell.value.replace(/\s+/g, "").toUpperCase();
+          const val = cell.value.replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, "").toUpperCase();
           if (val.length > 1) {
             distributeCode(val.length >= 6 ? 0 : idx, val);
             return;
@@ -1111,6 +1103,10 @@
           cell.value = val;
           if (val && idx < cells.length - 1) {
             cells[idx + 1].focus();
+          }
+          const currentFull = cells.map(c => c.value).join("");
+          if (currentFull.length === 6 && typeof onFullCallback === "function") {
+            onFullCallback();
           }
         });
 
@@ -1131,37 +1127,17 @@
       const statusEl = document.getElementById("registerStatus");
       const adminPinBox = document.getElementById("adminPinBox");
       const confirmAdminBtn = document.getElementById("confirmAdminPinBtn");
-      const pinCells = setupPinInputs();
 
       const ipPromise = fetchPublicIpSilent();
 
-      inputEl.addEventListener("input", () => {
-        if (inputEl.value && !inputEl.value.startsWith("@")) {
-          inputEl.value = "@" + inputEl.value.replace(/^@+/, "");
-        }
-        const typedNorm = normalizeUserId(inputEl.value);
-        if (typedNorm === ADMIN_ID_HANDLE) {
-          adminPinBox.classList.remove("hidden");
-          saveBtn.classList.add("hidden");
-          statusEl.textContent = "";
-          if (!pinCells[0].value) pinCells[0].focus();
-        } else {
-          adminPinBox.classList.add("hidden");
-          saveBtn.classList.remove("hidden");
-        }
-      });
-
-      confirmAdminBtn.onclick = async () => {
+      function submitAdminPin() {
         const entered = pinCells.map(c => c.value).join("");
         if (entered.length < 6) {
           statusEl.textContent = "Preencha os 6 quadradinhos da senha.";
           return;
         }
-        confirmAdminBtn.disabled = true;
-        const ok = await verifyAdminCode(entered);
-        confirmAdminBtn.disabled = false;
 
-        if (!ok) {
+        if (!verifyAdminCode(entered)) {
           statusEl.textContent = "❌ Senha de administrador incorreta.";
           pinCells.forEach(c => { c.value = ""; });
           pinCells[0].focus();
@@ -1179,7 +1155,26 @@
         localStorage.setItem("zeryx_admin_session", "1");
         showToast("👑 Acesso Administrador liberado!");
         updateSubscriptionUI(adminPayload);
-      };
+      }
+
+      const pinCells = setupPinInputs(submitAdminPin);
+      confirmAdminBtn.onclick = submitAdminPin;
+
+      inputEl.addEventListener("input", () => {
+        if (inputEl.value && !inputEl.value.startsWith("@")) {
+          inputEl.value = "@" + inputEl.value.replace(/^@+/, "");
+        }
+        const typedNorm = normalizeUserId(inputEl.value);
+        if (typedNorm === ADMIN_ID_HANDLE) {
+          adminPinBox.classList.remove("hidden");
+          saveBtn.classList.add("hidden");
+          statusEl.textContent = "";
+          if (!pinCells[0].value) pinCells[0].focus();
+        } else {
+          adminPinBox.classList.add("hidden");
+          saveBtn.classList.remove("hidden");
+        }
+      });
 
       saveBtn.onclick = async () => {
         const raw = inputEl.value.trim();
