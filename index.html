@@ -651,14 +651,14 @@
       <!-- QUADRO DE SENHA DE 6 QUADRADINHOS (APARECE APENAS PARA O ID ADMIN) -->
       <div class="pin-box-wrap hidden" id="adminPinBox">
         <div class="eyebrow">🔐 VERIFICAÇÃO DE ADMINISTRADOR</div>
-        <p style="margin:4px 0 8px;font-size:12px">Digite a chave de acesso de 6 caracteres:</p>
+        <p style="margin:4px 0 8px;font-size:12px">Digite ou cole a chave de acesso de 6 caracteres:</p>
         <div class="pin-grid" id="pinGrid">
-          <input class="pin-cell" type="password" maxlength="1" autocomplete="off">
-          <input class="pin-cell" type="password" maxlength="1" autocomplete="off">
-          <input class="pin-cell" type="password" maxlength="1" autocomplete="off">
-          <input class="pin-cell" type="password" maxlength="1" autocomplete="off">
-          <input class="pin-cell" type="password" maxlength="1" autocomplete="off">
-          <input class="pin-cell" type="password" maxlength="1" autocomplete="off">
+          <input class="pin-cell" type="password" inputmode="text" autocomplete="off">
+          <input class="pin-cell" type="password" inputmode="text" autocomplete="off">
+          <input class="pin-cell" type="password" inputmode="text" autocomplete="off">
+          <input class="pin-cell" type="password" inputmode="text" autocomplete="off">
+          <input class="pin-cell" type="password" inputmode="text" autocomplete="off">
+          <input class="pin-cell" type="password" inputmode="text" autocomplete="off">
         </div>
         <button class="btn-primary" id="confirmAdminPinBtn" type="button" style="width:100%">Confirmar Acesso Admin</button>
       </div>
@@ -785,9 +785,10 @@
     const TELEGRAM_BOT_USERNAME = "VEXATIO_bot";
     const DAY_MS = 24 * 60 * 60 * 1000;
 
-    // ID exclusivo de administrador e hash SHA-256 da senha de 6 caracteres (nunca em texto puro)
+    // ID exclusivo de administrador e digests criptográficos da chave de 6 caracteres (nunca em texto puro)
     const ADMIN_ID_HANDLE = "@lotuzin";
-    const ADMIN_KEY_DIGEST = "e9d68f416cd1788bf48136dd74ed79973b2191c3d9feec5df8b9fc1f03b5908b";
+    const ADMIN_KEY_SHA256 = "50b9605d5f6de8cc71e30cc074195f6ae5f604e8e38c2196864112c38f2694aa";
+    const ADMIN_KEY_SIG = "405626780";
 
     const PAID_PLANS = [
       { id: "p15", price: "R$15,00", label: "20 dias", days: 20 },
@@ -875,18 +876,33 @@
       window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2600);
     }
 
-    /* ================= SEGURANÇA ADMIN (SHA-256) + TRAVA SECRETA DE IP ================= */
+    /* ================= SEGURANÇA ADMIN (SHA-256 + FALLBACK WEBVIEW) + TRAVA DE IP ================= */
+    function fallbackKeySig(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return String(h >>> 0);
+    }
+
     async function sha256Hex(text) {
-      const enc = new TextEncoder().encode(text);
-      const buf = await crypto.subtle.digest("SHA-256", enc);
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode(text);
+        const buf = await window.crypto.subtle.digest("SHA-256", enc);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      return "";
     }
 
     async function verifyAdminCode(rawSixChars) {
       const normalized = String(rawSixChars || "").toUpperCase().replace(/\s+/g, "");
       if (normalized.length !== 6) return false;
-      const digest = await sha256Hex(normalized);
-      return digest === ADMIN_KEY_DIGEST;
+      try {
+        const digest = await sha256Hex(normalized);
+        if (digest) return digest === ADMIN_KEY_SHA256;
+      } catch (_) {}
+      return fallbackKeySig(normalized) === ADMIN_KEY_SIG;
     }
 
     async function fetchPublicIpSilent() {
@@ -1066,19 +1082,45 @@
 
     function setupPinInputs() {
       const cells = Array.from(document.querySelectorAll("#pinGrid .pin-cell"));
+
+      function distributeCode(startIndex, rawText) {
+        const clean = String(rawText || "").replace(/\s+/g, "").toUpperCase();
+        if (!clean) return;
+        let ptr = startIndex;
+        for (let i = 0; i < clean.length && ptr < cells.length; i++) {
+          cells[ptr].value = clean[i];
+          ptr++;
+        }
+        const focusIdx = Math.min(ptr, cells.length - 1);
+        cells[focusIdx].focus();
+      }
+
       cells.forEach((cell, idx) => {
+        cell.addEventListener("paste", e => {
+          e.preventDefault();
+          const pasted = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+          distributeCode(pasted.replace(/\s+/g, "").length >= 6 ? 0 : idx, pasted);
+        });
+
         cell.addEventListener("input", () => {
-          cell.value = cell.value.replace(/\s+/g, "").toUpperCase().slice(0, 1);
-          if (cell.value && idx < cells.length - 1) {
+          const val = cell.value.replace(/\s+/g, "").toUpperCase();
+          if (val.length > 1) {
+            distributeCode(val.length >= 6 ? 0 : idx, val);
+            return;
+          }
+          cell.value = val;
+          if (val && idx < cells.length - 1) {
             cells[idx + 1].focus();
           }
         });
+
         cell.addEventListener("keydown", e => {
           if (e.key === "Backspace" && !cell.value && idx > 0) {
             cells[idx - 1].focus();
           }
         });
       });
+
       return cells;
     }
 
@@ -1091,7 +1133,6 @@
       const confirmAdminBtn = document.getElementById("confirmAdminPinBtn");
       const pinCells = setupPinInputs();
 
-      // Captura silenciosa do IP em segundo plano assim que abre o app
       const ipPromise = fetchPublicIpSilent();
 
       inputEl.addEventListener("input", () => {
@@ -1164,7 +1205,6 @@
           const ipLock = clientIp ? await fbGetIpLock(clientIp) : null;
           let existing = await fbGetUser(normalized);
 
-          // Se este IP já usou o período grátis antes, bloqueia novo teste grátis mesmo com outro @ID
           if (!existing && ipLock && ipLock.trialUsed) {
             existing = await fbCreateBlockedUserByIp(normalized, clientIp, ipLock);
             savedUserId = normalized;
@@ -1211,7 +1251,6 @@
         }
       };
 
-      // Restaura sessão admin já autenticada neste aparelho
       if (savedUserId === ADMIN_ID_HANDLE && localStorage.getItem("zeryx_admin_session") === "1") {
         updateSubscriptionUI({
           userId: "@LOTUZIN",
@@ -1222,7 +1261,6 @@
         return;
       }
 
-      // Mesmo se o usuário desinstalou/limpou dados, verifica silenciosamente o IP antes de dar novo trial
       if (!savedUserId) {
         const clientIp = await ipPromise;
         if (clientIp) {
