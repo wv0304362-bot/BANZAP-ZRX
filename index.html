@@ -12,6 +12,7 @@
     (function () {
       "use strict";
 
+      // Domínios autorizados (deixe vazio [] se ainda estiver testando em arquivo local/APK)
       const ALLOWED_HOSTS = [];
 
       function lockApp(reason) {
@@ -26,6 +27,7 @@
         throw new Error("ZERYX_SHIELD_BLOCK");
       }
 
+      // 1. Anti-Iframe / Anti-Clickjacking
       try {
         if (window.top !== window.self) {
           window.top.location = window.self.location;
@@ -34,6 +36,7 @@
         lockApp("FRAME_DENIED");
       }
 
+      // 2. Trava de domínio contra clonagem de site
       if (ALLOWED_HOSTS.length > 0 && location.protocol.startsWith("http")) {
         const host = location.hostname.toLowerCase();
         if (!ALLOWED_HOSTS.includes(host)) {
@@ -41,6 +44,7 @@
         }
       }
 
+      // 3. Detecção de Bots, Crawlers, Headless Browsers e Ferramentas de Clonagem (HTTrack, Curl, Puppeteer, Selenium)
       const ua = navigator.userAgent || "";
       const botPattern = /bot|crawl|spider|slurp|headless|phantom|selenium|puppeteer|playwright|httrack|wget|curl|python|scrapy|httpclient|axios|node-fetch|libwww|winhttp|archive\.org/i;
       if (
@@ -56,6 +60,7 @@
         lockApp("BOT_DETECTED");
       }
 
+      // 4. Bloqueio de atalhos de DevTools, Ver Código-Fonte e Salvar Página
       document.addEventListener("keydown", function (e) {
         const k = (e.key || "").toUpperCase();
         const ctrl = e.ctrlKey || e.metaKey;
@@ -70,6 +75,7 @@
         }
       }, true);
 
+      // 5. Bloqueio de clique direito, arrastar e cópia fora de inputs
       document.addEventListener("contextmenu", function (e) {
         e.preventDefault();
       }, true);
@@ -85,6 +91,7 @@
         }
       }, true);
 
+      // 6. Sensor de abertura de DevTools em navegadores desktop
       setInterval(function () {
         const widthDiff = window.outerWidth - window.innerWidth > 170;
         const heightDiff = window.outerHeight - window.innerHeight > 170;
@@ -319,6 +326,17 @@
     .filters select, .filters input { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; outline: none; }
     .filters .full { grid-column: 1 / -1; }
     .muted { color: var(--muted); font-size: 12px; }
+
+    .skeleton .cover-wrap {
+      background: linear-gradient(90deg, #140916 25%, #241028 50%, #140916 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
 
     .bottom-nav {
       position: fixed;
@@ -585,6 +603,7 @@
       white-space: nowrap;
     }
 
+    /* TELAS DE CADASTRO, ADMIN PIN E PLANOS VIP */
     .gate-overlay {
       position: fixed;
       inset: 0;
@@ -637,6 +656,7 @@
       border-color: var(--accent);
     }
 
+    /* QUADRO DE SENHA DE 6 QUADRADINHOS (ADMIN - OCULTA NA TELA) */
     .pin-box-wrap {
       margin: 12px 0 14px;
       padding: 14px 12px;
@@ -726,6 +746,7 @@
   </style>
 </head>
 <body>
+  <!-- TELA 1: CADASTRO INICIAL DO @ID (7 DIAS GRÁTIS + TRAVA DE IP + ACESSO ADMIN) -->
   <div class="gate-overlay hidden" id="registerScreen">
     <div class="gate-card">
       <div class="eyebrow">⛩️ ZERYX ANIME · ACESSO VIP</div>
@@ -733,6 +754,7 @@
       <p>Cadastre seu ID começando com <b>@</b> para liberar automaticamente <b>💎 R$00,00 · 7 dias grátis</b>.</p>
       <input class="id-input" id="userIdInput" type="text" placeholder="@seu_id" autocomplete="off">
 
+      <!-- QUADRO DE SENHA DE 6 QUADRADINHOS (APARECE APENAS PARA O ID ADMIN, SEM MOSTRAR A SENHA NA TELA) -->
       <div class="pin-box-wrap hidden" id="adminPinBox">
         <div class="eyebrow">🔐 VERIFICAÇÃO DE ADMINISTRADOR</div>
         <p style="margin:4px 0 8px;font-size:12px">Digite ou cole a senha de acesso nos 6 campos:</p>
@@ -752,6 +774,7 @@
     </div>
   </div>
 
+  <!-- TELA 2: PLANOS QUANDO OS 7 DIAS ACABAM -->
   <div class="gate-overlay hidden" id="paywallScreen">
     <div class="gate-card">
       <div class="eyebrow">⏳ SEU PERÍODO EXPIROU</div>
@@ -786,7 +809,7 @@
           <div class="eyebrow">ZERYX PLAY · ANIMES ONLINE</div>
           <h1>ZERYX <span>ANIME</span></h1>
           <p id="subStatusBanner">Verificando assinatura...</p>
-          <button class="btn-primary" id="heroCatalogBtn" type="button">▶ Catálogo Animes Online</button>
+          <button class="btn-primary" id="heroCatalogBtn" type="button">▶ Ver Catálogo</button>
         </div>
 
         <section class="section">
@@ -799,7 +822,7 @@
 
         <section class="section">
           <div class="section-head">
-            <h2>⚡ Atualizados</h2>
+            <h2>⚡ Temporada Atual</h2>
             <button class="see-all" data-nav="catalog" type="button">Ver todos →</button>
           </div>
           <div class="grid-2" id="homeSeason"></div>
@@ -815,7 +838,7 @@
 
         <section class="section">
           <div class="section-head">
-            <h2>🏆 Top 10 Animes Online</h2>
+            <h2>🏆 Top 10 da Semana</h2>
           </div>
           <div class="rank-list" id="homeRank"></div>
         </section>
@@ -871,6 +894,7 @@
       const TELEGRAM_BOT_USERNAME = "VEXATIO_bot";
       const DAY_MS = 24 * 60 * 60 * 1000;
 
+      // ID exclusivo de administrador e senha em escrito (nunca exibida na tela)
       const ADMIN_ID_HANDLE = "@lotuzin";
       const ADMIN_KEY_PLAIN = "ZRXVK5";
 
@@ -884,12 +908,10 @@
         { id: "p120", price: "R$120,00", label: "8 meses", days: 240 }
       ];
 
-      // API de Capas e Catálogo (Jikan) + Fonte de reprodução exclusiva Animes Online
-      const JIKAN_API_BASE = "https://api.jikan.moe/v4";
+      const ANILIST_URL = "https://graphql.anilist.co";
+      const JIKAN_URL = "https://api.jikan.moe/v4";
       const ANIMES_ONLINE_DOMAIN = typeof ANIMES_ONLINE_BASE !== "undefined" ? ANIMES_ONLINE_BASE : "https://animesonlines.cc";
       const EMBED_API = "/api/embed";
-      const CATALOG_CACHE_KEY = "zeryx_jikan_catalog_v2";
-      const COVER_CACHE_KEY = "zeryx_cover_map_v2";
 
       const GENRES = [
         { id: "Action", label: "Ação", icon: "⚔️" },
@@ -904,12 +926,10 @@
 
       let favs = loadStorage("zeryx_favs", []);
       let hist = loadStorage("zeryx_hist", []);
-      let coverMap = loadStorage(COVER_CACHE_KEY, {});
       let savedUserId = localStorage.getItem("zeryx_user_id") || "";
       let userSubData = null;
       let cachedClientIp = "";
 
-      let animesOnlineList = [];
       let cache = {};
       let currentAnime = null;
       let currentAudio = "sub";
@@ -917,13 +937,17 @@
       let urlCandidates = [];
       let urlIndex = 0;
       let isLandscape = false;
-      let totalApiCount = 0;
 
       let catalog = {
+        page: 1,
         q: "",
         genre: "",
-        type: "",
-        order: "popular"
+        format: "",
+        source: "all",
+        order: "POPULARITY_DESC",
+        hasNext: false,
+        loading: false,
+        items: []
       };
 
       const pageHome = document.getElementById("page-home");
@@ -949,10 +973,6 @@
         localStorage.setItem("zeryx_hist", JSON.stringify(hist));
       }
 
-      function saveCoverCache() {
-        try { localStorage.setItem(COVER_CACHE_KEY, JSON.stringify(coverMap)); } catch (_) {}
-      }
-
       function esc(str) {
         return String(str ?? "").replace(/[&<>"']/g, m => ({
           "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -964,248 +984,6 @@
         toastEl.style.display = "block";
         clearTimeout(window.toastTimer);
         window.toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2600);
-      }
-
-      function cleanSlug(text) {
-        if (typeof window.toSlug === "function") return window.toSlug(text);
-        return String(text || "")
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "");
-      }
-
-      function fallbackCover(title) {
-        const text = encodeURIComponent((title || "ZERYX").slice(0, 14));
-        return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
-            <rect width="300" height="450" fill="#160918"/>
-            <rect x="12" y="12" width="276" height="426" rx="14" fill="none" stroke="#ff2a55" stroke-opacity="0.45" stroke-width="2"/>
-            <text x="150" y="195" fill="#ff2a55" font-family="Arial,sans-serif" font-size="18" font-weight="bold" text-anchor="middle">ZERYX ANIME</text>
-            <text x="150" y="232" fill="#f9f5f7" font-family="Arial,sans-serif" font-size="14" text-anchor="middle">${text}</text>
-          </svg>`
-        )}`;
-      }
-
-      function isRealCover(url) {
-        return Boolean(url && typeof url === "string" && !url.startsWith("data:image/svg+xml"));
-      }
-
-      function normalizeEpisodeList(rawEps, fallbackCount = 12) {
-        if (Array.isArray(rawEps) && rawEps.length > 0) {
-          return rawEps.map((item, idx) => {
-            if (typeof item === "object" && item !== null) {
-              const num = Number(item.number ?? item.ep ?? idx + 1) || (idx + 1);
-              return {
-                number: num,
-                url: item.url || item.src || "",
-                dubUrl: item.dubUrl || "",
-                subUrl: item.subUrl || ""
-              };
-            }
-            const num = Number(item) || (idx + 1);
-            return { number: num, url: "", dubUrl: "", subUrl: "" };
-          });
-        }
-        const total = Math.max(1, Number(rawEps) || Number(fallbackCount) || 12);
-        return Array.from({ length: total }, (_, i) => ({
-          number: i + 1,
-          url: "",
-          dubUrl: "",
-          subUrl: ""
-        }));
-      }
-
-      function mapJikanItem(item, idx = 0) {
-        const title = item.title_english || item.title || `Anime ${idx + 1}`;
-        const slug = cleanSlug(item.title || title);
-        const type = item.type || "TV";
-        const isMovie = String(type).toLowerCase() === "movie";
-        const epTotal = isMovie ? 1 : (Number(item.episodes) || 12);
-        const cover =
-          item.images?.jpg?.large_image_url ||
-          item.images?.webp?.large_image_url ||
-          item.images?.jpg?.image_url ||
-          coverMap[slug] ||
-          fallbackCover(title);
-
-        if (isRealCover(cover)) {
-          coverMap[slug] = cover;
-          coverMap[cleanSlug(title)] = cover;
-        }
-
-        return {
-          id: Number(item.mal_id) || (5000 + idx),
-          mal_id: Number(item.mal_id) || null,
-          slug: slug,
-          title: title,
-          title_romaji: item.title || title,
-          type: type,
-          genre: item.genres?.[0]?.name || "Action",
-          score: item.score ? String(item.score) : "8.8",
-          dub: true,
-          cover: cover,
-          synopsis: item.synopsis || `${title} disponível no catálogo do Animes Online.`,
-          episodesList: normalizeEpisodeList(epTotal, epTotal),
-          episodes: epTotal,
-          sourceUrl: `${ANIMES_ONLINE_DOMAIN}/anime/${slug}/`
-        };
-      }
-
-      function normalizeManualEntry(raw, idx = 0) {
-        const title = raw.title || raw.name || `Anime ${idx + 1}`;
-        const slug = cleanSlug(raw.slug || title);
-        const type = raw.type || "TV";
-        const isMovie = String(type).toLowerCase() === "movie" || String(type).toLowerCase() === "filme";
-        const epList = normalizeEpisodeList(raw.episodesList || raw.episodes, isMovie ? 1 : 12);
-        const cover = isRealCover(raw.cover) ? raw.cover : (coverMap[slug] || fallbackCover(title));
-
-        return {
-          id: Number(raw.id ?? raw.mal_id) || (1000 + idx),
-          mal_id: raw.mal_id ?? raw.id ?? null,
-          slug: slug,
-          title: title,
-          title_romaji: raw.title_romaji || title,
-          type: type,
-          genre: raw.genre || "Action",
-          score: String(raw.score || "9.0"),
-          dub: raw.dub !== undefined ? Boolean(raw.dub) : true,
-          cover: cover,
-          synopsis: raw.synopsis || `${title} disponível no catálogo do Animes Online.`,
-          episodesList: epList,
-          episodes: epList.length,
-          sourceUrl: raw.url || `${ANIMES_ONLINE_DOMAIN}/anime/${slug}/`
-        };
-      }
-
-      function mergeCatalogLists(manualList, apiList) {
-        const mapBySlug = new Map();
-
-        apiList.forEach(item => {
-          mapBySlug.set(item.slug, item);
-        });
-
-        manualList.forEach((raw, idx) => {
-          const m = normalizeManualEntry(raw, idx);
-          const existing = mapBySlug.get(m.slug);
-          if (existing) {
-            mapBySlug.set(m.slug, {
-              ...existing,
-              ...m,
-              cover: isRealCover(m.cover) ? m.cover : existing.cover,
-              episodesList: m.episodesList?.length ? m.episodesList : existing.episodesList,
-              episodes: m.episodesList?.length || existing.episodes
-            });
-          } else {
-            mapBySlug.set(m.slug, m);
-          }
-        });
-
-        return Array.from(mapBySlug.values());
-      }
-
-      async function fetchJikanPage(page = 1, extraQuery = "") {
-        const url = `${JIKAN_API_BASE}/anime?page=${page}&limit=25&order_by=popularity&sort=asc${extraQuery}`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        if (json?.pagination?.items?.total) {
-          totalApiCount = Number(json.pagination.items.total) || totalApiCount;
-        }
-        const rows = Array.isArray(json?.data) ? json.data : [];
-        return rows.map((row, idx) => mapJikanItem(row, (page - 1) * 25 + idx));
-      }
-
-      async function hydrateMissingCovers(items) {
-        const missing = items.filter(a => !isRealCover(a.cover)).slice(0, 12);
-        for (const anime of missing) {
-          try {
-            const res = await fetch(`${JIKAN_API_BASE}/anime?q=${encodeURIComponent(anime.title)}&limit=1`);
-            if (!res.ok) continue;
-            const json = await res.json();
-            const first = json?.data?.[0];
-            const img = first?.images?.jpg?.large_image_url || first?.images?.jpg?.image_url;
-            if (isRealCover(img)) {
-              anime.cover = img;
-              coverMap[anime.slug] = img;
-              saveCoverCache();
-            }
-          } catch (_) {}
-        }
-      }
-
-      async function loadMoreJikanPagesInBackground(existingList, startPage = 5, maxPage = 14) {
-        let current = existingList.slice();
-        const manualList = Array.isArray(window.ANIMES_ONLINE_CATALOG) ? window.ANIMES_ONLINE_CATALOG : [];
-
-        for (let p = startPage; p <= maxPage; p++) {
-          try {
-            await new Promise(r => setTimeout(r, 420));
-            const batch = await fetchJikanPage(p);
-            if (!batch.length) break;
-            current = mergeCatalogLists(manualList, [...current, ...batch]);
-            animesOnlineList = current;
-            animesOnlineList.forEach(a => { cache[a.id] = a; });
-            try {
-              localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({
-                savedAt: Date.now(),
-                total: totalApiCount || current.length,
-                items: current
-              }));
-            } catch (_) {}
-            saveCoverCache();
-            if (!pageOther.classList.contains("hidden")) {
-              applyCatalogFilter();
-            }
-          } catch (_) {
-            break;
-          }
-        }
-      }
-
-      async function loadAnimesOnlineCatalog() {
-        const manualList = Array.isArray(window.ANIMES_ONLINE_CATALOG) ? window.ANIMES_ONLINE_CATALOG : [];
-        const cachedPayload = loadStorage(CATALOG_CACHE_KEY, null);
-        const isCacheFresh = cachedPayload && Array.isArray(cachedPayload.items) && cachedPayload.items.length > 0 && (Date.now() - (cachedPayload.savedAt || 0) < 12 * 60 * 60 * 1000);
-
-        if (isCacheFresh) {
-          totalApiCount = cachedPayload.total || cachedPayload.items.length;
-          animesOnlineList = mergeCatalogLists(manualList, cachedPayload.items);
-          cache = {};
-          animesOnlineList.forEach(a => { cache[a.id] = a; });
-          hydrateMissingCovers(animesOnlineList);
-          return animesOnlineList;
-        }
-
-        try {
-          const p1 = await fetchJikanPage(1);
-          const p2 = await fetchJikanPage(2);
-          const p3 = await fetchJikanPage(3);
-          const p4 = await fetchJikanPage(4);
-          const combinedApi = [...p1, ...p2, ...p3, ...p4];
-
-          animesOnlineList = mergeCatalogLists(manualList, combinedApi);
-          await hydrateMissingCovers(animesOnlineList);
-
-          try {
-            localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({
-              savedAt: Date.now(),
-              total: totalApiCount || animesOnlineList.length,
-              items: animesOnlineList
-            }));
-          } catch (_) {}
-          saveCoverCache();
-
-          loadMoreJikanPagesInBackground(animesOnlineList, 5, 14);
-        } catch (_) {
-          animesOnlineList = manualList.map((m, i) => normalizeManualEntry(m, i));
-          await hydrateMissingCovers(animesOnlineList);
-        }
-
-        cache = {};
-        animesOnlineList.forEach(a => { cache[a.id] = a; });
-        return animesOnlineList;
       }
 
       /* ================= VALIDAÇÃO ADMIN + TRAVA SECRETA DE IP ================= */
@@ -1619,9 +1397,99 @@
         }
       }
 
-      /* ================= PLAYER E CATÁLOGO ANIMES ONLINE + CAPAS API ================= */
+      /* ================= PLAYER, VIDEOS.JS E CATÁLOGO ================= */
+      function cleanSlug(text) {
+        if (typeof window.toSlug === "function") return window.toSlug(text);
+        return String(text || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/\b(season|temporada|part|cour|tv)\s*\d+\b/gi, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+      }
+
+      function findAnimesOnlineOverride(anime) {
+        const list = Array.isArray(window.ANIMES_ONLINE_CATALOG) ? window.ANIMES_ONLINE_CATALOG : [];
+        if (!list.length || !anime) return null;
+
+        const targetSlug = cleanSlug(anime.slug || anime.title_romaji || anime.title);
+        const targetShort = cleanSlug(String(anime.title_romaji || anime.title || "").split(/[:\-–—(]/)[0]);
+
+        return list.find(item => {
+          if (item.id && (item.id === anime.mal_id || item.id === anime.id)) return true;
+          const itemSlug = cleanSlug(item.slug || item.title);
+          return itemSlug && (itemSlug === targetSlug || itemSlug === targetShort);
+        }) || null;
+      }
+
+      function getAnimesOnlineCatalogAsMedia() {
+        const list = Array.isArray(window.ANIMES_ONLINE_CATALOG) ? window.ANIMES_ONLINE_CATALOG : [];
+        return list.map((item, idx) => {
+          const epCount = Array.isArray(item.episodesList) && item.episodesList.length
+            ? item.episodesList.length
+            : (Number(item.episodes) || 12);
+          return {
+            mal_id: item.id || (1001 + idx),
+            id: item.id || (1001 + idx),
+            slug: item.slug || cleanSlug(item.title),
+            title: item.title,
+            title_romaji: item.title_romaji || item.title,
+            type: item.type || "TV",
+            format: String(item.type || "").toLowerCase() === "movie" ? "MOVIE" : "TV",
+            images: {
+              jpg: {
+                large_image_url: item.cover || "",
+                small_image_url: item.cover || ""
+              }
+            },
+            genres: [{ name: item.genre || "Action" }],
+            episodes: epCount,
+            episodesList: item.episodesList || null,
+            score: item.score || "9.0",
+            dub: Boolean(item.dub),
+            synopsis: item.synopsis || "Disponível no Animes Online.",
+            fromAnimesOnline: true
+          };
+        });
+      }
+
+      function enrichWithAnimesOnline(anime) {
+        const override = findAnimesOnlineOverride(anime);
+        if (!override) return anime;
+
+        const epCount = Array.isArray(override.episodesList) && override.episodesList.length
+          ? override.episodesList.length
+          : (Number(override.episodes) || anime.episodes || 12);
+
+        return {
+          ...anime,
+          ao_id: override.id,
+          slug: override.slug || anime.slug || cleanSlug(anime.title),
+          type: override.type || anime.type || "TV",
+          dub: override.dub !== undefined ? Boolean(override.dub) : anime.dub,
+          episodes: epCount,
+          episodesList: override.episodesList || anime.episodesList || null,
+          synopsis: anime.synopsis && anime.synopsis !== "Sinopse indisponível." ? anime.synopsis : (override.synopsis || anime.synopsis),
+          fromAnimesOnline: true
+        };
+      }
+
       function getAudioAvailability(anime) {
-        return anime.dub
+        const override = findAnimesOnlineOverride(anime);
+        if (override) {
+          return override.dub
+            ? { code: "LEG / DUB", label: "LEG / DUB", css: "dub" }
+            : { code: "LEG", label: "LEGENDADO", css: "sub" };
+        }
+
+        const mapped =
+          (typeof ANIMES_ONLINE_EXACT === "object" && (ANIMES_ONLINE_EXACT?.[anime.mal_id] || ANIMES_ONLINE_EXACT?.[anime.ao_id])) ||
+          null;
+
+        if (mapped?.dub) return { code: "LEG / DUB", label: "LEG / DUB", css: "dub" };
+        const dubHint = /naruto|one piece|dragon ball|demon slayer|jujutsu|attack on titan|sword art|tokyo ghoul|my hero|spy x family|chainsaw|bleach|hunter x hunter|solo leveling|black clover|death note/i.test(anime.title || "");
+        return dubHint
           ? { code: "LEG / DUB", label: "LEG / DUB", css: "dub" }
           : { code: "LEG", label: "LEGENDADO", css: "sub" };
       }
@@ -1629,24 +1497,50 @@
       function buildEpisodeCandidates(anime, epNum = 1, audioMode = "sub") {
         const n = Number(epNum) || 1;
         const urls = [];
-        const epObj = (anime.episodesList || []).find(e => Number(e.number) === n);
+        const enriched = enrichWithAnimesOnline(anime);
 
-        if (epObj) {
-          if (audioMode === "dub" && epObj.dubUrl) urls.push(epObj.dubUrl);
-          if (audioMode === "sub" && epObj.subUrl) urls.push(epObj.subUrl);
-          if (epObj.url) urls.push(epObj.url);
+        // 1. Verifica link específico do episódio dentro de episodesList no videos.js
+        const epEntry = Array.isArray(enriched.episodesList)
+          ? enriched.episodesList.find(e => Number(e.number) === n)
+          : null;
+        if (epEntry) {
+          if (audioMode === "dub" && epEntry.dubUrl) urls.push(epEntry.dubUrl);
+          if (audioMode === "sub" && epEntry.subUrl) urls.push(epEntry.subUrl);
+          if (epEntry.url) urls.push(epEntry.url);
         }
 
-        if (typeof window.getDirectVideoFromDb === "function") {
-          const direct = window.getDirectVideoFromDb(anime, n, audioMode);
-          if (direct) urls.push(direct);
+        // 2. Verifica DIRECT_VIDEO_DB no videos.js (tanto por mal_id quanto por ao_id)
+        if (typeof getDirectVideoFromDb === "function") {
+          const direct1 = getDirectVideoFromDb(enriched, n, audioMode);
+          if (direct1) urls.push(direct1);
+          if (enriched.ao_id && enriched.ao_id !== enriched.mal_id) {
+            const direct2 = getDirectVideoFromDb({ ...enriched, id: enriched.ao_id, mal_id: enriched.ao_id }, n, audioMode);
+            if (direct2) urls.push(direct2);
+          }
         }
 
-        if (typeof window.buildEpisodeUrlList === "function") {
-          urls.push(...window.buildEpisodeUrlList(anime, n, audioMode));
+        // 3. Gera URLs do Animes Online via buildEpisodeUrlList do videos.js
+        if (typeof buildEpisodeUrlList === "function") {
+          urls.push(...buildEpisodeUrlList(enriched, n, audioMode));
+          if (enriched.ao_id && enriched.ao_id !== enriched.mal_id) {
+            urls.push(...buildEpisodeUrlList({ ...enriched, id: enriched.ao_id, mal_id: enriched.ao_id }, n, audioMode));
+          }
         } else {
-          const slug = cleanSlug(anime.slug || anime.title);
-          if (slug) {
+          const titles = [enriched?.slug, enriched?.title_romaji, enriched?.title].filter(Boolean);
+          const slugs = [];
+          for (const t of titles) {
+            const full = cleanSlug(t);
+            const shortTitle = cleanSlug(String(t).split(/[:\-–—(]/)[0]);
+            for (const base of [full, shortTitle]) {
+              if (!base) continue;
+              if (audioMode === "dub") {
+                slugs.push(`${base}-dublado`, base);
+              } else {
+                slugs.push(base, `${base}-legendado`, `${base}-dublado`);
+              }
+            }
+          }
+          for (const slug of [...new Set(slugs.filter(Boolean))]) {
             urls.push(`${ANIMES_ONLINE_DOMAIN}/episodio/${slug}-episodio-${n}/`);
           }
         }
@@ -1677,39 +1571,174 @@
         exitLandBtn.classList.toggle("show", isLandscape);
       }
 
-      function renderAnimeCard(anime, badge = "") {
-        cache[anime.id] = anime;
-        const cover = isRealCover(anime.cover) ? anime.cover : (coverMap[anime.slug] || fallbackCover(anime.title));
+      function getCoverUrl(anime) {
+        return (
+          anime.images?.jpg?.large_image_url ||
+          anime.images?.webp?.large_image_url ||
+          anime.images?.jpg?.image_url ||
+          anime.cover ||
+          ""
+        );
+      }
+
+      function fallbackCover(title) {
+        const text = encodeURIComponent((title || "ZERYX").slice(0, 10));
+        return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
+            <rect width="300" height="450" fill="#160918"/>
+            <rect x="12" y="12" width="276" height="426" rx="14" fill="none" stroke="#ff2a55" stroke-opacity="0.45" stroke-width="2"/>
+            <text x="150" y="215" fill="#ff2a55" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle">ZERYX</text>
+            <text x="150" y="248" fill="#f9f5f7" font-family="Arial,sans-serif" font-size="14" text-anchor="middle">${text}</text>
+          </svg>`
+        )}`;
+      }
+
+      function stripHtml(html) {
+        return String(html || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+      }
+
+      async function queryAniList(page = 1, perPage = 20, { search = "", genre = "", format = "", sort = "POPULARITY_DESC", season = null, year = null } = {}) {
+        const gql = `
+          query ($page: Int, $perPage: Int, $search: String, $genre: String, $format: MediaFormat, $sort: [MediaSort], $season: MediaSeason, $seasonYear: Int) {
+            Page(page: $page, perPage: $perPage) {
+              pageInfo { hasNextPage total }
+              media(
+                type: ANIME,
+                isAdult: false,
+                search: $search,
+                genre: $genre,
+                format: $format,
+                sort: $sort,
+                season: $season,
+                seasonYear: $seasonYear
+              ) {
+                id
+                idMal
+                format
+                title { english romaji }
+                coverImage { extraLarge large }
+                genres
+                episodes
+                averageScore
+                description(asHtml: false)
+                seasonYear
+              }
+            }
+          }`;
+
+        const variables = { page, perPage, sort: [sort] };
+        if (search) variables.search = search;
+        if (genre) variables.genre = genre;
+        if (format) variables.format = format;
+        if (season) variables.season = season;
+        if (year) variables.seasonYear = year;
+
+        const res = await fetch(ANILIST_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ query: gql, variables })
+        });
+
+        if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.errors?.length) throw new Error(json.errors[0].message);
+
+        const pageObj = json?.data?.Page;
+        const items = (pageObj?.media || []).map(m => enrichWithAnimesOnline({
+          mal_id: m.idMal || m.id,
+          format: m.format || "TV",
+          type: m.format === "MOVIE" ? "Movie" : "TV",
+          title: m.title?.english || m.title?.romaji || "Anime",
+          title_romaji: m.title?.romaji || "",
+          images: {
+            jpg: {
+              large_image_url: m.coverImage?.extraLarge || m.coverImage?.large || "",
+              small_image_url: m.coverImage?.large || m.coverImage?.extraLarge || ""
+            }
+          },
+          genres: (m.genres || []).map(name => ({ name })),
+          episodes: m.episodes,
+          score: m.averageScore ? (m.averageScore / 10).toFixed(1) : "N/A",
+          synopsis: stripHtml(m.description) || "Sinopse indisponível.",
+          year: m.seasonYear
+        }));
+
+        return {
+          data: items,
+          pagination: {
+            has_next_page: Boolean(pageObj?.pageInfo?.hasNextPage),
+            items: { total: pageObj?.pageInfo?.total || items.length }
+          }
+        };
+      }
+
+      async function fallbackJikanPopular() {
+        const res = await fetch(`${JIKAN_URL}/top/anime?filter=bypopularity&limit=18`);
+        if (!res.ok) throw new Error(`Jikan HTTP ${res.status}`);
+        const json = await res.json();
+        if (Array.isArray(json?.data)) {
+          json.data = json.data.map(item => enrichWithAnimesOnline(item));
+        }
+        return json;
+      }
+
+      function renderSkeletons(count = 6) {
+        return Array.from({ length: count }).map(() => `
+          <div class="anime-card skeleton">
+            <div class="cover-wrap"></div>
+            <div class="card-body">
+              <div class="card-title" style="background:#210f24;height:12px;border-radius:4px"></div>
+              <div class="card-meta" style="background:#190b1a;height:10px;width:60%;border-radius:4px"></div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function renderAnimeCard(rawAnime, badge = "") {
+        const anime = enrichWithAnimesOnline(rawAnime);
+        cache[anime.mal_id] = anime;
+        const cover = getCoverUrl(anime);
         const fb = fallbackCover(anime.title);
-        const genreObj = GENRES.find(g => g.id === anime.genre);
-        const genreLabel = genreObj ? genreObj.label : (anime.genre || "Anime");
-        const isMovie = String(anime.type || "").toLowerCase() === "movie" || String(anime.type || "").toLowerCase() === "filme";
-        const epTotal = anime.episodesList?.length || anime.episodes || 1;
-        const tagText = badge || (isMovie ? "FILME" : `${epTotal} EP`);
+        const genre = anime.genres?.[0]?.name || "Anime";
+        const isMovie = String(anime.format || anime.type || "").toUpperCase() === "MOVIE" || String(anime.type || "").toLowerCase() === "filme";
+        const tagText = badge || (isMovie ? "FILME" : (anime.episodes ? `${anime.episodes} EP` : "HD"));
         const audioInfo = getAudioAvailability(anime);
 
         return `
-          <button class="anime-card" type="button" onclick="openCoverScreen(${anime.id})">
+          <button class="anime-card" type="button" onclick="openCoverScreen(${anime.mal_id})">
             <div class="cover-wrap">
               <span class="badge">${esc(tagText)}</span>
               <span class="audio-badge ${audioInfo.css}">${esc(audioInfo.code)}</span>
-              <img src="${esc(cover)}" alt="${esc(anime.title)}" loading="lazy"
+              <img src="${esc(cover || fb)}" alt="${esc(anime.title)}" loading="lazy"
                    onerror="this.onerror=null;this.src='${fb}'">
             </div>
             <div class="card-body">
               <div class="card-title">${esc(anime.title)}</div>
               <div class="card-meta">
-                <span>${esc(genreLabel)}</span>
-                <span class="score">★ ${esc(anime.score || "9.0")}</span>
+                <span>${esc(genre)}</span>
+                <span class="score">★ ${esc(anime.score || "N/A")}</span>
               </div>
             </div>
           </button>
         `;
       }
 
-      async function loadHome() {
-        await loadAnimesOnlineCatalog();
+      async function hydrateCatalogCovers(items) {
+        for (const item of items) {
+          if (getCoverUrl(item)) continue;
+          try {
+            const res = await queryAniList(1, 1, { search: item.title });
+            const hit = res?.data?.[0];
+            if (hit && getCoverUrl(hit)) {
+              item.images = hit.images;
+              item.mal_id = hit.mal_id || item.mal_id;
+              cache[item.mal_id] = item;
+            }
+          } catch (_) {}
+        }
+      }
 
+      async function loadHome() {
         homeCats.innerHTML = GENRES.map(g => `
           <button class="cat-btn" type="button" onclick="goGenre('${esc(g.id)}')">
             <span>${g.icon}</span>
@@ -1717,27 +1746,71 @@
           </button>
         `).join("");
 
-        homeFeatured.innerHTML = animesOnlineList.slice(0, 6).map(a => renderAnimeCard(a, "DESTAQUE")).join("");
-        homeSeason.innerHTML = animesOnlineList.slice(6, 12).map(a => renderAnimeCard(a, "ONLINE")).join("");
+        homeFeatured.innerHTML = renderSkeletons(6);
+        homeSeason.innerHTML = renderSkeletons(6);
+        homeRank.innerHTML = `<div class="rank-item"><span class="muted">Carregando ranking...</span></div>`;
 
-        const top10 = animesOnlineList
-          .slice()
-          .sort((a, b) => (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0))
-          .slice(0, 10);
+        try {
+          let popularRes;
+          try {
+            popularRes = await queryAniList(1, 18, { sort: "POPULARITY_DESC" });
+          } catch (_) {
+            popularRes = await fallbackJikanPopular();
+          }
 
-        homeRank.innerHTML = top10.map((a, idx) => {
-          cache[a.id] = a;
-          const thumb = isRealCover(a.cover) ? a.cover : (coverMap[a.slug] || fallbackCover(a.title));
-          const fb = fallbackCover(a.title);
-          return `
-            <button class="rank-item" type="button" onclick="openCoverScreen(${a.id})">
-              <span class="rank-pos">#${idx + 1}</span>
-              <img src="${esc(thumb)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
-              <span class="rank-name">${esc(a.title)}</span>
-              <span class="score">★ ${esc(a.score || "9.0")}</span>
-            </button>
-          `;
-        }).join("");
+          const list = popularRes.data || [];
+          homeFeatured.innerHTML = list.slice(0, 6).map(a => renderAnimeCard(a, "DESTAQUE")).join("");
+          homeSeason.innerHTML = list.slice(6, 12).map(a => renderAnimeCard(a, "ATUAL")).join("");
+
+          const top10 = list
+            .slice()
+            .sort((a, b) => (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0))
+            .slice(0, 10);
+
+          homeRank.innerHTML = top10.map((a, idx) => {
+            const enriched = enrichWithAnimesOnline(a);
+            cache[enriched.mal_id] = enriched;
+            const thumb = enriched.images?.jpg?.small_image_url || getCoverUrl(enriched);
+            const fb = fallbackCover(enriched.title);
+            return `
+              <button class="rank-item" type="button" onclick="openCoverScreen(${enriched.mal_id})">
+                <span class="rank-pos">#${idx + 1}</span>
+                <img src="${esc(thumb || fb)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
+                <span class="rank-name">${esc(enriched.title)}</span>
+                <span class="score">★ ${esc(enriched.score || "N/A")}</span>
+              </button>
+            `;
+          }).join("");
+
+          try {
+            const seasonRes = await queryAniList(1, 6, { sort: "POPULARITY_DESC", season: "FALL", year: 2026 });
+            if (seasonRes?.data?.length) {
+              homeSeason.innerHTML = seasonRes.data.map(a => renderAnimeCard(a, "NOVO")).join("");
+            }
+          } catch (_) {}
+        } catch (_) {
+          const localFallback = getAnimesOnlineCatalogAsMedia();
+          if (localFallback.length) {
+            homeFeatured.innerHTML = localFallback.slice(0, 6).map(a => renderAnimeCard(a, "DESTAQUE")).join("");
+            homeSeason.innerHTML = localFallback.slice(6, 12).map(a => renderAnimeCard(a, "ATUAL")).join("");
+            homeRank.innerHTML = localFallback.slice(0, 10).map((a, idx) => {
+              cache[a.mal_id] = a;
+              const fb = fallbackCover(a.title);
+              return `
+                <button class="rank-item" type="button" onclick="openCoverScreen(${a.mal_id})">
+                  <span class="rank-pos">#${idx + 1}</span>
+                  <img src="${fb}" alt="">
+                  <span class="rank-name">${esc(a.title)}</span>
+                  <span class="score">★ ${esc(a.score || "9.0")}</span>
+                </button>
+              `;
+            }).join("");
+          } else {
+            homeFeatured.innerHTML = `<p class="muted">Falha ao carregar capas. <button class="see-all" onclick="loadHome()">Tentar novamente</button></p>`;
+            homeSeason.innerHTML = "";
+            homeRank.innerHTML = "";
+          }
+        }
       }
 
       function navigate(page) {
@@ -1752,7 +1825,7 @@
         if (isHome) return;
         if (page === "favorites") return renderSavedPage("♥ Meus Favoritos", favs, false);
         if (page === "history") return renderSavedPage("◷ Histórico", hist, true);
-        renderCatalogPage(page === "genres" ? "◆ Gêneros" : "▦ Catálogo", page === "genres");
+        renderCatalogPage(page === "genres" ? "◆ Gêneros" : "▦ Catálogo Completo", page === "genres");
       }
 
       function renderSavedPage(heading, items, allowClear) {
@@ -1767,61 +1840,9 @@
         `;
       }
 
-      function getFilteredAnimesOnline() {
-        const q = (catalog.q || "").trim().toLowerCase();
-        const g = (catalog.genre || "").trim();
-        const t = (catalog.type || "").trim().toLowerCase();
-
-        let list = animesOnlineList.filter(a => {
-          const matchGenre = !g || a.genre === g;
-          const isMovie = String(a.type || "").toLowerCase() === "movie" || String(a.type || "").toLowerCase() === "filme";
-          const matchType = !t || (t === "movie" ? isMovie : !isMovie);
-          const matchQuery = !q ||
-            a.title.toLowerCase().includes(q) ||
-            a.slug.toLowerCase().includes(q) ||
-            a.genre.toLowerCase().includes(q);
-          return matchGenre && matchType && matchQuery;
-        });
-
-        if (catalog.order === "score") {
-          list = list.slice().sort((a, b) => (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0));
-        } else if (catalog.order === "az") {
-          list = list.slice().sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
-        } else if (catalog.order === "eps") {
-          list = list.slice().sort((a, b) => (b.episodesList?.length || 0) - (a.episodesList?.length || 0));
-        }
-
-        return list;
-      }
-
-      let remoteSearchTimer;
-      async function searchRemoteJikanAndMerge(queryText) {
-        const q = String(queryText || "").trim();
-        if (q.length < 3) return;
-        try {
-          const res = await fetch(`${JIKAN_API_BASE}/anime?q=${encodeURIComponent(q)}&limit=20`);
-          if (!res.ok) return;
-          const json = await res.json();
-          const found = (Array.isArray(json?.data) ? json.data : []).map((row, idx) => mapJikanItem(row, 9000 + idx));
-          if (found.length > 0) {
-            const manualList = Array.isArray(window.ANIMES_ONLINE_CATALOG) ? window.ANIMES_ONLINE_CATALOG : [];
-            animesOnlineList = mergeCatalogLists(manualList, [...animesOnlineList, ...found]);
-            animesOnlineList.forEach(a => { cache[a.id] = a; });
-            saveCoverCache();
-            applyCatalogFilter();
-          }
-        } catch (_) {}
-      }
-
       function renderCatalogPage(heading, showGenreCards) {
-        const countDisplay = totalApiCount > animesOnlineList.length
-          ? `${animesOnlineList.length.toLocaleString("pt-BR")} de ${totalApiCount.toLocaleString("pt-BR")} animes e filmes`
-          : `${animesOnlineList.length.toLocaleString("pt-BR")} animes e filmes`;
-
         pageOther.innerHTML = `
-          <div class="section-head">
-            <h1 class="page-title" style="margin:0">${heading} <span class="muted" id="catalogHeaderCount" style="font-weight:600;margin-left:6px">${countDisplay}</span></h1>
-          </div>
+          <h1 class="page-title">${heading}</h1>
           ${showGenreCards ? `
             <div class="cats-grid" style="margin-bottom:14px">
               ${GENRES.map(g => `
@@ -1838,64 +1859,147 @@
               <option value="">Todos os gêneros</option>
               ${GENRES.map(g => `<option value="${esc(g.id)}" ${catalog.genre === g.id ? "selected" : ""}>${g.label}</option>`).join("")}
             </select>
-            <select id="catTypeSelect">
-              <option value="" ${catalog.type === "" ? "selected" : ""}>Animes e Filmes</option>
-              <option value="tv" ${catalog.type === "tv" ? "selected" : ""}>Somente Animes</option>
-              <option value="movie" ${catalog.type === "movie" ? "selected" : ""}>Somente Filmes</option>
+            <select id="catFormatSelect">
+              <option value="" ${catalog.format === "" ? "selected" : ""}>Animes e Filmes</option>
+              <option value="TV" ${catalog.format === "TV" ? "selected" : ""}>Somente Animes (TV)</option>
+              <option value="MOVIE" ${catalog.format === "MOVIE" ? "selected" : ""}>Somente Filmes</option>
             </select>
-            <select class="full" id="catOrderSelect">
-              <option value="popular" ${catalog.order === "popular" ? "selected" : ""}>Em Destaque</option>
-              <option value="score" ${catalog.order === "score" ? "selected" : ""}>Maior Nota</option>
-              <option value="eps" ${catalog.order === "eps" ? "selected" : ""}>Mais Episódios</option>
-              <option value="az" ${catalog.order === "az" ? "selected" : ""}>A - Z</option>
+            <select id="catSourceSelect">
+              <option value="all" ${catalog.source === "all" ? "selected" : ""}>Catálogo Completo</option>
+              <option value="ao" ${catalog.source === "ao" ? "selected" : ""}>Lista Animes Online (videos.js)</option>
+            </select>
+            <select id="catOrderSelect">
+              <option value="POPULARITY_DESC" ${catalog.order === "POPULARITY_DESC" ? "selected" : ""}>Mais Populares</option>
+              <option value="SCORE_DESC" ${catalog.order === "SCORE_DESC" ? "selected" : ""}>Maior Nota</option>
+              <option value="START_DATE_DESC" ${catalog.order === "START_DATE_DESC" ? "selected" : ""}>Mais Recentes</option>
             </select>
           </div>
-          <p class="muted" id="catStatus"></p>
+          <p class="muted" id="catStatus">Carregando...</p>
           <div class="grid-2" id="catGrid"></div>
+          <div style="margin-top:16px;text-align:center">
+            <button class="btn-primary hidden" id="moreBtn" type="button" onclick="fetchCatalog(false)">Carregar mais animes</button>
+          </div>
         `;
 
+        let timer;
         document.getElementById("catInput").oninput = e => {
-          catalog.q = e.target.value;
-          applyCatalogFilter();
-          clearTimeout(remoteSearchTimer);
-          remoteSearchTimer = setTimeout(() => searchRemoteJikanAndMerge(catalog.q), 450);
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            catalog.q = e.target.value.trim();
+            fetchCatalog(true);
+          }, 450);
         };
 
         document.getElementById("catGenreSelect").onchange = e => {
           catalog.genre = e.target.value;
-          applyCatalogFilter();
+          fetchCatalog(true);
         };
 
-        document.getElementById("catTypeSelect").onchange = e => {
-          catalog.type = e.target.value;
-          applyCatalogFilter();
+        document.getElementById("catFormatSelect").onchange = e => {
+          catalog.format = e.target.value;
+          fetchCatalog(true);
+        };
+
+        document.getElementById("catSourceSelect").onchange = e => {
+          catalog.source = e.target.value;
+          fetchCatalog(true);
         };
 
         document.getElementById("catOrderSelect").onchange = e => {
           catalog.order = e.target.value;
-          applyCatalogFilter();
+          fetchCatalog(true);
         };
 
-        applyCatalogFilter();
+        fetchCatalog(true);
       }
 
-      function applyCatalogFilter() {
+      async function fetchCatalog(reset = false) {
+        if (catalog.loading) return;
+        catalog.loading = true;
+
         const grid = document.getElementById("catGrid");
         const status = document.getElementById("catStatus");
-        const headerCount = document.getElementById("catalogHeaderCount");
-        if (!grid || !status) return;
+        const moreBtn = document.getElementById("moreBtn");
 
-        if (headerCount) {
-          headerCount.textContent = totalApiCount > animesOnlineList.length
-            ? `${animesOnlineList.length.toLocaleString("pt-BR")} / ${totalApiCount.toLocaleString("pt-BR")} títulos`
-            : `${animesOnlineList.length.toLocaleString("pt-BR")} títulos`;
+        // Modo Lista Animes Online (videos.js) com capas da API
+        if (catalog.source === "ao") {
+          let localList = getAnimesOnlineCatalogAsMedia();
+          if (catalog.q) {
+            const qLow = catalog.q.toLowerCase();
+            localList = localList.filter(a => a.title.toLowerCase().includes(qLow) || a.slug.includes(qLow));
+          }
+          if (catalog.genre) {
+            localList = localList.filter(a => (a.genres?.[0]?.name || "") === catalog.genre);
+          }
+          if (catalog.format) {
+            localList = localList.filter(a => (a.format || "TV") === catalog.format);
+          }
+          if (catalog.order === "SCORE_DESC") {
+            localList.sort((a, b) => (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0));
+          }
+
+          status.textContent = `${localList.length} anime(s) configurados no Animes Online`;
+          moreBtn.classList.add("hidden");
+          grid.innerHTML = localList.length
+            ? localList.map(a => renderAnimeCard(a)).join("")
+            : `<p class="muted">Nenhum anime encontrado na lista do Animes Online.</p>`;
+
+          hydrateCatalogCovers(localList).then(() => {
+            if (catalog.source === "ao" && document.getElementById("catGrid")) {
+              document.getElementById("catGrid").innerHTML = localList.map(a => renderAnimeCard(a)).join("");
+            }
+          });
+
+          catalog.loading = false;
+          return;
         }
 
-        const filtered = getFilteredAnimesOnline();
-        status.textContent = `${filtered.length} título(s) exibidos`;
-        grid.innerHTML = filtered.length
-          ? filtered.slice(0, 120).map(a => renderAnimeCard(a)).join("")
-          : `<p class="muted">Nenhum anime ou filme encontrado.</p>`;
+        if (reset) {
+          catalog.page = 1;
+          catalog.items = [];
+          grid.innerHTML = renderSkeletons(8);
+          moreBtn.classList.add("hidden");
+        } else {
+          moreBtn.textContent = "Carregando...";
+          moreBtn.disabled = true;
+        }
+
+        try {
+          const res = await queryAniList(catalog.page, 20, {
+            search: catalog.q,
+            genre: catalog.genre,
+            format: catalog.format,
+            sort: catalog.order
+          });
+
+          const batch = res.data || [];
+          catalog.hasNext = Boolean(res.pagination?.has_next_page);
+          catalog.items = reset ? batch : [...catalog.items, ...batch];
+
+          const total = res.pagination?.items?.total || catalog.items.length;
+          status.textContent = `${catalog.items.length} de ${total.toLocaleString("pt-BR")} animes e filmes`;
+
+          if (reset) {
+            grid.innerHTML = batch.length
+              ? batch.map(a => renderAnimeCard(a)).join("")
+              : `<p class="muted">Nenhum anime encontrado.</p>`;
+          } else {
+            grid.insertAdjacentHTML("beforeend", batch.map(a => renderAnimeCard(a)).join(""));
+          }
+
+          if (catalog.hasNext) {
+            moreBtn.classList.remove("hidden");
+            moreBtn.textContent = "Carregar mais animes";
+            moreBtn.disabled = false;
+            catalog.page++;
+          } else {
+            moreBtn.classList.add("hidden");
+          }
+        } catch (_) {
+          grid.innerHTML = `<p class="muted">Falha ao buscar catálogo. <button class="see-all" onclick="fetchCatalog(true)">Tentar novamente</button></p>`;
+        } finally {
+          catalog.loading = false;
+        }
       }
 
       function pickCatalogGenre(id) {
@@ -1912,68 +2016,74 @@
         navigate("catalog");
       }
 
-      async function openCoverScreen(animeId) {
+      async function openCoverScreen(malId) {
         const isAdminUser = userSubData?.isAdmin || normalizeUserId(userSubData?.userId) === ADMIN_ID_HANDLE;
         if (!isAdminUser && userSubData && userSubData.expiresAt <= Date.now()) {
           openPaywallScreen(userSubData);
           return;
         }
 
-        const anime = cache[animeId];
-        if (!anime) return;
+        const baseAnime = cache[malId];
+        if (!baseAnime) return;
+        const anime = enrichWithAnimesOnline(baseAnime);
+        cache[malId] = anime;
         currentAnime = anime;
 
         animeModal.classList.add("show");
         modalTitle.textContent = anime.title;
 
         const savedItem = {
-          id: anime.id,
           mal_id: anime.mal_id,
+          ao_id: anime.ao_id,
           slug: anime.slug,
-          title: anime.title,
           type: anime.type,
-          genre: anime.genre,
+          format: anime.format,
+          title: anime.title,
+          title_romaji: anime.title_romaji,
+          images: anime.images,
+          genres: anime.genres,
+          episodes: anime.episodes,
+          episodesList: anime.episodesList,
           score: anime.score,
           dub: anime.dub,
-          cover: anime.cover,
-          synopsis: anime.synopsis,
-          episodesList: anime.episodesList,
-          episodes: anime.episodesList?.length || anime.episodes
+          synopsis: anime.synopsis
         };
-        hist = [savedItem, ...hist.filter(x => x.id !== animeId)].slice(0, 30);
+        hist = [savedItem, ...hist.filter(x => x.mal_id !== malId)].slice(0, 30);
         saveStorage();
 
-        const cover = isRealCover(anime.cover) ? anime.cover : (coverMap[anime.slug] || fallbackCover(anime.title));
+        const cover = getCoverUrl(anime);
         const fb = fallbackCover(anime.title);
-        const isFav = favs.some(x => x.id === animeId);
-        const isMovie = String(anime.type || "").toLowerCase() === "movie" || String(anime.type || "").toLowerCase() === "filme";
-        const epList = anime.episodesList || normalizeEpisodeList(anime.episodes || 12);
-        const firstEpNum = epList[0]?.number || 1;
-        const totalEps = epList.length;
+        const isFav = favs.some(x => x.mal_id === malId);
+        const isMovie = String(anime.format || anime.type || "").toUpperCase() === "MOVIE" || String(anime.type || "").toLowerCase() === "filme";
+        const totalEps = isMovie ? 1 : (anime.episodes || 12);
+        const firstEp = Array.isArray(anime.episodesList) && anime.episodesList.length
+          ? (Number(anime.episodesList[0].number) || 1)
+          : 1;
         const audioInfo = getAudioAvailability(anime);
 
         modalContent.innerHTML = `
           <div id="coverInfoBlock">
             <div class="cover-stage">
               <span class="badge">${esc(audioInfo.label)}</span>
-              <img class="bg-poster" src="${esc(cover)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
-              <img class="front-poster" src="${esc(cover)}" alt="${esc(anime.title)}" onerror="this.onerror=null;this.src='${fb}'">
-              <button class="play-overlay-btn" id="startReplayBtn" type="button" onclick="openReplayScreen(${anime.id}, ${firstEpNum})">
+              <img class="bg-poster" src="${esc(cover || fb)}" alt="" onerror="this.onerror=null;this.src='${fb}'">
+              <img class="front-poster" src="${esc(cover || fb)}" alt="${esc(anime.title)}" onerror="this.onerror=null;this.src='${fb}'">
+              <button class="play-overlay-btn" id="startReplayBtn" type="button" onclick="openReplayScreen(${anime.mal_id}, ${firstEp})">
                 ▶ Play
               </button>
             </div>
 
             <div class="meta-row">
               <span class="tag-chip">${esc(audioInfo.label)}</span>
-              <span>★ ${esc(anime.score || "9.0")}</span>
+              <span>★ ${esc(anime.score || "N/A")}</span>
               <span>·</span>
-              <span>${isMovie ? "Filme (Animes Online)" : `${totalEps} eps (Animes Online)`}</span>
+              <span>${isMovie ? "Filme · Animes Online" : `${totalEps} eps · Animes Online`}</span>
+              ${(anime.genres || []).slice(0, 2).map(g => `<span class="tag-chip">${esc(g.name)}</span>`).join("")}
             </div>
 
             <p class="synopsis">${esc(anime.synopsis || "Sinopse indisponível.")}</p>
 
             <div class="action-row">
-              <button class="btn-secondary" type="button" onclick="toggleFavorite(${anime.id})">
+              <button class="btn-secondary" type="button" onclick="toggleFavorite(${anime.mal_id})">
                 ${isFav ? "♥ Favoritado" : "♡ Favoritar"}
               </button>
             </div>
@@ -1983,18 +2093,18 @@
         `;
       }
 
-      function setAudioMode(animeId, mode) {
+      function setAudioMode(malId, mode) {
         currentAudio = mode;
-        openReplayScreen(animeId, currentEp);
+        openReplayScreen(malId, currentEp);
       }
 
-      function nextLinkCandidate(animeId) {
+      function nextLinkCandidate(malId) {
         if (!urlCandidates.length) return;
         urlIndex = (urlIndex + 1) % urlCandidates.length;
-        renderCurrentEpisodeFrame(animeId);
+        renderCurrentEpisodeFrame(malId);
       }
 
-      async function renderCurrentEpisodeFrame(animeId) {
+      async function renderCurrentEpisodeFrame(malId) {
         const shell = document.getElementById("playerShell");
         const counterText = document.getElementById("linkCounterLabel");
         if (!shell) return;
@@ -2029,13 +2139,13 @@
         frame.addEventListener("error", () => {
           if (urlIndex + 1 < urlCandidates.length) {
             urlIndex++;
-            renderCurrentEpisodeFrame(animeId);
+            renderCurrentEpisodeFrame(malId);
           }
         }, { once: true });
       }
 
-      function openReplayScreen(animeId, epNum = 1) {
-        const anime = cache[animeId] || currentAnime;
+      function openReplayScreen(malId, epNum = 1) {
+        const anime = enrichWithAnimesOnline(cache[malId] || currentAnime);
         if (!anime) return;
         currentAnime = anime;
         currentEp = Number(epNum) || 1;
@@ -2049,29 +2159,41 @@
         urlCandidates = buildEpisodeCandidates(anime, currentEp, currentAudio);
         urlIndex = 0;
 
-        const isMovie = String(anime.type || "").toLowerCase() === "movie" || String(anime.type || "").toLowerCase() === "filme";
-        const epList = anime.episodesList || normalizeEpisodeList(anime.episodes || 12);
-        const totalEps = epList.length;
+        const isMovie = String(anime.format || anime.type || "").toUpperCase() === "MOVIE" || String(anime.type || "").toLowerCase() === "filme";
+        const customEps = Array.isArray(anime.episodesList) && anime.episodesList.length ? anime.episodesList : null;
+        const totalEps = isMovie ? 1 : (customEps ? customEps.length : (anime.episodes || 12));
+        const maxEps = Math.min(totalEps, 100);
 
-        const epButtons = epList.map(ep => {
-          const n = ep.number;
-          return `
-            <button class="ep-btn ${n === currentEp ? "active" : ""}" type="button" onclick="openReplayScreen(${animeId}, ${n})">
-              ${isMovie ? "Filme" : `Ep ${n}`}
-            </button>
-          `;
-        }).join("");
+        let epButtons = "";
+        if (customEps) {
+          epButtons = customEps.slice(0, 100).map(ep => {
+            const n = Number(ep.number) || 1;
+            return `
+              <button class="ep-btn ${n === currentEp ? "active" : ""}" type="button" onclick="openReplayScreen(${malId}, ${n})">
+                ${isMovie ? "Filme" : `Ep ${n}`}
+              </button>
+            `;
+          }).join("");
+        } else {
+          for (let i = 1; i <= maxEps; i++) {
+            epButtons += `
+              <button class="ep-btn ${i === currentEp ? "active" : ""}" type="button" onclick="openReplayScreen(${malId}, ${i})">
+                ${isMovie ? "Filme" : `Ep ${i}`}
+              </button>
+            `;
+          }
+        }
 
         replayBox.innerHTML = `
           <div class="replay-top">
             <span class="replay-label">Animes Online · ${isMovie ? "Filme" : `Ep ${currentEp}`} (${currentAudio === "dub" ? "Dublado" : "Legendado"})</span>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
               <div class="audio-switch" role="group" aria-label="Áudio">
-                <button type="button" class="${currentAudio === "sub" ? "active" : ""}" onclick="setAudioMode(${animeId}, 'sub')">LEG</button>
-                <button type="button" class="${currentAudio === "dub" ? "active" : ""}" onclick="setAudioMode(${animeId}, 'dub')">DUB</button>
+                <button type="button" class="${currentAudio === "sub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'sub')">LEG</button>
+                <button type="button" class="${currentAudio === "dub" ? "active" : ""}" onclick="setAudioMode(${malId}, 'dub')">DUB</button>
               </div>
               <button class="btn-secondary" type="button" onclick="toggleLandscape()">⛶ Tela de lado</button>
-              <button class="btn-secondary" type="button" onclick="openReplayScreen(${animeId}, ${currentEp})">↻ Replay</button>
+              <button class="btn-secondary" type="button" onclick="openReplayScreen(${malId}, ${currentEp})">↻ Replay</button>
             </div>
           </div>
 
@@ -2079,43 +2201,45 @@
 
           <div class="link-strip">
             <span id="linkCounterLabel"></span>
-            <button class="btn-secondary" type="button" onclick="nextLinkCandidate(${animeId})">Próximo link ↻</button>
+            <button class="btn-secondary" type="button" onclick="nextLinkCandidate(${malId})">Próximo link ↻</button>
           </div>
 
-          <div class="eps-heading">${isMovie ? "Filme Completo" : `Episódios do Animes Online (${totalEps})`}</div>
+          <div class="eps-heading">${isMovie ? "Filme Completo" : `Episódios (${totalEps})`}</div>
           <div class="eps-grid">${epButtons}</div>
         `;
 
-        renderCurrentEpisodeFrame(animeId);
+        renderCurrentEpisodeFrame(malId);
         replayBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
 
-      function toggleFavorite(animeId) {
-        const anime = cache[animeId];
+      function toggleFavorite(malId) {
+        const anime = cache[malId];
         if (!anime) return;
-        const exists = favs.some(x => x.id === animeId);
+        const exists = favs.some(x => x.mal_id === malId);
         if (exists) {
-          favs = favs.filter(x => x.id !== animeId);
+          favs = favs.filter(x => x.mal_id !== malId);
           showToast("Removido dos favoritos");
         } else {
           favs.unshift({
-            id: anime.id,
             mal_id: anime.mal_id,
+            ao_id: anime.ao_id,
             slug: anime.slug,
-            title: anime.title,
             type: anime.type,
-            genre: anime.genre,
+            format: anime.format,
+            title: anime.title,
+            title_romaji: anime.title_romaji,
+            images: anime.images,
+            genres: anime.genres,
+            episodes: anime.episodes,
+            episodesList: anime.episodesList,
             score: anime.score,
             dub: anime.dub,
-            cover: anime.cover,
-            synopsis: anime.synopsis,
-            episodesList: anime.episodesList,
-            episodes: anime.episodesList?.length || anime.episodes
+            synopsis: anime.synopsis
           });
           showToast("Adicionado aos favoritos");
         }
         saveStorage();
-        openCoverScreen(animeId);
+        openCoverScreen(malId);
       }
 
       function clearHistory() {
@@ -2131,6 +2255,7 @@
         modalContent.innerHTML = "";
       }
 
+      // Expor apenas as ações usadas pelos botões inline do catálogo
       window.openCoverScreen = openCoverScreen;
       window.openReplayScreen = openReplayScreen;
       window.setAudioMode = setAudioMode;
@@ -2139,7 +2264,7 @@
       window.toggleLandscape = toggleLandscape;
       window.goGenre = goGenre;
       window.pickCatalogGenre = pickCatalogGenre;
-      window.applyCatalogFilter = applyCatalogFilter;
+      window.fetchCatalog = fetchCatalog;
       window.clearHistory = clearHistory;
       window.loadHome = loadHome;
 
@@ -2147,14 +2272,14 @@
       document.getElementById("heroCatalogBtn").onclick = () => {
         catalog.q = "";
         catalog.genre = "";
-        catalog.type = "";
+        catalog.format = "";
         navigate("catalog");
       };
       document.querySelectorAll("[data-nav]").forEach(btn => {
         btn.onclick = () => {
           catalog.q = "";
           catalog.genre = "";
-          catalog.type = "";
+          catalog.format = "";
           navigate(btn.dataset.nav);
         };
       });
@@ -2162,7 +2287,7 @@
         btn.onclick = () => {
           catalog.q = "";
           catalog.genre = "";
-          catalog.type = "";
+          catalog.format = "";
           navigate(btn.dataset.page);
         };
       });
@@ -2186,8 +2311,7 @@
           catalog.q = topSearch.value.trim();
           catalog.genre = "";
           navigate("catalog");
-          searchRemoteJikanAndMerge(catalog.q);
-        }, 300);
+        }, 450);
       };
 
       initAuthAndSubscription();
