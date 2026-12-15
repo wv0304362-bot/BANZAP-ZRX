@@ -176,13 +176,22 @@ function toSlug(str) {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/\b(season|temporada|part|cour|tv)\s*\d+\b/gi, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
 
+function normalizeAudioSlug(slug, audioMode = "sub") {
+  const s = toSlug(slug);
+  if (!s) return "";
+  const baseWithoutDub = s.replace(/-dublado$/i, "").replace(/-legendado$/i, "");
+  if (audioMode === "dub") {
+    return `${baseWithoutDub}-dublado`;
+  }
+  return baseWithoutDub;
+}
+
 function getAnimeKeys(anime) {
-  return [anime?.id, anime?.mal_id].filter(v => v !== undefined && v !== null);
+  return [anime?.id, anime?.mal_id, anime?.ao_id].filter(v => v !== undefined && v !== null);
 }
 
 function getCandidateSlugs(anime, audioMode = "sub") {
@@ -195,28 +204,31 @@ function getCandidateSlugs(anime, audioMode = "sub") {
     }
   }
 
-  const titles = [anime?.slug, anime?.title_romaji, anime?.title].filter(Boolean);
   const slugs = [];
 
   if (exact) {
-    if (audioMode === "dub" && exact.dub) slugs.push(exact.dub);
-    if (audioMode === "sub" && exact.sub) slugs.push(exact.sub);
-    if (exact.sub) slugs.push(exact.sub);
-    if (exact.dub) slugs.push(exact.dub);
+    if (audioMode === "dub") {
+      if (exact.dub) slugs.push(toSlug(exact.dub));
+      if (exact.sub) slugs.push(normalizeAudioSlug(exact.sub, "dub"));
+      if (exact.sub) slugs.push(toSlug(exact.sub));
+    } else {
+      if (exact.sub) slugs.push(toSlug(exact.sub));
+      if (exact.dub) slugs.push(toSlug(exact.dub));
+    }
   }
 
+  const titles = [anime?.slug, anime?.title_romaji, anime?.title].filter(Boolean);
   for (const t of titles) {
     const clean = toSlug(t);
     const shortTitle = toSlug(String(t).split(/[:\-–—(]/)[0]);
     for (const base of [clean, shortTitle]) {
       if (!base) continue;
       if (audioMode === "dub") {
-        slugs.push(`${base}-dublado`);
-        slugs.push(base);
+        slugs.push(normalizeAudioSlug(base, "dub"));
+        slugs.push(base.replace(/-dublado$/i, ""));
       } else {
-        slugs.push(base);
-        slugs.push(`${base}-legendado`);
-        slugs.push(`${base}-dublado`);
+        slugs.push(base.replace(/-dublado$/i, ""));
+        slugs.push(normalizeAudioSlug(base, "dub"));
       }
     }
   }
@@ -239,17 +251,21 @@ function getDirectVideoFromDb(anime, epNum = 1, audioMode = "sub") {
 }
 
 function buildEpisodeUrlList(anime, epNum = 1, audioMode = "sub") {
-  const isMovie = String(anime?.type || "").toLowerCase() === "movie" || String(anime?.type || "").toLowerCase() === "filme";
-  const n = isMovie ? 1 : (Number(epNum) || 1);
+  const isMovie =
+    String(anime?.type || "").toLowerCase() === "movie" ||
+    String(anime?.type || "").toLowerCase() === "filme" ||
+    String(anime?.format || "").toUpperCase() === "MOVIE";
+  const n = Number(epNum) || 1;
   const slugs = getCandidateSlugs(anime, audioMode);
   const urls = [];
 
+  // Prioriza sempre a URL do episódio/player antes de páginas de capa/ficha
   for (const slug of slugs) {
-    if (isMovie) {
-      urls.push(`${ANIMES_ONLINE_BASE}/filme/${slug}/`);
-      urls.push(`${ANIMES_ONLINE_BASE}/episodio/${slug}-filme/`);
-    }
     urls.push(`${ANIMES_ONLINE_BASE}/episodio/${slug}-episodio-${n}/`);
+    if (isMovie) {
+      urls.push(`${ANIMES_ONLINE_BASE}/episodio/${slug}-filme/`);
+      urls.push(`${ANIMES_ONLINE_BASE}/filme/${slug}/`);
+    }
   }
 
   return [...new Set(urls)];
