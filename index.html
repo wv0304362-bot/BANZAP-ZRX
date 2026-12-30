@@ -518,6 +518,7 @@
       overflow: hidden;
       border: 1px solid var(--line);
       position: relative;
+      contain: layout paint;
     }
 
     .player-shell video {
@@ -528,12 +529,14 @@
     }
 
     .player-shell iframe {
-      width: calc(100% + 24px);
-      height: calc(100% + 680px);
-      margin-top: -356px;
-      margin-left: -12px;
+      position: absolute;
+      top: -395px;
+      left: -28px;
+      width: calc(100% + 56px);
+      height: calc(100% + 790px);
       border: 0;
       display: block;
+      background: #000;
     }
 
     .player-shell.landscape-rotate {
@@ -1597,7 +1600,7 @@
         return String(html || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
       }
 
-      async function queryAniList(page = 1, perPage = 20, { search = "", genre = "", format = "", sort = "POPULARITY_DESC", season = null, year = null } = {}) {
+      async function queryAniList(page = 1, perPage = 40, { search = "", genre = "", format = "", sort = "POPULARITY_DESC", season = null, year = null } = {}) {
         const gql = `
           query ($page: Int, $perPage: Int, $search: String, $genre: String, $format: MediaFormat, $sort: [MediaSort], $season: MediaSeason, $seasonYear: Int) {
             Page(page: $page, perPage: $perPage) {
@@ -1673,7 +1676,7 @@
       }
 
       async function fallbackJikanPopular() {
-        const res = await fetch(`${JIKAN_URL}/top/anime?filter=bypopularity&limit=18`);
+        const res = await fetch(`${JIKAN_URL}/top/anime?filter=bypopularity&limit=25`);
         if (!res.ok) throw new Error(`Jikan HTTP ${res.status}`);
         const json = await res.json();
         if (Array.isArray(json?.data)) {
@@ -1746,21 +1749,21 @@
           </button>
         `).join("");
 
-        homeFeatured.innerHTML = renderSkeletons(6);
-        homeSeason.innerHTML = renderSkeletons(6);
+        homeFeatured.innerHTML = renderSkeletons(12);
+        homeSeason.innerHTML = renderSkeletons(12);
         homeRank.innerHTML = `<div class="rank-item"><span class="muted">Carregando ranking...</span></div>`;
 
         try {
           let popularRes;
           try {
-            popularRes = await queryAniList(1, 18, { sort: "POPULARITY_DESC" });
+            popularRes = await queryAniList(1, 36, { sort: "POPULARITY_DESC" });
           } catch (_) {
             popularRes = await fallbackJikanPopular();
           }
 
           const list = popularRes.data || [];
-          homeFeatured.innerHTML = list.slice(0, 6).map(a => renderAnimeCard(a, "DESTAQUE")).join("");
-          homeSeason.innerHTML = list.slice(6, 12).map(a => renderAnimeCard(a, "ATUAL")).join("");
+          homeFeatured.innerHTML = list.slice(0, 12).map(a => renderAnimeCard(a, "DESTAQUE")).join("");
+          homeSeason.innerHTML = list.slice(12, 24).map(a => renderAnimeCard(a, "ATUAL")).join("");
 
           const top10 = list
             .slice()
@@ -1783,7 +1786,7 @@
           }).join("");
 
           try {
-            const seasonRes = await queryAniList(1, 6, { sort: "POPULARITY_DESC", season: "FALL", year: 2026 });
+            const seasonRes = await queryAniList(1, 12, { sort: "POPULARITY_DESC", season: "FALL", year: 2026 });
             if (seasonRes?.data?.length) {
               homeSeason.innerHTML = seasonRes.data.map(a => renderAnimeCard(a, "NOVO")).join("");
             }
@@ -1791,8 +1794,8 @@
         } catch (_) {
           const localFallback = getAnimesOnlineCatalogAsMedia();
           if (localFallback.length) {
-            homeFeatured.innerHTML = localFallback.slice(0, 6).map(a => renderAnimeCard(a, "DESTAQUE")).join("");
-            homeSeason.innerHTML = localFallback.slice(6, 12).map(a => renderAnimeCard(a, "ATUAL")).join("");
+            homeFeatured.innerHTML = localFallback.slice(0, 12).map(a => renderAnimeCard(a, "DESTAQUE")).join("");
+            homeSeason.innerHTML = localFallback.slice(12, 24).map(a => renderAnimeCard(a, "ATUAL")).join("");
             homeRank.innerHTML = localFallback.slice(0, 10).map((a, idx) => {
               cache[a.mal_id] = a;
               const fb = fallbackCover(a.title);
@@ -1965,7 +1968,7 @@
         }
 
         try {
-          const res = await queryAniList(catalog.page, 20, {
+          const res = await queryAniList(catalog.page, 40, {
             search: catalog.q,
             genre: catalog.genre,
             format: catalog.format,
